@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**1.1.7**](#117) | 2026-12-08 | An equalizer, quicker Shorts, smoother scrolling, a spinner picker |
 | [**1.1.5**](#115) | 2026-11-29 | A sidebar icon rail, search filters with Shorts, live streams fixed |
 | [**1.1.2**](#112) | 2026-11-21 | Videos start twice as fast, a foldable Subscriptions list, Arabic fixed |
 | [**1.1.1**](#111) | 2026-11-14 | Its own home on GitHub, the player's clock lines up with the title |
@@ -16,6 +17,39 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
+
+## 1.1.7
+
+> **Sound and speed**<br>
+> 📅 2026-12-08 · closes #11, #12
+
+### New
+
+- An equalizer and spatial sound in the player, with an equalizer button next to dislike.
+- Pick the loading spinner in Settings, Main UI: eight styles, with Frosted cookie as the new default.
+- Settings switches to turn off the glow effects and the search suggestions.
+- New language: Belarusian.
+
+### Faster
+
+- Shorts: the next short is set up while the one before it plays, so pressing down starts it in well under a second.
+- The Shorts page fills in at once instead of waiting several seconds for more of your shorts.
+- Smoother scrolling on Home and every grid: the row fades are drawn by the GPU, new rows no longer stall, and thumbnails scrolled back into view show at once.
+- Videos start faster: the signature solver stays loaded between videos and the TV sign-in token is kept between launches.
+
+### Fixed
+
+- Live streams stall and drop out less.
+- A short hiccup no longer reloads the video: the automatic fix waits until a video has played for a minute and never runs while it is paused.
+- The screensaver dims the screen while a muted card preview plays.
+- The sidebar's glass fits its labels again, and focused cards in grids no longer cover the row below.
+
+### ✅ Issues resolved
+
+| Issue | What changed |
+| :-- | :-- |
+| [#11](https://github.com/yashoncode/meetube-tv/issues/11) | A Settings switch turns off the glow effects |
+| [#12](https://github.com/yashoncode/meetube-tv/issues/12) | A Settings switch turns off the search suggestions |
 
 ## 1.1.5
 

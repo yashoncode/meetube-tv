@@ -33,24 +33,24 @@ Clear glass, no ads, and videos that start the moment you press OK.
 
 | Your TV | APK |
 |:--|:--|
-| Most TVs and boxes | [MeeTubeTV_1.1.5_armeabi-v7a.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.5/MeeTubeTV_1.1.5_armeabi-v7a.apk) |
-| Newer 64-bit boxes (Nvidia Shield, Google TV Streamer) | [MeeTubeTV_1.1.5_arm64-v8a.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.5/MeeTubeTV_1.1.5_arm64-v8a.apk) |
-| Not sure | [MeeTubeTV_1.1.5_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.5/MeeTubeTV_1.1.5_universal.apk) |
+| Most TVs and boxes | [MeeTubeTV_1.1.7_armeabi-v7a.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_armeabi-v7a.apk) |
+| Newer 64-bit boxes (Nvidia Shield, Google TV Streamer) | [MeeTubeTV_1.1.7_arm64-v8a.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_arm64-v8a.apk) |
+| Not sure | [MeeTubeTV_1.1.7_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_universal.apk) |
 
 2. Open it. Android will ask you to allow installs from that app.
 3. That's it. Sign in with a code to see your subscriptions, or skip that.
 
 Updates: MeeTube TV finds its new versions and installs them. Your history and settings are kept.
 
-## New in 1.1.5
+## New in 1.1.7
 
-A new sidebar, and search that finds Shorts.
+Better sound, and Shorts that keep up with you.
 
-- **Icon rail sidebar:** closed, the sidebar stays on screen as a slim rail of icons, and it slides open and shut as one smooth piece. A switch in Settings hides it so the rows get the whole width.
-- **One glass top bar:** the top buttons, the Home chips and the clock share one bar, with the clock in a glass pill.
-- **Search filters:** pills above the results for All, Videos, Shorts, Live, Channels, Playlists and Movies, under a frosted glass search bar.
-- **Live streams fixed:** they play again instead of showing only a still picture.
-- **Cloudflare DNS** in Settings, General, for networks where YouTube is slow.
+- **Equalizer and spatial sound:** shape the sound right in the player, from a button next to dislike.
+- **Quicker Shorts:** the next short is ready before you press down, and the Shorts page fills in at once.
+- **Smoother scrolling** on Home and every grid, with thumbnails that show at once when you scroll back.
+- **Your loading spinner:** pick one of eight in Settings, Main UI.
+- **Steadier live streams** that stall and drop out less.
 
 See every change in the [changelog](CHANGELOG.md).
 
