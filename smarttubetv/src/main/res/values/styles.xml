@@ -7,6 +7,17 @@
     <attr name="cardSelectedBackground" format="reference"/>
     <attr name="cardProgressStyle" format="reference"/>
     <attr name="appLogo" format="reference"/>
+    <!-- MEETUBE: the loading spinner drawable; Loader.applyTo swaps in the one picked in Settings. -->
+    <attr name="meetubeLoader" format="reference"/>
+
+    <style name="Loader.Neon" parent=""><item name="meetubeLoader">@drawable/avd_neon_ring</item></style>
+    <style name="Loader.Frosted" parent=""><item name="meetubeLoader">@drawable/avd_frosted_ring</item></style>
+    <style name="Loader.Cookie" parent=""><item name="meetubeLoader">@drawable/meetube_loader</item></style>
+    <style name="Loader.FrostedCookie" parent=""><item name="meetubeLoader">@drawable/avd_frosted_cookie</item></style>
+    <style name="Loader.LiquidRing" parent=""><item name="meetubeLoader">@drawable/avd_liquid_ring</item></style>
+    <style name="Loader.GlassOrb" parent=""><item name="meetubeLoader">@drawable/avd_glass_orb</item></style>
+    <style name="Loader.MorphingBlob" parent=""><item name="meetubeLoader">@drawable/avd_morphing_blob</item></style>
+    <style name="Loader.GlassOrbit" parent=""><item name="meetubeLoader">@drawable/avd_glass_orbit</item></style>
 
     <!-- MEETUBE: Stock loaders on API 21-22; API 23+ overrides use the neon ring. -->
     <style name="NeonLoader" parent="@android:style/Widget.Material.ProgressBar" />
@@ -35,6 +46,7 @@
         <item name="android:progressBarStyle">@style/NeonLoader</item>
         <item name="android:progressBarStyleLarge">@style/NeonLoader.Large</item>
         <item name="android:progressBarStyleSmall">@style/NeonLoader.Small</item>
+        <item name="meetubeLoader">@drawable/avd_frosted_cookie</item>
         <!-- <item name="android:windowBackground">@null</item> -->
         <!-- NOTE: don't use transparency because the BackgroundManager won't work (BackgroundManager:778) -->
         <item name="android:windowBackground">@android:color/black</item>
@@ -60,6 +72,7 @@
         <item name="android:progressBarStyle">@style/NeonLoader</item>
         <item name="android:progressBarStyleLarge">@style/NeonLoader.Large</item>
         <item name="android:progressBarStyleSmall">@style/NeonLoader.Small</item>
+        <item name="meetubeLoader">@drawable/avd_frosted_cookie</item>
         <item name="android:windowBackground">@color/shelf_background_dark</item>
         <item name="brandColor">@color/fastlane_background_dark</item>
         <item name="brandAccentColor">@color/fastlane_background</item>
@@ -87,6 +100,7 @@
         <item name="android:progressBarStyle">@style/NeonLoader</item>
         <item name="android:progressBarStyleLarge">@style/NeonLoader.Large</item>
         <item name="android:progressBarStyleSmall">@style/NeonLoader.Small</item>
+        <item name="meetubeLoader">@drawable/avd_frosted_cookie</item>
         <item name="android:windowBackground">@color/shelf_background_dark</item>
         <item name="shelfBackground">@color/shelf_background_dark</item>
         <!-- Disable activity transition animations -->
@@ -102,6 +116,7 @@
         <item name="android:progressBarStyle">@style/NeonLoader</item>
         <item name="android:progressBarStyleLarge">@style/NeonLoader.Large</item>
         <item name="android:progressBarStyleSmall">@style/NeonLoader.Small</item>
+        <item name="meetubeLoader">@drawable/avd_frosted_cookie</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Leanback</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

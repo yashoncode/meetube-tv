@@ -13,6 +13,7 @@ import androidx.leanback.app.VerticalGridFragment;
 
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.common.Loader;
 
 /**
  * Manager for showing/hiding progress bar widget. This class lets user specify an initial
@@ -66,11 +67,11 @@ public final class ProgressBarManager {
         ProgressBar progressBarView = new ProgressBar(
                 rootView.getContext(), null, android.R.attr.progressBarStyleLarge);
         progressBarView.setIndeterminate(true);
-        // MEETUBE: Use the neon ring at 72dp on API 23+, retaining the holo fallback.
+        // MEETUBE: Use the loader picked in Settings at 72dp on API 23+, retaining the holo fallback.
         boolean neonLoader = Build.VERSION.SDK_INT >= 23;
         progressBarView.setIndeterminateDrawable(
                 ContextCompat.getDrawable(rootView.getContext(),
-                        neonLoader ? R.drawable.avd_neon_ring : R.drawable.progress_large_holo));
+                        neonLoader ? Loader.drawable(rootView.getContext()) : R.drawable.progress_large_holo));
 
         int size = neonLoader ? Math.round(72 * rootView.getResources().getDisplayMetrics().density)
                 : FrameLayout.LayoutParams.WRAP_CONTENT;

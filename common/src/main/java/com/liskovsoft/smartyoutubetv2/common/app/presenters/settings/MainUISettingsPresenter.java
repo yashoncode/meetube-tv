@@ -54,6 +54,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
         appendCardPreviews(settingsPresenter);
         appendCardStyle(settingsPresenter);
+        appendLoader(settingsPresenter);
         appendThumbSource(settingsPresenter);
         appendChannelSortingCategory(settingsPresenter);
         appendScaleUI(settingsPresenter);
@@ -138,6 +139,26 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         options.add(roundedCardCorners);
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.cards_style), options);
+    }
+
+    // MEETUBE: the phone app's loading spinners; the names match the TV's Loader.
+    private void appendLoader(AppDialogPresenter settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+        String current = mMainUIData.getLoader();
+
+        String[] names = {"neon", "frosted", "cookie", "frosted_cookie", "liquid_ring", "glass_orb", "morphing_blob",
+                "glass_orbit"};
+        int[] titles = {R.string.loader_neon, R.string.loader_frosted, R.string.loader_cookie,
+                R.string.loader_frosted_cookie, R.string.loader_liquid_ring, R.string.loader_glass_orb,
+                R.string.loader_morphing_blob, R.string.loader_glass_orbit};
+        for (int i = 0; i < names.length; i++) {
+            String name = names[i];
+            options.add(UiOptionItem.from(getContext().getString(titles[i]),
+                    optionItem -> mMainUIData.setLoader(name),
+                    name.equals(current)));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.loader_title), options);
     }
 
     private void appendThumbSource(AppDialogPresenter settingsPresenter) {

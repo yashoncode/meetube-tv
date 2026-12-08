@@ -44,6 +44,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.common.Loader;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultipleRowsFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers.ExtendedHeadersSupportFragment;
@@ -121,10 +122,10 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mProgressBarManager.setRootView((ViewGroup) root);
         if (Build.VERSION.SDK_INT >= 23) { // the loader's keyframe animators need API 23
-            // MEETUBE: the phone app's neon ring loader instead of the holo spinner
+            // MEETUBE: the loader picked in Settings (the phone app's set) instead of the holo spinner
             ProgressBar loader = new ProgressBar(root.getContext());
             loader.setIndeterminate(true);
-            loader.setIndeterminateDrawable(ContextCompat.getDrawable(root.getContext(), R.drawable.avd_neon_ring));
+            loader.setIndeterminateDrawable(ContextCompat.getDrawable(root.getContext(), Loader.drawable(root.getContext())));
             int size = Math.round(72 * root.getResources().getDisplayMetrics().density);
             ((ViewGroup) root).addView(loader, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
             mProgressBarManager.setProgressBarView(loader);

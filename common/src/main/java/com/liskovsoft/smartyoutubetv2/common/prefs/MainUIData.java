@@ -175,6 +175,16 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         onDataChange();
     }
 
+    // MEETUBE: the loading spinner, the same choices as the phone app (Loader on the TV side maps them).
+    public String getLoader() {
+        return mPrefs.getString("meetube_loader", "frosted_cookie");
+    }
+
+    public void setLoader(String loader) {
+        mPrefs.putString("meetube_loader", loader);
+        onDataChange();
+    }
+
     // MEETUBE: issue #12. The suggested words row while typing in Search.
     public boolean isSearchSuggestionsEnabled() {
         return mPrefs.getBoolean("meetube_search_suggestions", true);
