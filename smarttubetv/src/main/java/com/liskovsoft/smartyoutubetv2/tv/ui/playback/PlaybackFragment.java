@@ -298,16 +298,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mPlaybackPresenter.onKeyDown(-1); // reset ui timer
     }
 
-    /** MEETUBE: ShortsTransition's handles on the Shorts player. */
-    public boolean isShortsShown() {
-        return mShortsOverlay != null && mShortsOverlay.isShown();
-    }
-
-    @Nullable
-    public android.graphics.Bitmap getShortsBlur() {
-        return mShortsOverlay != null ? mShortsOverlay.getBackdrop() : null;
-    }
-
     public void onFinish() {
         if (Util.SDK_INT > 23) {
             maybeReleasePlayer();

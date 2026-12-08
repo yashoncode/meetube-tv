@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback;
 
-import com.liskovsoft.smartyoutubetv2.common.misc.ShortsTransition;
 import android.annotation.TargetApi;
 import android.app.PictureInPictureParams;
 import android.os.Build;
@@ -159,12 +158,6 @@ public class PlaybackActivity extends LeanbackActivity {
     @Override
     public void finish() {
         Log.d(TAG, "Finishing activity...");
-
-        // MEETUBE: leaving Shorts, the short blurs in first; its second call here is the real finish
-        if (!isInPipMode() && mPlaybackFragment != null && mPlaybackFragment.isShortsShown()
-                && ShortsTransition.exit(this, mPlaybackFragment.getShortsBlur(), this::finish)) {
-            return;
-        }
 
         //if (isBackgroundBackEnabled()) {
         //    mPlaybackFragment.blockEngine(true);

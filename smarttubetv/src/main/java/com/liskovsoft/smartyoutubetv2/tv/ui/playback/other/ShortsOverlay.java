@@ -89,17 +89,6 @@ public final class ShortsOverlay {
         });
     }
 
-    public boolean isShown() {
-        return mIsShorts;
-    }
-
-    /** A copy of the short's few-pixel thumbnail (the ambient light), or null before it loads. */
-    @Nullable
-    public Bitmap getBackdrop() {
-        Bitmap backdrop = mFrame.getBackdrop();
-        return backdrop != null && !backdrop.isRecycled() ? backdrop.copy(Bitmap.Config.ARGB_8888, false) : null;
-    }
-
     public void bind(Video video, CharSequence meta) {
         boolean isShorts = video != null && video.isShorts;
         boolean modeChanged = isShorts != mIsShorts;
