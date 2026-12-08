@@ -91,17 +91,21 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
     }
 
     private void setupAdapter() {
-        VerticalGridPresenter presenter = isShorts() ? new CustomVerticalGridPresenter() {
-            // MEETUBE: a focused short zooms into the row below and that row showed through its glass caption,
-            // so the rows sit far enough apart for the zoomed card (caption included, about 1.4x the image height).
+        VerticalGridPresenter presenter = new CustomVerticalGridPresenter() {
+            // MEETUBE: a focused card zooms into the row below and covered its top, so the rows sit far enough apart
+            // for the zoomed card. A short's caption makes it about 1.4x its image height and it grows ~10% downward;
+            // a video card is about 1.7x and grows ~13% downward (measured on a 1280x720 TV).
             @Override
             protected void initializeGridViewHolder(ViewHolder vh) {
                 super.initializeGridViewHolder(vh);
-                int imageHeight = GridFragmentHelper.getCardDimensPx(getContext(), R.dimen.shorts_card_width, R.dimen.shorts_card_height, mVideoGridScale).second;
-                int needed = Math.round(imageHeight * 1.4f * 0.1f + 6 * getResources().getDisplayMetrics().density);
+                int imageHeight = isShorts()
+                        ? GridFragmentHelper.getCardDimensPx(getContext(), R.dimen.shorts_card_width, R.dimen.shorts_card_height, mVideoGridScale).second
+                        : GridFragmentHelper.getCardDimensPx(getContext(), R.dimen.card_width, R.dimen.card_height, mVideoGridScale).second;
+                float below = isShorts() ? 1.4f * 0.1f : 1.7f * 0.13f;
+                int needed = Math.round(imageHeight * below + 6 * getResources().getDisplayMetrics().density);
                 vh.getGridView().setVerticalSpacing(Math.max(vh.getGridView().getVerticalSpacing(), needed));
             }
-        } : new CustomVerticalGridPresenter();
+        };
         presenter.setNumberOfColumns(
                 GridFragmentHelper.getMaxColsNum(getContext(), isShorts() ? R.dimen.shorts_card_width : R.dimen.card_width, mVideoGridScale)
         );

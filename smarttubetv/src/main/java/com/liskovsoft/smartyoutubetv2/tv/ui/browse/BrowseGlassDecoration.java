@@ -161,6 +161,12 @@ final class BrowseGlassDecoration {
             }
         }
         if (!mEnabled || !mRailEnabled || open >= 1f || mHeaders.getWidth() == 0) {
+            if (mPanel != null && mHeaders.getWidth() > 0) {
+                // MEETUBE: the slide shrank the panel's bounds; open, it fills the sidebar again. The view sets a
+                // background's bounds only when its own size changes, so a reopened sidebar kept the rail's width.
+                mPanel.setBounds(0, 0, mHeaders.getWidth(), mHeaders.getHeight());
+                mHeaders.invalidate();
+            }
             mHeaders.setClipBounds(null);
             if (Build.VERSION.SDK_INT >= 21) {
                 mHeaders.setClipToOutline(false);
