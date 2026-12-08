@@ -21,6 +21,12 @@ public class CustomListRowPresenter extends ListRowPresenter {
     }
 
     @Override
+    protected void onBindRowViewHolder(RowPresenter.ViewHolder holder, Object item) {
+        super.onBindRowViewHolder(holder, item);
+        CardPoolWarmer.warm(((ListRowPresenter.ViewHolder) holder).getGridView(), 12); // about two rows of cards
+    }
+
+    @Override
     protected void onRowViewSelected(RowPresenter.ViewHolder holder, boolean selected) {
         super.onRowViewSelected(holder, selected);
         // MEETUBE: leanback has just put its own padding back; restore the zoom's room before the next frame, or the

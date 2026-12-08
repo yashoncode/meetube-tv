@@ -328,56 +328,26 @@ public class HorizontalGridView extends BaseGridView {
         int highEdge = needsFadingHigh ? getWidth() - getPaddingRight()
                 + mHighFadeShaderOffset + mHighFadeShaderLength : getWidth();
 
-        // draw not-fade content
+        // MEETUBE: the fade on the GPU. Stock leanback drew each fading strip's cards again in software into a
+        // bitmap and uploaded it as a new texture on every frame the row changed (focus zoom, marquee, scroll):
+        // most of a frame on a low end TV (Mali-G31, 37 ms frames). The row is a hardware layer while it fades
+        // (updateLayerType), so a DST_IN gradient over the edge fades its own pixels, not what is behind it.
         int save = canvas.save();
-        canvas.clipRect(lowEdge + (needsFadingLow ? mLowFadeShaderLength : 0), 0,
-                highEdge - (needsFadingHigh ? mHighFadeShaderLength : 0), getHeight());
+        canvas.clipRect(lowEdge, 0, highEdge, getHeight());
         super.draw(canvas);
-        canvas.restoreToCount(save);
-
-        Canvas tmpCanvas = new Canvas();
-        mTempRect.top = 0;
-        mTempRect.bottom = getHeight();
         if (needsFadingLow && mLowFadeShaderLength > 0) {
-            Bitmap tempBitmap = getTempBitmapLow();
-            tempBitmap.eraseColor(Color.TRANSPARENT);
-            tmpCanvas.setBitmap(tempBitmap);
-            // draw original content
-            int tmpSave = tmpCanvas.save();
-            tmpCanvas.clipRect(0, 0, mLowFadeShaderLength, getHeight());
-            tmpCanvas.translate(-lowEdge, 0);
-            super.draw(tmpCanvas);
-            tmpCanvas.restoreToCount(tmpSave);
-            // draw fading out
             mTempPaint.setShader(mLowFadeShader);
-            tmpCanvas.drawRect(0, 0, mLowFadeShaderLength, getHeight(), mTempPaint);
-            // copy back to canvas
-            mTempRect.left = 0;
-            mTempRect.right = mLowFadeShaderLength;
             canvas.translate(lowEdge, 0);
-            canvas.drawBitmap(tempBitmap, mTempRect, mTempRect, null);
+            canvas.drawRect(0, 0, mLowFadeShaderLength, getHeight(), mTempPaint);
             canvas.translate(-lowEdge, 0);
         }
         if (needsFadingHigh && mHighFadeShaderLength > 0) {
-            Bitmap tempBitmap = getTempBitmapHigh();
-            tempBitmap.eraseColor(Color.TRANSPARENT);
-            tmpCanvas.setBitmap(tempBitmap);
-            // draw original content
-            int tmpSave = tmpCanvas.save();
-            tmpCanvas.clipRect(0, 0, mHighFadeShaderLength, getHeight());
-            tmpCanvas.translate(-(highEdge - mHighFadeShaderLength), 0);
-            super.draw(tmpCanvas);
-            tmpCanvas.restoreToCount(tmpSave);
-            // draw fading out
             mTempPaint.setShader(mHighFadeShader);
-            tmpCanvas.drawRect(0, 0, mHighFadeShaderLength, getHeight(), mTempPaint);
-            // copy back to canvas
-            mTempRect.left = 0;
-            mTempRect.right = mHighFadeShaderLength;
             canvas.translate(highEdge - mHighFadeShaderLength, 0);
-            canvas.drawBitmap(tempBitmap, mTempRect, mTempRect, null);
+            canvas.drawRect(0, 0, mHighFadeShaderLength, getHeight(), mTempPaint);
             canvas.translate(-(highEdge - mHighFadeShaderLength), 0);
         }
+        canvas.restoreToCount(save);
     }
 
     /**

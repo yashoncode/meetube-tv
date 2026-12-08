@@ -36,6 +36,10 @@ public class VideoLoaderController extends BasePlayerController {
     private SuggestionsController mSuggestionsController;
     private ErrorFixerController mErrorFixerController;
     private Disposable mFormatInfoAction;
+    /** MEETUBE(shorts): the next short's /player, fetched ahead (see prefetchNextShort). */
+    private Disposable mShortPrefetchAction;
+    private String mPrefetchedShortId;
+    private final Runnable mPrefetchNextShort = this::prefetchNextShort;
     private final Runnable mReloadVideo = () -> {
         getMainController().onNewVideo(getVideo());
     };
@@ -304,7 +308,8 @@ public class VideoLoaderController extends BasePlayerController {
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats()) {
             Log.d(TAG, "Loading regular video in dash format...");
 
-            if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats()) {
+            // MEETUBE(shorts): never merge HLS into a short, plain DASH opens faster and already has its top quality
+            if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats() && !getVideo().isShorts) {
                 player.openMerged(formatInfo, formatInfo.getHlsManifestUrl());
             } else {
                 player.openDash(formatInfo);
@@ -387,7 +392,7 @@ public class VideoLoaderController extends BasePlayerController {
     private void disposeActions() {
         MediaServiceManager.instance().disposeActions();
         RxHelper.disposeActions(mFormatInfoAction);
-        Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync);
+        Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNextShort);
     }
 
     public void restartEngine() {
@@ -531,6 +536,41 @@ public class VideoLoaderController extends BasePlayerController {
     @Override
     public void onMetadata(MediaItemMetadata metadata) {
         initRandomNext();
+        schedulePrefetchNextShort(); // the next short may only be known now
+    }
+
+    @Override
+    public void onPlay() {
+        schedulePrefetchNextShort();
+    }
+
+    private void schedulePrefetchNextShort() {
+        if (getVideo() != null && getVideo().isShorts) {
+            Utils.postDelayed(mPrefetchNextShort, 300); // let the playing short get its first chunks first
+        }
+    }
+
+    /**
+     * MEETUBE(shorts): fetch the next short's format info while this one plays, so pressing Next finds it in the
+     * format-info cache (FormatInfoWrapper keeps the playing one too) and opens without the /player round trip.
+     */
+    private void prefetchNextShort() {
+        Video current = getVideo();
+        if (getPlayer() == null || current == null || !current.isShorts) {
+            return;
+        }
+
+        Video next = mSuggestionsController.getNext();
+        if (next == null || next.videoId == null || next.videoId.equals(current.videoId)
+                || next.videoId.equals(mPrefetchedShortId)) {
+            return;
+        }
+
+        mPrefetchedShortId = next.videoId;
+        RxHelper.disposeActions(mShortPrefetchAction);
+        mShortPrefetchAction = YouTubeServiceManager.instance().getMediaItemService()
+                .getFormatInfoObserve(next.videoId)
+                .subscribe(formatInfo -> {}, error -> mPrefetchedShortId = null);
     }
 
     private void initRandomNext() {

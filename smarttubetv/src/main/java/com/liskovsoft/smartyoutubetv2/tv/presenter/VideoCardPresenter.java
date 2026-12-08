@@ -178,6 +178,10 @@ public class VideoCardPresenter extends LongClickPresenter {
                 .load(ClickbaitRemover.updateThumbnail(video, mThumbQuality))
                 //.placeholder(mDefaultCardImage)
                 .apply(ViewUtil.glideOptions())
+                // MEETUBE: a thumbnail is a still image: keep it in memory, so a row scrolled back into view shows its
+                // cards at once instead of reading and decoding every one from disk again (glideOptions skips the
+                // memory cache for animated previews, which load elsewhere)
+                .skipMemoryCache(false)
                 // improve image compression on low end devices
                 .override(mWidth, mHeight)
                 // com.liskovsoft.smartyoutubetv2.tv.util.CacheGlideModule

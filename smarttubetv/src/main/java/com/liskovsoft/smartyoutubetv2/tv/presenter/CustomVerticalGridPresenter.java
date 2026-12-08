@@ -21,6 +21,12 @@ public class CustomVerticalGridPresenter extends VerticalGridPresenter {
         mRootResId = rootResId;
     }
 
+    @Override
+    public void onBindViewHolder(androidx.leanback.widget.Presenter.ViewHolder viewHolder, Object item) {
+        super.onBindViewHolder(viewHolder, item);
+        CardPoolWarmer.warm(((ViewHolder) viewHolder).getGridView(), 12); // MEETUBE: see CardPoolWarmer
+    }
+
     /**
      * Subclass may override this to inflate a different layout.
      */
