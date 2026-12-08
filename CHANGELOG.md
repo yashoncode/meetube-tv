@@ -27,7 +27,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 - An equalizer and spatial sound in the player, with an equalizer button next to dislike.
 - Pick the loading spinner in Settings, Main UI: eight styles, with Frosted cookie as the new default.
-- Settings switches to turn off the glow effects and the search suggestions.
+- A Settings switch turns off the glow effects.
 - New language: Belarusian.
 
 ### Faster
@@ -39,6 +39,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 ### Fixed
 
+- Search suggests words while you type again, and a Settings switch hides them.
 - Live streams stall and drop out less.
 - A short hiccup no longer reloads the video: the automatic fix waits until a video has played for a minute and never runs while it is paused.
 - The screensaver dims the screen while a muted card preview plays.
@@ -49,7 +50,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | Issue | What changed |
 | :-- | :-- |
 | [#11](https://github.com/yashoncode/meetube-tv/issues/11) | A Settings switch turns off the glow effects |
-| [#12](https://github.com/yashoncode/meetube-tv/issues/12) | A Settings switch turns off the search suggestions |
+| [#12](https://github.com/yashoncode/meetube-tv/issues/12) | Search suggestions show again while you type, with a switch to hide them |
 
 ## 1.1.5
 
