@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.search;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -37,6 +38,9 @@ public final class TypingGlow implements TextWatcher, View.OnAttachStateChangeLi
     private ValueAnimator mFade;
 
     public static void attach(TextView editor) {
+        if (!MainUIData.instance(editor.getContext()).isGlowEnabled()) {
+            return; // MEETUBE: Glow effects off (issue #11)
+        }
         TypingGlow glow = new TypingGlow(editor);
         editor.addTextChangedListener(glow);
         editor.addOnAttachStateChangeListener(glow);

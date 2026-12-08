@@ -16,6 +16,7 @@
 
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -88,6 +89,7 @@ public final class SeekBar extends View {
     private final List<SeekBarRectangle> mSeekBarRectangles = new ArrayList<>();
 
     private AccessibilitySeekListener mAccessibilitySeekListener;
+    private final boolean mGlow;
 
     public SeekBar(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -97,6 +99,7 @@ public final class SeekBar extends View {
         mSecondProgressPaint.setColor(Color.LTGRAY);
         mProgressPaint.setColor(Color.RED);
         mKnobPaint.setColor(Color.WHITE);
+        mGlow = MainUIData.instance(context).isGlowEnabled();
         mBarHeight = context.getResources().getDimensionPixelSize(
                 R.dimen.lb_playback_transport_progressbar_bar_height);
         mActiveBarHeight = context.getResources().getDimensionPixelSize(
@@ -159,7 +162,9 @@ public final class SeekBar extends View {
 
         // MEETUBE: the thumb always shows (it hid inside the bar when unfocused), larger and glowing when focused
         float knob = isFocused() ? mActiveRadius * 1.25f : mActiveRadius * 0.8f;
-        mKnobPaint.setShadowLayer(knob, 0, 0, isFocused() ? 0xCCFFFFFF : 0x66FFFFFF);
+        if (mGlow) {
+            mKnobPaint.setShadowLayer(knob, 0, 0, isFocused() ? 0xCCFFFFFF : 0x66FFFFFF);
+        }
         canvas.drawCircle(mKnobx, getHeight() / 2f, knob, mKnobPaint);
     }
 

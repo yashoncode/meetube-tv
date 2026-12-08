@@ -164,6 +164,27 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         onDataChange();
     }
 
+    // MEETUBE: issue #11. Off: no colored backdrop behind the rows, a white ring on the focused card, no edge or
+    // typing glow in Search, no glow on the sidebar icon or the seek bar thumb, no color backdrop in Shorts.
+    public boolean isGlowEnabled() {
+        return mPrefs.getBoolean("meetube_glow", true);
+    }
+
+    public void setGlowEnabled(boolean enabled) {
+        mPrefs.putBoolean("meetube_glow", enabled);
+        onDataChange();
+    }
+
+    // MEETUBE: issue #12. The suggested words row while typing in Search.
+    public boolean isSearchSuggestionsEnabled() {
+        return mPrefs.getBoolean("meetube_search_suggestions", true);
+    }
+
+    public void setSearchSuggestionsEnabled(boolean enabled) {
+        mPrefs.putBoolean("meetube_search_suggestions", enabled);
+        onDataChange();
+    }
+
     // MEETUBE: Home's chips share one segmented glass track unless this is on.
     public boolean isHomeChipPillsEnabled() {
         return mPrefs.getBoolean("meetube_home_chip_pills", false);

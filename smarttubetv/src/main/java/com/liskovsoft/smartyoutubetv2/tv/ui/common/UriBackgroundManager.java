@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.common;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -97,7 +98,8 @@ public class UriBackgroundManager {
         if (!mBrowseGlass || mStopped) {
             return;
         }
-        String url = item != null ? item.cardImageUrl : null;
+        // MEETUBE: with Glow effects off the rows sit on plain black (issue #11)
+        String url = item != null && MainUIData.instance(mActivity).isGlowEnabled() ? item.cardImageUrl : null;
         Uri uri = url != null ? Uri.parse(url) : null;
         if (uri != null && uri.equals(mBackgroundURI)) {
             return;

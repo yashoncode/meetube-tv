@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import android.graphics.Outline;
 import android.os.Build;
 import android.view.View;
@@ -90,7 +91,8 @@ public final class BrowseGlassStyle {
                 ring = card.getContext().getDrawable(R.drawable.browse_glass_card_ring).mutate();
                 if (ring instanceof android.graphics.drawable.GradientDrawable) {
                     ((android.graphics.drawable.GradientDrawable) ring).setStroke(
-                            Math.round(2 * card.getResources().getDisplayMetrics().density), ambientColor(card));
+                            Math.round(2 * card.getResources().getDisplayMetrics().density),
+                            MainUIData.instance(card.getContext()).isGlowEnabled() ? ambientColor(card) : 0xE6FFFFFF);
                 }
             }
             card.setForeground(ring);

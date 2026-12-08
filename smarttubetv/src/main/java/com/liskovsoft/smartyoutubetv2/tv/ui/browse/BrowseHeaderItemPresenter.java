@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -124,7 +125,8 @@ public final class BrowseHeaderItemPresenter extends IconHeaderItemPresenter {
         // MEETUBE: the current section stays marked when focus moves to content or the orbs.
         indicator.setVisibility(View.GONE);
         // MEETUBE: the current section glows instead of a leading line
-        icon.setBackgroundResource(mGlassEnabled && view.isActivated() && !view.hasFocus() ? R.drawable.browse_sidebar_glow : 0);
+        icon.setBackgroundResource(mGlassEnabled && view.isActivated() && !view.hasFocus()
+                && MainUIData.instance(view.getContext()).isGlowEnabled() ? R.drawable.browse_sidebar_glow : 0);
         if (mGlassEnabled && view.hasFocus()) {
             label.setTextColor(0xFF141414);
             icon.setColorFilter(0xFF141414);

@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.search;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -34,7 +35,7 @@ public final class SiriGlow extends View {
 
     /** Play once over {@code activity}'s window. */
     public static void play(Activity activity) {
-        if (activity == null || activity.isFinishing()) {
+        if (activity == null || activity.isFinishing() || !MainUIData.instance(activity).isGlowEnabled()) {
             return;
         }
         ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();

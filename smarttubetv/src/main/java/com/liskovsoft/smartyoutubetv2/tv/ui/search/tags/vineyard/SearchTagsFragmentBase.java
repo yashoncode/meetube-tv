@@ -204,8 +204,10 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
         mSearchTagsAdapter.setTag(query);
         mResultsAdapter.clear();
         mSearchTagsAdapter.clear();
-        // MEETUBE: no suggested-words row on the search page
-        //performTagSearch(mSearchTagsAdapter);
+        // MEETUBE: the suggested words row is a setting (issue #12)
+        if (getContext() != null && MainUIData.instance(getContext()).isSearchSuggestionsEnabled()) {
+            performTagSearch(mSearchTagsAdapter);
+        }
     }
 
     private void performTagSearch(TagAdapter adapter) {

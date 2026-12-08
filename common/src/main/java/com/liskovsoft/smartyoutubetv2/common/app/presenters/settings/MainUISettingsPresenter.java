@@ -230,6 +230,13 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                     mRestartApp = true;
                 },
                 mMainUIData.isSidebarRailEnabled()));
+        // MEETUBE: issues #11 and #12, both on by default and live.
+        options.add(UiOptionItem.from(getContext().getString(R.string.glow_effects),
+                option -> mMainUIData.setGlowEnabled(option.isSelected()),
+                mMainUIData.isGlowEnabled()));
+        options.add(UiOptionItem.from(getContext().getString(R.string.search_suggestions),
+                option -> mMainUIData.setSearchSuggestionsEnabled(option.isSelected()),
+                mMainUIData.isSearchSuggestionsEnabled()));
         options.add(UiOptionItem.from(getContext().getString(R.string.clock_logo),
                 option -> {
                     mMainUIData.setClockLogoEnabled(option.isSelected());
