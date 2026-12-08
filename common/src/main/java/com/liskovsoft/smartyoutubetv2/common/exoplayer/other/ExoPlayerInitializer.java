@@ -38,6 +38,7 @@ public class ExoPlayerInitializer {
     }
     private final PlayerTweaksData mPlayerTweaksData;
     private VolumeBooster mVolumeBooster;
+    private PlayerEqualizer mEqualizer;
     private float mVolumeBoost;
     private SimpleExoPlayer mPlayer;
     private static AudioAttributes sAudioAttributes;
@@ -82,6 +83,8 @@ public class ExoPlayerInitializer {
         setupAudioFocus(player);
 
         setupVolumeBoost(player);
+        mEqualizer = new PlayerEqualizer(context); // MEETUBE: the player menu's Equalizer
+        player.addAudioListener(mEqualizer);
 
         mPlayer = player;
 
@@ -199,6 +202,14 @@ public class ExoPlayerInitializer {
     }
 
     public void release() {
+        if (mEqualizer != null) {
+            mEqualizer.release();
+            if (mPlayer != null) {
+                mPlayer.removeAudioListener(mEqualizer);
+            }
+            mEqualizer = null;
+        }
+
         if (mVolumeBooster != null) {
             mVolumeBooster.release();
         }

@@ -54,6 +54,8 @@ public class HQDialogController extends BasePlayerController {
         addVideoBufferCategory();
         addAudioDelayCategory();
         addPitchEffectCategory();
+        addCategoryInt(AppDialogUtil.createEqualizerCategory(getContext())); // MEETUBE
+        addCategoryInt(AppDialogUtil.createSpatialCategory(getContext())); // MEETUBE
         addSleepTimerCategory();
         //addBackgroundPlaybackCategory();
 

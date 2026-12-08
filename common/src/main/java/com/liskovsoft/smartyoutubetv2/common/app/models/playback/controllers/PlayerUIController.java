@@ -592,6 +592,11 @@ public class PlayerUIController extends BasePlayerController {
             onSubscribe(buttonState);
         } else if (buttonId == R.id.action_sound_off) {
             applySoundOff(buttonState);
+        } else if (buttonId == R.id.action_equalizer) { // MEETUBE
+            AppDialogPresenter dialog = getAppDialogPresenter();
+            dialog.appendCategory(AppDialogUtil.createEqualizerCategory(getContext()));
+            dialog.appendCategory(AppDialogUtil.createSpatialCategory(getContext()));
+            dialog.showDialog(getContext().getString(R.string.equalizer));
         } else if (buttonId == R.id.action_afr) {
             applyAfr(buttonState);
         } else if (buttonId == R.id.action_repeat) {
@@ -1208,6 +1213,8 @@ public class PlayerUIController extends BasePlayerController {
         OptionCategory pitchEffectCategory = AppDialogUtil.createPitchEffectCategory(getContext());
         settingsPresenter.appendCategory(audioVolumeCategory);
         settingsPresenter.appendCategory(pitchEffectCategory);
+        settingsPresenter.appendCategory(AppDialogUtil.createEqualizerCategory(getContext())); // MEETUBE
+        settingsPresenter.appendCategory(AppDialogUtil.createSpatialCategory(getContext())); // MEETUBE
         settingsPresenter.showDialog(getContext().getString(R.string.player_volume));
     }
 

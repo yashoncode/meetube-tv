@@ -13,6 +13,7 @@ import com.google.android.exoplayer2.drm.FrameworkMediaCrypto;
 import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
 import com.google.android.exoplayer2.util.AmazonQuirks;
 import com.google.android.exoplayer2.video.VideoRendererEventListener;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.PlayerSpatial;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.BlacklistMediaCodecSelector;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -29,6 +30,7 @@ public class CustomOverridesRenderersFactory extends CustomRenderersFactoryBase 
             "UGOOS (UGOOS)",
             "55UC30G (ctl_iptv_mrvl)" // Kivi 55uc30g
     };
+    private final Context mContext;
     private final PlayerData mPlayerData;
     private final PlayerTweaksData mPlayerTweaksData;
     // 2.12, 2.13
@@ -38,6 +40,7 @@ public class CustomOverridesRenderersFactory extends CustomRenderersFactoryBase 
     public CustomOverridesRenderersFactory(Context activity) {
         super(activity);
 
+        mContext = activity.getApplicationContext();
         mPlayerData = PlayerData.instance(activity);
         mPlayerTweaksData = PlayerTweaksData.instance(activity);
 
@@ -116,6 +119,12 @@ public class CustomOverridesRenderersFactory extends CustomRenderersFactoryBase 
     //
     //    replaceVideoRenderer(out, videoRenderer);
     //}
+
+    // MEETUBE: spatial sound (Wide), set live from the player menu
+    @Override
+    protected AudioProcessor[] buildAudioProcessors() {
+        return new AudioProcessor[] {PlayerSpatial.processor(mContext)};
+    }
 
     // 2.10, 2.11
     @Override

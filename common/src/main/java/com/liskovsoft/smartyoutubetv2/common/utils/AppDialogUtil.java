@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.PlayerEqualizer;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.PlayerSpatial;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.text.TextUtils;
@@ -80,6 +82,8 @@ public class AppDialogUtil {
     private static final int PLAYER_ENGINE_ID = 147;
     private static final int IGNORE_DURATION_ID = 148;
     private static final int SLEEP_TIMER_ID = 149;
+    private static final int EQUALIZER_ID = 150;
+    private static final int SPATIAL_ID = 151;
     private static final int SUBTITLE_STYLES_ID = 45;
     private static final int SUBTITLE_SIZE_ID = 46;
     private static final int SUBTITLE_POSITION_ID = 47;
@@ -498,6 +502,37 @@ public class AppDialogUtil {
         addPitches(context, options, Helpers.range(1f, 2f, 0.025f));
 
         return OptionCategory.from(PITCH_EFFECT_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
+    }
+
+    /** MEETUBE: the phone app's equalizer in the player's menus: off, Bass boost or one of the TV's presets. */
+    public static OptionCategory createEqualizerCategory(Context context) {
+        List<OptionItem> options = new ArrayList<>();
+        int current = PlayerEqualizer.getSetting(context);
+        options.add(UiOptionItem.from(context.getString(R.string.option_disabled),
+                optionItem -> PlayerEqualizer.setSetting(context, PlayerEqualizer.OFF), current == PlayerEqualizer.OFF));
+        options.add(UiOptionItem.from(context.getString(R.string.equalizer_bass_boost),
+                optionItem -> PlayerEqualizer.setSetting(context, PlayerEqualizer.BASS_BOOST), current == PlayerEqualizer.BASS_BOOST));
+        String[] presets = PlayerEqualizer.presetNames(context);
+        for (int i = 0; i < presets.length; i++) {
+            int preset = i;
+            options.add(UiOptionItem.from(presets[i],
+                    optionItem -> PlayerEqualizer.setSetting(context, preset), current == preset));
+        }
+
+        return OptionCategory.from(EQUALIZER_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.equalizer), options);
+    }
+
+    public static OptionCategory createSpatialCategory(Context context) {
+        List<OptionItem> options = new ArrayList<>();
+        int current = PlayerSpatial.getSetting(context);
+        int[] names = {R.string.option_disabled, R.string.spatial_light, R.string.spatial_wide};
+        for (int level = PlayerSpatial.OFF; level <= PlayerSpatial.WIDE; level++) {
+            int chosen = level;
+            options.add(UiOptionItem.from(context.getString(names[level]),
+                    optionItem -> PlayerSpatial.setSetting(context, chosen), current == level));
+        }
+
+        return OptionCategory.from(SPATIAL_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.spatial_sound), options);
     }
 
     private static void addPitches(Context context, List<OptionItem> options, float[] pitchList) {
