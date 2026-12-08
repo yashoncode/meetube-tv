@@ -55,6 +55,11 @@ public final class ShortsFrameView extends View {
         invalidate();
     }
 
+    @Nullable
+    public Bitmap getBackdrop() {
+        return mBackdrop;
+    }
+
     public void setBackdrop(@Nullable Bitmap backdrop) {
         mBackdrop = backdrop;
         invalidate();

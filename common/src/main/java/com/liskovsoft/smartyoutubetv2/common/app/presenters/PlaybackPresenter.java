@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
+import com.liskovsoft.smartyoutubetv2.common.misc.ShortsTransition;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
@@ -124,6 +125,9 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
 
         onNewVideo(video);
 
+        if (video.isShorts) {
+            ShortsTransition.open(); // MEETUBE: the page blurs out, the short slides up
+        }
         getViewManager().startView(PlaybackView.class);
         mIsEmbedPlayerStarted = false;
     }

@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.common;
 
+import com.liskovsoft.smartyoutubetv2.common.misc.ShortsTransition;
 import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -76,12 +77,21 @@ public abstract class LeanbackActivity extends MotherActivity {
         mModeSyncManager.restore(this);
 
         getViewManager().addTop(this);
+
+        ShortsTransition.onResume(this, this instanceof PlaybackActivity); // MEETUBE
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        ShortsTransition.onPause(this);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
         mBackgroundManager.onStop();
+        ShortsTransition.onStop(this);
     }
 
     @Override

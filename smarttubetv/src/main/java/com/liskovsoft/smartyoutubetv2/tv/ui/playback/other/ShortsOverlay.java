@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback.other;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.RectF;
@@ -88,6 +89,17 @@ public final class ShortsOverlay {
         });
     }
 
+    public boolean isShown() {
+        return mIsShorts;
+    }
+
+    /** A copy of the short's few-pixel thumbnail (the ambient light), or null before it loads. */
+    @Nullable
+    public Bitmap getBackdrop() {
+        Bitmap backdrop = mFrame.getBackdrop();
+        return backdrop != null && !backdrop.isRecycled() ? backdrop.copy(Bitmap.Config.ARGB_8888, false) : null;
+    }
+
     public void bind(Video video, CharSequence meta) {
         boolean isShorts = video != null && video.isShorts;
         boolean modeChanged = isShorts != mIsShorts;
@@ -120,8 +132,12 @@ public final class ShortsOverlay {
             mAvatar.setVisibility(View.GONE); // until this short's channel icon arrives
             mFrame.setProgress(0);
             // a few pixels of the thumbnail, stretched over the screen by ShortsFrameView: a soft glow of its colours
-            Glide.with(mContext).asBitmap().load(video.getCardImageUrl())
-                    .apply(ViewUtil.glideOptions()).override(12).into(mBackdropTarget);
+            if (MainUIData.instance(mContext).isGlowEnabled()) {
+                Glide.with(mContext).asBitmap().load(video.getCardImageUrl())
+                        .apply(ViewUtil.glideOptions()).override(12).into(mBackdropTarget);
+            } else {
+                Glide.with(mContext).clear(mBackdropTarget);
+            }
             mHints.animate().cancel();
             mHints.setAlpha(1f);
             mHints.animate().alpha(0f).setStartDelay(HINTS_SHOWN_MS).setDuration(600).start();
