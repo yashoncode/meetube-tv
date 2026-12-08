@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 import android.os.Build.VERSION;
 
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
@@ -27,6 +28,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 
 public class VideoLoaderController extends BasePlayerController {
     private static final String TAG = VideoLoaderController.class.getSimpleName();
@@ -570,6 +572,8 @@ public class VideoLoaderController extends BasePlayerController {
         RxHelper.disposeActions(mShortPrefetchAction);
         mShortPrefetchAction = YouTubeServiceManager.instance().getMediaItemService()
                 .getFormatInfoObserve(next.videoId)
+                .observeOn(Schedulers.io())
+                .doOnNext(ExoMediaSourceFactory::preparseSabr) // the manifest too: 100-340 ms of main thread on Next
                 .subscribe(formatInfo -> {}, error -> mPrefetchedShortId = null);
     }
 

@@ -17,14 +17,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executors;
 
-import io.reactivex.Maybe;
 import io.reactivex.Observable;
 import io.reactivex.Scheduler;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 
 // MEETUBE: TV Home carries the account's Shorts picks; the WEB reel feed is anonymous with TV auth.
 // The feed serves the account's shorts 16 at a time from memory, keeps the next two pages fetched ahead,
-// and falls back to the stock Shorts feed once they run out (signed out: the stock feed only).
+// and the stock Shorts feed fills in whenever none are ready (signed out: the stock feed only).
 public final class PersonalShortsService implements MediaServiceManager.AccountChangeListener {
     private static final String TAG = PersonalShortsService.class.getSimpleName();
     private static final String PAGE_KEY = "meetube-home-shorts:";
@@ -81,7 +80,6 @@ public final class PersonalShortsService implements MediaServiceManager.AccountC
                         synchronized (mLock) {
                             if (generation == mGeneration) {
                                 mHomeLoads--;
-                                mLock.notifyAll();
                             }
                         }
                     });
@@ -129,11 +127,18 @@ public final class PersonalShortsService implements MediaServiceManager.AccountC
                 }
                 return stockNext(page.source, session, page.personalCount, EMPTY_STOCK_PAGES);
             }
-            return Maybe.fromCallable(() -> nextPersonalPage(session, page.personalCount))
-                    .subscribeOn(mWorker)
-                    .toObservable()
-                    .cast(MediaGroup.class)
-                    .switchIfEmpty(stockFeed(session, page.personalCount))
+            FeedPage personal;
+            synchronized (mLock) {
+                personal = personalPage(session, page.personalCount);
+            }
+            if (personal != null) {
+                fetchAhead(personal);
+                return Observable.just(personal);
+            }
+            // MEETUBE: none of the account's shorts ready: the stock feed fills in at once (one request) while they
+            // are fetched behind it. Waiting for them held the grid's spinner and the player's Next 7 s (Home walks).
+            fetchAhead(page);
+            return stockFeed(session, page.personalCount)
                     .observeOn(AndroidSchedulers.mainThread())
                     .filter(more -> isCurrent(session.generation));
         });
@@ -148,7 +153,6 @@ public final class PersonalShortsService implements MediaServiceManager.AccountC
             mRows.clear();
             mRowKeys.clear();
             mHomeLoads = mHomeRounds = mRoundAdded = mAheadTarget = 0;
-            mLock.notifyAll();
         }
     }
 
@@ -218,19 +222,6 @@ public final class PersonalShortsService implements MediaServiceManager.AccountC
         return items.isEmpty() ? null : new FeedPage(items, null, session, index);
     }
 
-    /** On mWorker: the next page, fetching first if fewer than a page is ready. */
-    private FeedPage nextPersonalPage(Session session, int from) throws InterruptedException {
-        fill(from + PAGE_SIZE, session.generation, false);
-        FeedPage page;
-        synchronized (mLock) {
-            page = session.generation == mGeneration ? personalPage(session, from) : null;
-        }
-        if (page != null) {
-            fetchAhead(page);
-        }
-        return page; // null: none left, the stock feed takes over
-    }
-
     /** MEETUBE: keeps the next pages fetched in the background, so a scroll or a swipe finds them ready. */
     private void fetchAhead(FeedPage page) {
         int target = page.personalCount + PAGE_SIZE * AHEAD_PAGES;
@@ -243,7 +234,7 @@ public final class PersonalShortsService implements MediaServiceManager.AccountC
         }
         mWorker.scheduleDirect(() -> {
             try {
-                fill(target, generation, true);
+                fill(target, generation);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (RuntimeException e) {
@@ -256,7 +247,7 @@ public final class PersonalShortsService implements MediaServiceManager.AccountC
      * On mWorker: fetches until the account has {@code target} shorts or nothing is left, one request at a time:
      * the Shorts rows' continuations in turn, then (signed in) a fresh Home for a new mix, a few rounds at most.
      */
-    private void fill(int target, int generation, boolean ahead) throws InterruptedException {
+    private void fill(int target, int generation) throws InterruptedException {
         while (!Thread.currentThread().isInterrupted()) {
             MediaGroup row;
             synchronized (mLock) {
@@ -264,17 +255,9 @@ public final class PersonalShortsService implements MediaServiceManager.AccountC
                     return;
                 }
                 if (mHomeLoads > 0) {
-                    // Home's own walk is still collecting: fetching ahead leaves it be, and a page that is
-                    // asked for takes what is there or waits for the walk.
-                    if (ahead) {
-                        mAheadTarget = 0; // the next page served asks again
-                        return;
-                    }
-                    if (mShorts.size() > target - PAGE_SIZE) {
-                        return;
-                    }
-                    mLock.wait();
-                    continue;
+                    // Home's own walk is still collecting: fetching ahead leaves it be
+                    mAheadTarget = 0; // the next page served asks again
+                    return;
                 }
                 row = mRows.poll();
                 if (row == null) {
