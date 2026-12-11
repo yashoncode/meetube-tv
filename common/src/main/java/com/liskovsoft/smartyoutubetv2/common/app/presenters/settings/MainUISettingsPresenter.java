@@ -3,8 +3,8 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 import android.content.Context;
 import android.os.Build;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -14,6 +14,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.utils.AppBackground;
+import com.liskovsoft.smartyoutubetv2.common.utils.AppFont;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 
 import java.util.ArrayList;
@@ -28,7 +30,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private final Runnable mOnFinish = () -> {
         if (mRestartApp) {
             mRestartApp = false;
-            MessageHelpers.showLongMessage(getContext(), R.string.msg_restart_app);
+            Utils.restartToApply(getContext());
         }
     };
 
@@ -48,7 +50,11 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
         appendTopButtonsCategory(settingsPresenter);
-        // MEETUBE: one fixed glass theme; legacy color schemes are ignored.
+        appendColorScheme(settingsPresenter);
+        appendBackground(settingsPresenter);
+        if (Build.VERSION.SDK_INT >= 26) {
+            appendFont(settingsPresenter);
+        }
         if (Build.VERSION.SDK_INT > 19) {
             appendCardTextScrollSpeed(settingsPresenter);
         }
@@ -64,6 +70,63 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         appendMiscCategory(settingsPresenter);
 
         settingsPresenter.showDialog(getContext().getString(R.string.dialog_main_ui), mOnFinish);
+    }
+
+    private void appendColorScheme(AppDialogPresenter settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (MainUIData.ColorScheme scheme : mMainUIData.getColorSchemes()) {
+            options.add(UiOptionItem.from(getContext().getString(scheme.nameResId),
+                    option -> {
+                        mMainUIData.setColorScheme(scheme);
+                        mRestartApp = true;
+                    },
+                    scheme.equals(mMainUIData.getColorScheme())));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.color_scheme), options);
+    }
+
+    private void appendBackground(AppDialogPresenter settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+        String current = AppBackground.get(getContext());
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.color_scheme_default),
+                option -> {
+                    AppBackground.set(getContext(), null);
+                    mRestartApp = true;
+                }, current == null));
+
+        for (String name : AppBackground.NAMES) {
+            options.add(UiOptionItem.from(name,
+                    option -> {
+                        AppBackground.set(getContext(), name);
+                        mRestartApp = true;
+                    }, name.equals(current)));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.app_background), options);
+    }
+
+    private void appendFont(AppDialogPresenter settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+        String current = AppFont.get(getContext());
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.color_scheme_default),
+                option -> {
+                    AppFont.set(getContext(), null);
+                    mRestartApp = true;
+                }, current == null));
+
+        for (String name : AppFont.NAMES) {
+            options.add(UiOptionItem.from(name,
+                    option -> {
+                        AppFont.set(getContext(), name);
+                        mRestartApp = true;
+                    }, name.equals(current)));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.app_font), options);
     }
 
     private void appendTopButtonsCategory(AppDialogPresenter settingsPresenter) {

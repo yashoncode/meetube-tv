@@ -9,6 +9,7 @@ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ContentFilterData;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -454,7 +455,7 @@ public class VideoGroup {
     }
 
     public void add(int idx, Video video) {
-        if (video == null || video.isEmpty() || isChannelBlocked(video) || isWatchedSuggestion(video)) {
+        if (video == null || video.isEmpty() || isChannelBlocked(video) || isFiltered(video) || isWatchedSuggestion(video)) {
             return;
         }
 
@@ -492,6 +493,26 @@ public class VideoGroup {
         String channelName = video.getAuthor();
 
         return blockedChannelData.containsChannel(channelId, channelName);
+    }
+
+    private boolean isFiltered(Video video) {
+        // The viewer's own lists and a channel they opened stay whole
+        if (video.isChapter) {
+            return false;
+        }
+
+        switch (getType()) {
+            case MediaGroup.TYPE_HISTORY:
+            case MediaGroup.TYPE_USER_PLAYLISTS:
+            case MediaGroup.TYPE_PLAYBACK_QUEUE:
+            case MediaGroup.TYPE_BLOCKED_CHANNELS:
+            case MediaGroup.TYPE_MY_VIDEOS:
+            case MediaGroup.TYPE_CHANNEL:
+            case MediaGroup.TYPE_CHANNEL_UPLOADS:
+                return false;
+        }
+
+        return ContentFilterData.instance(GlobalPreferences.context()).isHidden(video.getTitle(), video.isLive ? 0 : video.getDurationMs());
     }
 
     private boolean isWatchedSuggestion(Video video) {

@@ -830,6 +830,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mProgressBar.setSegments(segments);
         }
 
+        void setSeekBarHeatmap(float[] heatmap) {
+            mProgressBar.setHeatmap(heatmap);
+        }
+
         void setPlay(boolean play) {
             mIsPlaying = play;
         }

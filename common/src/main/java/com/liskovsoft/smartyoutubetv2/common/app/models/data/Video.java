@@ -757,7 +757,9 @@ public final class Video {
         if (!keepExistingTitle) {
             metadataTitle = metadata.getTitle();
         }
-        metadataSecondTitle = metadata.getSecondTitle();
+        // MEETUBE: YouTube's AI label stays in the title line, where it lasts longer than the TV app's 10 s notice
+        metadataSecondTitle = metadata.getAiLabel() == null ? metadata.getSecondTitle()
+                : YouTubeHelper.createInfo(metadata.getSecondTitle(), metadata.getAiLabel());
         // NOTE: Upcoming videos metadata wrongly reported as live (live == true, upcoming == false)
         //isLive = metadata.isLive();
         //isUpcoming = metadata.isUpcoming();

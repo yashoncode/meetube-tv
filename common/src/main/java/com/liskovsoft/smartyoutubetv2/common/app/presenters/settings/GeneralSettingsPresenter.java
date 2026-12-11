@@ -21,6 +21,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.provide
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ContentFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
@@ -53,7 +54,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     private final Runnable mOnFinish = () -> {
         if (mRestartApp) {
             mRestartApp = false;
-            MessageHelpers.showLongMessage(getContext(), R.string.msg_restart_app);
+            Utils.restartToApply(getContext());
         }
     };
 
@@ -79,6 +80,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         appendEnabledSections(settingsPresenter);
         appendContextMenuItemsCategory(settingsPresenter);
         appendHideContent(settingsPresenter);
+        appendContentFilters(settingsPresenter);
         appendAppExitCategory(settingsPresenter);
         appendBackgroundPlaybackCategory(settingsPresenter);
         appendScreenDimmingCategory(settingsPresenter);
@@ -109,6 +111,49 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.side_panel_sections), options);
+    }
+
+    private void appendContentFilters(AppDialogPresenter settingsPresenter) {
+        ContentFilterData data = ContentFilterData.instance(getContext());
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.hidden_title_words),
+                option -> {
+                    settingsPresenter.closeDialog(); // otherwise the text box opens behind the panel
+                    SimpleEditDialog.show(getContext(), getContext().getString(R.string.hidden_title_words),
+                            getContext().getString(R.string.hidden_title_words_hint), data.getWords(),
+                            value -> {
+                                data.setWords(value);
+                                return true;
+                            });
+                }));
+
+        if (data.getWords() != null && !data.getWords().trim().isEmpty()) {
+            settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.hidden_title_words_clear),
+                    option -> {
+                        data.setWords("");
+                        MessageHelpers.showMessage(getContext(), R.string.hidden_title_words_cleared);
+                    }));
+        }
+
+        appendLengthLimit(settingsPresenter, R.string.hide_videos_shorter, new int[] {0, 1, 3, 5, 10},
+                data.getMinMinutes(), data::setMinMinutes);
+        appendLengthLimit(settingsPresenter, R.string.hide_videos_longer, new int[] {0, 10, 20, 60, 120},
+                data.getMaxMinutes(), data::setMaxMinutes);
+    }
+
+    private void appendLengthLimit(AppDialogPresenter settingsPresenter, int titleResId, int[] choices, int current, IntSetter setter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int minutes : choices) {
+            options.add(UiOptionItem.from(minutes == 0 ? getContext().getString(R.string.option_disabled) : minutes + " min",
+                    option -> setter.set(minutes), current == minutes));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(titleResId), options);
+    }
+
+    private interface IntSetter {
+        void set(int value);
     }
 
     private void appendHideContent(AppDialogPresenter settingsPresenter) {

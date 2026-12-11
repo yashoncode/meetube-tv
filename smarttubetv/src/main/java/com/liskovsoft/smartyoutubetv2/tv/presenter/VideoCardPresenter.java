@@ -1,5 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
+import android.text.SpannableStringBuilder;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -135,6 +138,28 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
     }
 
+    // MEETUBE: TV tiles send the gap between channel, views and date as a spaced out
+    // non breaking space, other lists as a bullet
+    private static final Pattern PARTS_GAP = Pattern.compile(" +\u00A0 +| \u2022 ");
+
+    private static CharSequence dotted(CharSequence info) {
+        if (info == null) {
+            return null;
+        }
+
+        SpannableStringBuilder result = new SpannableStringBuilder(info);
+        Matcher gap = PARTS_GAP.matcher(info);
+        int shift = 0;
+
+        while (gap.find()) {
+            // The first space doesn't break, so a line never starts with the dot
+            result.replace(gap.start() + shift, gap.end() + shift, "\u00A0\u00B7 ");
+            shift += 3 - (gap.end() - gap.start());
+        }
+
+        return result;
+    }
+
     @Override
     public void onBindViewHolder(Presenter.ViewHolder viewHolder, Object item) {
         super.onBindViewHolder(viewHolder, item);
@@ -145,7 +170,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         Context context = cardView.getContext();
 
         cardView.setTitleText(video.getTitle());
-        cardView.setContentText(video.getSecondTitle());
+        cardView.setContentText(dotted(video.getSecondTitle()));
         // Count progress that very close to zero. E.g. when user closed video immediately.
         cardView.setProgress(video.percentWatched > 0 && video.percentWatched < 1 ? 1 : Math.round(video.percentWatched));
         cardView.setBadgeText(

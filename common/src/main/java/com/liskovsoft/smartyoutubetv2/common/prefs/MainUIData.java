@@ -287,7 +287,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     public ColorScheme getColorScheme() {
-        return mColorSchemes.get(1); // MEETUBE: always the default (Dark Grey, the glass design's base), ignoring saved schemes.
+        return mColorSchemes.get(mColorSchemeIndex);
     }
 
     public void setColorScheme(ColorScheme scheme) {

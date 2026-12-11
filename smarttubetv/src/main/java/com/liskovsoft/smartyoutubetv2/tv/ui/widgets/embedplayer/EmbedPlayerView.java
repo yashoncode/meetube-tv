@@ -202,6 +202,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
+    public void setSeekBarHeatmap(float[] heatmap) {
+
+    }
+
+    @Override
     public void updateEndingTime() {
 
     }

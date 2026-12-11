@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseBackdropTransformation;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.utils.AppBackground;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
@@ -40,6 +41,7 @@ public class UriBackgroundManager {
     private final Handler mHandler;
     private int mBackgroundColor = -1;
     private boolean mBrowseGlass;
+    private Drawable mThemeBackground; // null: follow the focused video
     private boolean mStopped;
     private int mBrowseGeneration;
     private CustomTarget<Bitmap> mBrowseTarget;
@@ -69,6 +71,7 @@ public class UriBackgroundManager {
     public UriBackgroundManager(Activity activity) {
         mActivity = activity;
         mHandler = new Handler();
+        mThemeBackground = AppBackground.create(activity);
         prepareBackgroundManager();
         setDefaultBackground();
     }
@@ -99,7 +102,7 @@ public class UriBackgroundManager {
             return;
         }
         // MEETUBE: with Glow effects off the rows sit on plain black (issue #11)
-        String url = item != null && MainUIData.instance(mActivity).isGlowEnabled() ? item.cardImageUrl : null;
+        String url = item != null && mThemeBackground == null && MainUIData.instance(mActivity).isGlowEnabled() ? item.cardImageUrl : null;
         Uri uri = url != null ? Uri.parse(url) : null;
         if (uri != null && uri.equals(mBackgroundURI)) {
             return;
@@ -145,7 +148,8 @@ public class UriBackgroundManager {
     }
 
     public void setDefaultBackground() {
-        mBackgroundManager.setDrawable(mBrowseGlass ? new ColorDrawable(Color.BLACK) : mDefaultBackground);
+        mBackgroundManager.setDrawable(!mBrowseGlass ? mDefaultBackground :
+                mThemeBackground != null ? mThemeBackground : new ColorDrawable(Color.BLACK));
     }
 
     public void setBackgroundColor(int color) {

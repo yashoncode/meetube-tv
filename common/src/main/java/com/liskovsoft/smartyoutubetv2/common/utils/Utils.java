@@ -962,6 +962,12 @@ public class Utils {
         removeCallbacks(sForceFinishTheApp);
     }
 
+    // MEETUBE: restart by ourselves, never ask the viewer to do it
+    public static void restartToApply(Context context) {
+        MessageHelpers.showLongMessage(context, R.string.msg_restarting_to_apply);
+        restartTheApp(context);
+    }
+
     public static void restartTheApp(Context context) {
         persistData(context);
         postDelayed(() -> restartTheAppInt(context), 1_000);

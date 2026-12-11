@@ -1002,6 +1002,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
+    public void setSeekBarHeatmap(float[] heatmap) {
+        if (mPlayerGlue != null) {
+            mPlayerGlue.setSeekBarHeatmap(heatmap);
+        }
+    }
+
+    @Override
     public void updateEndingTime() {
         if (getView() != null) {
             EndingTimeView endingTime = getView().findViewById(R.id.global_ending_time);
@@ -1693,6 +1700,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         showBackgroundColor(R.color.player_background);
         setChatReceiver(null);
         setSeekBarSegments(null);
+        setSeekBarHeatmap(null);
         setSeekPreviewTitle(null);
     }
 

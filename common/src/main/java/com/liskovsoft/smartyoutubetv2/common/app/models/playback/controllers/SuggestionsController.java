@@ -370,6 +370,8 @@ public class SuggestionsController extends BasePlayerController {
     private void updateSuggestions(MediaItemMetadata mediaItemMetadata, Video video) {
         syncCurrentVideo(mediaItemMetadata, video);
 
+        appendHeatmap(video);
+
         appendSuggestions(video, mediaItemMetadata);
 
         // After video suggestions
@@ -990,6 +992,28 @@ public class SuggestionsController extends BasePlayerController {
         if (mBrowseProcessor != null) {
             mBrowseProcessor.dispose();
         }
+    }
+
+    // MEETUBE: "most replayed" over the seek bar
+    private void appendHeatmap(Video video) {
+        if (video == null || getPlayer() == null) {
+            return;
+        }
+
+        getPlayer().setSeekBarHeatmap(null);
+
+        if (video.isLive || video.isShorts) {
+            return;
+        }
+
+        mActions.add(mMediaItemService.getHeatmapObserve(video.videoId).subscribe(
+                heatmap -> {
+                    if (getPlayer() != null) {
+                        getPlayer().setSeekBarHeatmap(heatmap);
+                    }
+                },
+                error -> Log.d(TAG, "No replay graph for %s: %s", video.videoId, error.getMessage())
+        ));
     }
 
     private void appendDislikes(Video video) {

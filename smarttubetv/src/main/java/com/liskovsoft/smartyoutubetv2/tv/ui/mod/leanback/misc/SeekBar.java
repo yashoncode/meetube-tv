@@ -21,6 +21,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
@@ -90,6 +91,11 @@ public final class SeekBar extends View {
 
     private AccessibilitySeekListener mAccessibilitySeekListener;
     private final boolean mGlow;
+    // MEETUBE: "most replayed", drawn above the bar (the parents don't clip) while the bar has focus
+    private float[] mHeatmap;
+    private final Path mHeatmapPath = new Path();
+    private final Paint mHeatmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final float mHeatmapHeight;
 
     public SeekBar(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -99,6 +105,8 @@ public final class SeekBar extends View {
         mSecondProgressPaint.setColor(Color.LTGRAY);
         mProgressPaint.setColor(Color.RED);
         mKnobPaint.setColor(Color.WHITE);
+        mHeatmapPaint.setColor(0x66FFFFFF);
+        mHeatmapHeight = 24 * context.getResources().getDisplayMetrics().density;
         mGlow = MainUIData.instance(context).isGlowEnabled();
         mBarHeight = context.getResources().getDimensionPixelSize(
                 R.dimen.lb_playback_transport_progressbar_bar_height);
@@ -150,6 +158,9 @@ public final class SeekBar extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         final int radius = isFocused() ? mActiveRadius : mBarHeight / 2;
+        if (isFocused()) {
+            canvas.drawPath(mHeatmapPath, mHeatmapPaint);
+        }
         canvas.drawRoundRect(mBackgroundRect, radius, radius, mBackgroundPaint);
         if (mSecondProgressRect.right > mSecondProgressRect.left) {
             canvas.drawRoundRect(mSecondProgressRect, radius, radius, mSecondProgressPaint);
@@ -266,11 +277,41 @@ public final class SeekBar extends View {
 
         mKnobx = radius + (int) progressPixels;
 
+        calculateHeatmap(verticalPadding);
+
         for (SeekBarRectangle seekBarRectangle : mSeekBarRectangles) {
             seekBarRectangle.rect.set(seekBarRectangle.rect.left, verticalPadding, seekBarRectangle.rect.right, height - verticalPadding);
         }
 
         invalidate();
+    }
+
+    public void setHeatmap(float[] heatmap) {
+        mHeatmap = heatmap;
+        calculate();
+    }
+
+    private void calculateHeatmap(int barTop) {
+        mHeatmapPath.rewind();
+
+        if (mHeatmap == null || mHeatmap.length < 2) {
+            return;
+        }
+
+        float left = mBackgroundRect.left;
+        float width = mBackgroundRect.width();
+        float base = barTop - mBarHeight; // a small gap above the bar
+
+        mHeatmapPath.moveTo(left, base);
+
+        for (int i = 0; i < mHeatmap.length; i++) {
+            // never quite flat, so the least replayed parts still read as part of the graph
+            float height = (0.1f + 0.9f * mHeatmap[i]) * mHeatmapHeight;
+            mHeatmapPath.lineTo(left + (i + 0.5f) / mHeatmap.length * width, base - height);
+        }
+
+        mHeatmapPath.lineTo(left + width, base);
+        mHeatmapPath.close();
     }
 
     @Override

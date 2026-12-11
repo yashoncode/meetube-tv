@@ -188,6 +188,12 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         }
     }
 
+    public void setSeekBarHeatmap(float[] heatmap) {
+        if (getTransportViewHolder() != null) {
+            getTransportViewHolder().setSeekBarHeatmap(heatmap);
+        }
+    }
+
     public void setLiveStateProvider(LiveStateProvider provider) {
         mLiveStateProvider = provider;
     }

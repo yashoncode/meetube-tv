@@ -94,6 +94,8 @@
     <string name="video_grid_scale">Video grid scale</string>
     <string name="scale_ui">UI scale</string>
     <string name="color_scheme">Color scheme</string>
+    <string name="app_font">Font</string>
+    <string name="app_background">Background</string>
     <string name="color_scheme_default">Default</string>
     <string name="color_scheme_red_grey">Red-grey</string>
     <string name="color_scheme_red">Red</string>
@@ -181,6 +183,7 @@
     <string name="device_disconnected">Device \"%s\" has been disconnected</string>
     <string name="settings_ui_scale">UI scale</string>
     <string name="msg_restart_app">Please restart the app to apply these settings</string>
+    <string name="msg_restarting_to_apply">Restarting to apply</string>
     <string name="settings_block">Content blocking</string>
     <string name="msg_applying">Applying %s…</string>
     <string name="msg_done">Done</string>
@@ -650,6 +653,12 @@
     <string name="hide_watched_from_subscriptions">Hide watched videos from Subscriptions</string>
     <string name="hide_watched_from_notifications">Hide watched videos from Notifications</string>
     <string name="hide_unwanted_content">Hide content</string>
+    <string name="hidden_title_words">Hide videos by title words</string>
+    <string name="hidden_title_words_hint">Words separated by commas</string>
+    <string name="hidden_title_words_clear">Clear hidden title words</string>
+    <string name="hidden_title_words_cleared">Hidden title words cleared</string>
+    <string name="hide_videos_shorter">Hide videos shorter than</string>
+    <string name="hide_videos_longer">Hide videos longer than</string>
     <string name="hide_watched_from_home">Hide watched videos from Home</string>
     <string name="hide_watched_from_watch_later">Remove watched videos from Watch later playlist</string>
     <string name="remote_control_dial">Show in YouTube cast list (DIAL)</string>
