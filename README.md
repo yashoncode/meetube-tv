@@ -29,13 +29,11 @@ Clear glass, no ads, and videos that start the moment you press OK.
 
 ## Install
 
-1. On your TV, download the APK for your TV from the [latest release](https://github.com/yashoncode/meetube-tv/releases/latest), with the Downloader app or any browser:
+1. On your TV, download the APK from the [latest release](https://github.com/yashoncode/meetube-tv/releases/latest), with the Downloader app or any browser:
 
 | Your TV | APK |
 |:--|:--|
-| Most TVs and boxes | [MeeTubeTV_1.1.7_armeabi-v7a.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_armeabi-v7a.apk) |
-| Newer 64-bit boxes (Nvidia Shield, Google TV Streamer) | [MeeTubeTV_1.1.7_arm64-v8a.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_arm64-v8a.apk) |
-| Not sure | [MeeTubeTV_1.1.7_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_universal.apk) |
+| Every Android TV and Google TV | [MeeTubeTV_2.0.0_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.0.0/MeeTubeTV_2.0.0_universal.apk) |
 
 2. Open it. Android will ask you to allow installs from that app.
 3. That's it. Sign in with a code to see your subscriptions, or skip that.
@@ -148,19 +146,20 @@ Get the APK from [MeeTube's Releases](https://github.com/yashoncode/meetube/rele
 | Older phones (32-bit) | `MeeTube_<version>_armeabi-v7a.apk` |
 | Not sure | `MeeTube_<version>_universal.apk` |
 
-Android 7.0 or later. More on the phone app in [MeeTube's README](https://github.com/yashoncode/meetube#readme).
+Android 5.1 or later. More on the phone app in [MeeTube's README](https://github.com/yashoncode/meetube#readme).
 
 ## Build
 
-JDK 17, then:
+Node and JDK 17, then:
 
 ```
-git clone --recurse-submodules https://github.com/yashoncode/meetube-tv.git
-./gradlew :smarttubetv:assembleStstableRelease   # release, signed with keystore.properties if present
-# APKs: smarttubetv/build/outputs/apk/ststable/release/MeeTubeTV_<version>_<abi>.apk
+git clone https://github.com/yashoncode/meetube-tv.git
+npm ci && npm run build
+cd android && ./gradlew assembleRelease   # signed with keystore.properties if present
+# APK: android/app/build/outputs/apk/release/app-release.apk
 ```
 
-Releases are made by pushing a `tv-vX.Y.Z` tag (`tv-vX.Y.Z-beta` for a beta) on `main`: [release-tv.yml](.github/workflows/release-tv.yml) builds the signed APKs and publishes the release. A stable release commit also bumps [meetube_tv.json](meetube_tv.json), which the in-app updater reads. Add `-PtvAbi=x86_64` for a one-ABI build that runs on an x86_64 TV emulator. The backend lives in the `MediaServiceCore` and `SharedModules` submodules. Developer notes are in [CLAUDE.md](CLAUDE.md).
+Releases are made by pushing a `tv-vX.Y.Z` tag (`tv-vX.Y.Z-beta` for a beta) on `main`: [release-tv.yml](.github/workflows/release-tv.yml) builds the signed APK and publishes the release. A stable release commit also bumps [meetube_tv.json](meetube_tv.json), which the in-app updater reads. Developer notes are in [CLAUDE.md](CLAUDE.md).
 
 ## Support MeeTube
 

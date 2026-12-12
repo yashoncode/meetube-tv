@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.0.0**](#200) | 2026-12-12 | A new app: themes, a floating sidebar, faster everywhere |
 | [**1.1.7**](#117) | 2026-12-08 | An equalizer, quicker Shorts, smoother scrolling, a spinner picker |
 | [**1.1.5**](#115) | 2026-11-29 | A sidebar icon rail, search filters with Shorts, live streams fixed |
 | [**1.1.2**](#112) | 2026-11-21 | Videos start twice as fast, a foldable Subscriptions list, Arabic fixed |
@@ -17,6 +18,31 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
+
+## 2.0.0
+
+> **A new app**<br>
+> 📅 2026-12-12
+
+MeeTube TV is rebuilt from the ground up. Your account comes over from the old version by itself, no new code to enter, and updates come from inside the app (Settings, About, Update).
+
+### New
+
+- A new look with themes, fonts, backgrounds and a clock in your own style.
+- The MeeTube theme follows the video in focus: the page and the card take its colours.
+- A floating glass sidebar on every screen, with History, Watch later and Playlists of their own after Library.
+- Gaming, Music and Sports moved from the sidebar to the pills on top of Home.
+- Search opens with a coloured glow round the screen, and its keyboard has a microphone key for voice search.
+- SponsorBlock asks before skipping again: a notice shows while a part plays and OK skips it. Settings, SponsorBlock, When a part comes switches it to skip at once.
+- The logo gets a ring in Google's colours when it has focus.
+- Shorts fill the screen top to bottom, with an Auto scroll option in the Shorts menu.
+- An equalizer and spatial sound, picture in picture, and YouTube links from other apps open here.
+- H.264 by default on 1080p or smaller screens, and the screen stays on and dims when idle.
+
+### Changed
+
+- Library shows its rows without the coloured category cards on top.
+- One APK for every TV and box.
 
 ## 1.1.7
 
