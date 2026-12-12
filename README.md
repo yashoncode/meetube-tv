@@ -29,16 +29,20 @@ Clear glass, no ads, and videos that start the moment you press OK.
 
 ## Install
 
-1. Google TV and Android TV: enter the code **1355347** in the Downloader app, or open [aftv.news/1355347](http://aftv.news/1355347) in a browser. It always gets the latest version. Or download the APK from the [latest release](https://github.com/yashoncode/meetube-tv/releases/latest):
+On Google TV and Android TV, with the free Downloader app:
+
+1. On your TV, install **Downloader** by AFTVnews from the Google Play Store.
+2. Open Downloader, enter the code **1355347** and press **Go**. It always gets the latest MeeTube TV.
+3. When the download ends, press **Install**. The first time, Android asks you to allow installs from Downloader: turn it on, go back and press **Install** again.
+4. Open MeeTube TV. Sign in with a code to see your subscriptions, or skip that.
+
+No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser on the TV, or download the APK from the [latest release](https://github.com/yashoncode/meetube-tv/releases/latest):
 
 | Your TV | APK |
 |:--|:--|
 | Every Android TV and Google TV | [MeeTubeTV_2.0.0_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.0.0/MeeTubeTV_2.0.0_universal.apk) |
 
-2. Open it. Android will ask you to allow installs from that app.
-3. That's it. Sign in with a code to see your subscriptions, or skip that.
-
-Updates: MeeTube TV finds its new versions and installs them. Your history and settings are kept.
+Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.0.0 by itself, and your account comes over without a new code.
 
 ## New in 1.1.7
 
