@@ -184,8 +184,6 @@ A star on GitHub or sharing MeeTube TV with a friend helps just as much. Thank y
 
 ## Credits
 
-MeeTube TV 1.x was built on [SmartTube](https://github.com/yuliskov/SmartTube) by [@yuliskov](https://github.com/yuliskov). Big thanks for their open source work. 2.0.0 is a new app.
-
 MeeTube TV uses [SponsorBlock](https://github.com/ajayyy/SponsorBlock), [DeArrow](https://github.com/ajayyy/DeArrow), [Return YouTube Dislike](https://returnyoutubedislike.com), [AiSList](https://github.com/Override92/AiSList)'s lists (CC BY-NC 4.0), AndroidX Media3 and OkHttp (Apache License 2.0), and the Roboto font (Apache License 2.0) with fonts under the SIL Open Font License 1.1.
 
 ## License
