@@ -77,6 +77,8 @@ jobs:
           IFS=. read -r major minor patch <<< "$version"
           mkdir dist
           cp android/app/build/outputs/apk/release/app-release.apk "dist/MeeTubeTV_${version}_universal.apk"
+          # (the same APK under a name that never changes: releases/latest/download/MeeTubeTV.apk, the Downloader code's link)
+          cp android/app/build/outputs/apk/release/app-release.apk dist/MeeTubeTV.apk
           ls -l dist
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
@@ -123,4 +125,4 @@ jobs:
             echo
             cat changes.md
           } > notes.md
-          gh release create "$TAG" dist/MeeTubeTV_*.apk --title "$title" --notes-file notes.md --target "$GITHUB_SHA" $prerelease
+          gh release create "$TAG" dist/*.apk --title "$title" --notes-file notes.md --target "$GITHUB_SHA" $prerelease
