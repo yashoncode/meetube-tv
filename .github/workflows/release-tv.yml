@@ -1,14 +1,15 @@
-# Builds the signed MeeTube TV APKs from main.
+# Builds the signed MeeTube TV APK from main.
 # - The release commit subject is exactly "MeeTube TV X.Y.Z": a tag run is titled after it.
-# - Push a tag tv-vX.Y.Z or tv-vX.Y.Z-beta on main, where X.Y.Z is versionName in smarttubetv/build.gradle and
+# - Push a tag tv-vX.Y.Z or tv-vX.Y.Z-beta on main, where X.Y.Z is the version in apps/meetube/appinfo.json and
 #   CHANGELOG.md starts with "## X.Y.Z": publishes "MeeTube TV X.Y.Z" (a -beta tag: "MeeTube TV X.Y.Z Beta",
-#   as a pre-release) with the armeabi-v7a, arm64-v8a and universal APKs. Its notes are a download table,
+#   as a pre-release) with the APK (one for every TV: the app has no native code). Its notes are a download link,
 #   then the changelog entry.
-# - The TV's in-app updater reads meetube_tv.json from main (raw.githubusercontent.com), so a stable
-#   release commit bumps it to the new version, versionCode and tv-vX.Y.Z APK links; this run checks that.
-#   Until this run publishes the APKs a TV that checks gets a failed download and simply tries again later.
-#   TVs on 1.1.0 or older read meetube_tv.json from branch tv of yashoncode/meetube: bump that copy too.
-# - Run it by hand (Actions > Release TV > Run workflow, on main): builds and keeps the APKs as artifacts only.
+# - The TV's in-app updater (and the one in MeeTube TV 1.x) reads meetube_tv.json from main
+#   (raw.githubusercontent.com), so a stable release commit bumps it to the new version, versionCode and
+#   tv-vX.Y.Z APK link; this run checks that. Until this run publishes the APK a TV that checks gets a failed
+#   download and simply tries again later. TVs on 1.1.0 or older read meetube_tv.json from branch tv of
+#   yashoncode/meetube: bump that copy too.
+# - Run it by hand (Actions > Release TV > Run workflow, on main): builds and keeps the APK as an artifact only.
 # Secrets: the phone's release key (SIGNING_KEY, the .jks in base64, KEY_STORE_PASSWORD, ALIAS, KEY_PASSWORD).
 # Every TV release must use the same key or installed TVs refuse the update.
 name: Release TV
@@ -27,8 +28,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
         with:
-          submodules: recursive
+          node-version: '24'
+          cache: 'npm'
 
       - name: Set up JDK 17
         uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
@@ -53,21 +58,30 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > keystore.properties
 
+      - name: Check the page's code
+        run: |
+          npm ci
+          npx tsc --noEmit -p .
+
       - name: Build
         run: |
+          npm run build
+          cd android
           chmod +x gradlew
-          ./gradlew :smarttubetv:assembleStstableRelease
+          ./gradlew assembleRelease
 
-      - name: Collect APKs
+      - name: Collect APK
         id: meta
         run: |
+          version=$(node -p "require('./apps/meetube/appinfo.json').version")
+          IFS=. read -r major minor patch <<< "$version"
           mkdir dist
-          cp smarttubetv/build/outputs/apk/ststable/release/*.apk dist/
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/MeeTubeTV_${version}_universal.apk"
           ls -l dist
-          echo "version=$(grep -oP 'versionName "\K[0-9]+\.[0-9]+\.[0-9]+' smarttubetv/build.gradle | head -n 1)" >> "$GITHUB_OUTPUT"
-          echo "code=$(grep -oP 'versionCode \K[0-9]+' smarttubetv/build.gradle | head -n 1)" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
 
-      - name: Keep APKs
+      - name: Keep APK
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -85,8 +99,8 @@ jobs:
         run: |
           tagged="${TAG#tv-v}"
           number="${tagged%%-*}"
-          if [ "$number" != "$VERSION" ]; then echo "::error::tag $TAG does not match versionName $VERSION"; exit 1; fi
-          for abi in armeabi-v7a arm64-v8a universal; do test -f "dist/MeeTubeTV_${number}_${abi}.apk"; done
+          if [ "$number" != "$VERSION" ]; then echo "::error::tag $TAG does not match the version $VERSION"; exit 1; fi
+          test -f "dist/MeeTubeTV_${number}_universal.apk"
           title="MeeTube TV $number"
           prerelease=""
           case "$tagged" in
@@ -99,15 +113,13 @@ jobs:
           # This version's CHANGELOG.md section without its heading ("## 0.0.1 Beta").
           awk -v h="## $number" '$0 == h || index($0, h " ") == 1 {on=1; next} on && /^## / {exit} on' CHANGELOG.md > changes.md
           test -s changes.md
-          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/MeeTubeTV_${number}"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/MeeTubeTV_${number}_universal.apk"
           {
             echo "### Download"
             echo
             echo "| Your TV | APK |"
             echo "| :-- | :-- |"
-            echo "| **Most TVs and boxes** | [armeabi-v7a](${url}_armeabi-v7a.apk) |"
-            echo "| **Newer 64-bit boxes** (Nvidia Shield, Google TV Streamer) | [arm64-v8a](${url}_arm64-v8a.apk) |"
-            echo "| **Universal** (not sure? this one works on all) | [universal](${url}_universal.apk) |"
+            echo "| **Every Android TV and Google TV** | [MeeTubeTV_${number}_universal.apk](${url}) |"
             echo
             cat changes.md
           } > notes.md

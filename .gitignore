@@ -73,3 +73,12 @@ tmp/
 fabric.properties
 *BAK.java
 hs_err_pid*.log
+
+# 2.0.0: the web app and what the build makes of it
+node_modules/
+/build/
+android/app/src/main/assets/
+android/.gradle/
+android/app/build/
+apps/meetube/app.js
+apps/meetube/parse.js
