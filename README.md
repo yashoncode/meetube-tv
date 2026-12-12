@@ -29,7 +29,7 @@ Clear glass, no ads, and videos that start the moment you press OK.
 
 ## Install
 
-1. On your TV, download the APK from the [latest release](https://github.com/yashoncode/meetube-tv/releases/latest), with the Downloader app or any browser:
+1. Google TV and Android TV: enter the code **1355347** in the Downloader app, or open [aftv.news/1355347](http://aftv.news/1355347) in a browser. It always gets the latest version. Or download the APK from the [latest release](https://github.com/yashoncode/meetube-tv/releases/latest):
 
 | Your TV | APK |
 |:--|:--|
