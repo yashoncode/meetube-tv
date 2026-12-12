@@ -391,7 +391,8 @@ export class TvApp {
         }
         if (type === 'timeupdate') {
             this.at = m.t;
-            var at = segmentAt(this.segments, m.t, this.skipped);
+            // (Ask first: YouTube's own player has no question of the app's; its parts play)
+            var at = prefs().skipAsk ? -1 : segmentAt(this.segments, m.t, this.skipped);
             if (at >= 0) {
                 this.skipped[at] = true;
                 this.call('seek', this.segments[at].end);

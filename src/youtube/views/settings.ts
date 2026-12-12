@@ -1216,7 +1216,7 @@ function themeSetting(brand: Brand): Setting {
     // (the look set, worked out where the choices are (each draw of them) and kept for their ticks: a tick is asked of
     // every choice at every arrow)
     var now = '';
-    var setting = pick(tr('Theme'), tr('YouTube\'s dark or light look, one you saved, or your own colours below'), 'black.png', function () {
+    var setting = pick(tr('Theme'), tr('The app\'s look: MeeTube, dark or light, one you saved, or your own colours below'), 'theme.png', function () {
         var list = lookChoices(true);
         now = lookNow();
         if (now === CUSTOM || prefs().customLook) {
@@ -1513,7 +1513,11 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
         { title: tr('Filters'), settings: filters(brand.type) },
         { title: tr('Live chat'), settings: [liveChat(chat)] },
         { title: tr('Add-ons'), settings: [
-            group('SponsorBlock', [sponsorBlock()]),
+            group('SponsorBlock', [sponsorBlock(),
+                pref(tr('When a part comes'), tr('What the player does as a marked part begins'), 'sponsorblock.png', 'skipAsk', [
+                    { value: true, name: tr('Ask first'), note: tr('a notice shows while it plays, OK skips it') },
+                    { value: false, name: tr('Skip at once'), note: tr('a notice says what was skipped') }
+                ])]),
             // DeArrow's logo (from github.com/ajayyy/DeArrow, based on Twemoji), bundled with the app
             group('DeArrow', [
                 pref('DeArrow', tr('Titles and thumbnails DeArrow\'s users submit, in place of clickbait'), 'dearrow.png', 'dearrow', [

@@ -108,8 +108,6 @@ html, body { background: #0f0f0f; }
 /* Search has no logo: its field (y 44 to 92) is the line the clock sits on */
 .by-app--search .by-clock { top: 53px; }
 .by-app--search .by-clock--date { top: 43px; }
-/* While the sidebar is open the screen is pushed right, and Home's topic pills run under the clock's corner: the clock waits out of sight */
-.by-app--rail:not(.by-app--hide-top) .by-clock { opacity: 0; }
 .by-video-clock { background: rgba(0, 0, 0, .6); }
 /* The clock's styles (ui/clock.ts; Settings › Screens › Clock; their parts' places: app.css): each its box, the backing
    as the pill's above (a card each for Flip), and its parts drawn in the text's colour (currentColor), so a look's

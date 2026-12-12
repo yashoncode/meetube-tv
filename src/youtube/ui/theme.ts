@@ -843,7 +843,8 @@ export function styleCss(style: string, color: string, size: number): string {
             }
             var c = parseInt(color.slice(1), 16);
             var cover = (c >> 16 & 255) + ', ' + (c >> 8 & 255) + ', ' + (c & 255);
-            return 'radial-gradient(ellipse 95% 115% at 18% 12%, rgba(' + cover + ', 0) 0%, rgba(' + cover + ', .18) 22%, rgba(' + cover + ', .55) 50%, rgba(' +
+            // (its place in the screen's px, not the box's %: the bars draw it wider than the screen, backgroundRules)
+            return 'radial-gradient(ellipse 1216px 828px at 230px 86px, rgba(' + cover + ', 0) 0%, rgba(' + cover + ', .18) 22%, rgba(' + cover + ', .55) 50%, rgba(' +
                 cover + ', .86) 78%, rgb(' + cover + ') 100%), var(--tint, ' + color + ')';
         default: return color;
     }
@@ -908,12 +909,23 @@ function backgroundRules(color: string, light: boolean, style: string, picture: 
         // (a following page's bars at the screen's top: the picture drawn the page's size from the bar's corner, not pinned (the
         // pinned one is sized by the real screen, not this 1280 x 720 scaled to it, so each bar drew its own gradient and
         // ended in a hard line under it, seen on the TV 2026-12-11))
-        (style === 'tint' ? bars.replace(', .by-shorts-corner', '') + ' { background-attachment: scroll; background-size: 1280px 720px; ' +
+        // (and wider than the screen, the gradient carried on past its right edge: the page slides over .2 s as the sidebar
+        // opens or closes while --push moves the picture at once, and a picture only the screen's width ended short of
+        // it meanwhile, a lighter box round the clock, seen on the TV 2026-12-12)
+        (style === 'tint' ? bars.replace(', .by-shorts-corner', '') + ' { background-attachment: scroll; background-size: 1680px 720px; ' +
             // (--push: how far the open sidebar pushes the screen; the picture stays where the page's is)
             'background-position: calc(0px - var(--push, 0px)) 0; background-repeat: no-repeat; }\n' +
             // (the header bands' last pixel row drew the colour without the picture over it, a bright line under them on the
             // TV, seen 2026-12-11: that row left to the page, whose picture is the same)
-            '.by-feed-top, .by-search-top, .by-channel-top, .by-subs-top, .by-page-top { -webkit-clip-path: inset(0 0 1px 0); clip-path: inset(0 0 1px 0); }\n' : '') +
+            '.by-feed-top, .by-search-top, .by-channel-top, .by-subs-top, .by-page-top { -webkit-clip-path: inset(0 0 1px 0); clip-path: inset(0 0 1px 0); }\n' +
+            // (the header bands' picture a layer under their own (before), moved back by --push as the screen slides, both
+            // eased alike: a background-position set at once stood off the page's while the screen moved, an edge along the
+            // bands' bottom for .2 s whenever the sidebar opened or closed, seen on the TV 2026-12-12)
+            BANDS + ' { background: none; overflow: hidden; isolation: isolate; }\n' +
+            BANDS.replace(/,|$/g, ':before$&') + ' { content: \'\'; position: absolute; left: 0; top: 0; width: 1680px; height: 100%; z-index: -1; ' +
+            'background: ' + picture + '; background-size: 1680px 720px; background-repeat: no-repeat; ' +
+            '-webkit-transform: translate3d(calc(0px - var(--push, 0px)), 0, 0); will-change: transform; ' +
+            '-webkit-transition: -webkit-transform .2s ease, background-color .6s ease; }\n' : '') +
         '.by-subs-dot { box-shadow: 0 0 0 3px ' + color + '; }\n' +
         '.by-subs-item-dot { box-shadow: 0 0 0 2px ' + color + '; }\n' +
         '.by-subs-pill--focused { box-shadow: 0 0 0 2px ' + color + ', 0 0 0 5px ' + ring + '; }\n' +
@@ -928,6 +940,9 @@ function backgroundRules(color: string, light: boolean, style: string, picture: 
             '.by-list-band { background: linear-gradient(to right, rgba(' + channels + ', 0), rgba(' + channels + ', .82) 64px, rgba(' + channels +
             ', .9)); }\n');
 }
+
+/** The bars across the screens' tops (backgroundRules; their snap: app.css by-look-snap) */
+var BANDS = '.by-feed-top, .by-search-top, .by-channel-top, .by-subs-top, .by-page-top';
 
 /** A sidebar of its own colour: its strip's width while closed (short of the 98 px where a focused first tile's ring
  * begins: themes/youtube.css by-section) */
@@ -1029,7 +1044,11 @@ function sidebarRules(color: string, style: string, floats?: boolean, seeThrough
         '-webkit-transition: width .2s ease; will-change: auto; }\n' +
         '.by-rail--open .by-rail-shade { background: ' + glass + '; }\n' +
         // (edit mode: its title and rows start above the closed panel's top, so the panel does too)
-        '.by-rail--edit .by-rail-shade { top: 62px; height: ' + (720 - 62 - 14) + 'px; }\n';
+        '.by-rail--edit .by-rail-shade { top: 62px; height: ' + (720 - 62 - 14) + 'px; }\n' +
+        // (the focus a capsule, its ends concentric with the panel's corners: the stylesheet's 12 px corners poked out
+        // past the panel's round top)
+        '.by-rail-item { border-radius: 26px; }\n' +
+        '.by-rail--edit .by-rail-item { border-radius: 21px; }\n';
     return (floats ? panel : '.by-rail-shade { background: ' + strip + '; }\n' +
         '.by-rail--open .by-rail-shade { background: ' + picture + '; }\n') +
         // (themes/youtube.css stands them in the middle of the rail (metrics rail.width, 104 px), where YouTube's TV app
@@ -1042,7 +1061,14 @@ function sidebarRules(color: string, style: string, floats?: boolean, seeThrough
         '.by-rail-logo--none.by-rail-logo--focused { background-color: ' + (light ? 'rgba(0, 0, 0, .06)' : 'rgba(255, 255, 255, .12)') + '; }\n' +
         '.by-rail-item--focused { background-color: ' + focus + '; color: ' + onFocus + '; }\n' +
         '.by-rail--open .by-rail-item--focused { color: ' + onFocus + '; }\n' +
-        '.by-rail-logo--focused { box-shadow: 0 0 0 4px ' + focus + '; }\n';
+        // (the logo's ring in Google's colours instead of the focus colour, where the white one was: a 4 px band masked out
+        // of a conic gradient, rounded as the logo)
+        '.by-rail-logo--focused { box-shadow: none; }\n' +
+        ".by-rail-logo--focused:after { content: ''; position: absolute; left: -4px; top: -4px; right: -4px; bottom: -4px; padding: 4px; " +
+        'border-radius: 14px; background: conic-gradient(#4285f4, #ea4335, #fbbc05, #34a853, #4285f4); ' +
+        '-webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000); -webkit-mask-composite: xor; ' +
+        'mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000); pointer-events: none; }\n' +
+        '.by-rail-logo--round.by-rail-logo--focused:after { border-radius: 34px; }\n';
 }
 
 /** The sidebar's names and icons in text (the automatic one for a sidebar of its own colour: autoText; Settings › Theme ›
@@ -1292,7 +1318,15 @@ function pageLook(color: string, font: string): void {
             canvas = h('div', 'by-canvas');
             document.body.insertBefore(canvas, document.body.firstChild);
         }
+        // (a look changed, as Home look's does with the screen, at once, the page and its bars together (app.css
+        // by-look-snap): eased, one stood round the other as a box for .6 s, seen on the TV 2026-12-12. The tint's own
+        // changes (--tint) ease again from the frame after the next)
+        var root = document.documentElement;
+        root.classList.add('by-look-snap');
         canvas.style.background = color;
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () { root.classList.remove('by-look-snap'); });
+        });
     }
     if (font !== pageFont) {
         pageFont = font;
@@ -1349,7 +1383,11 @@ export function applyLook(): void {
     var own = color === (light ? YOUTUBE_LIGHT : YOUTUBE_DARK) && !style;
     var side = shown('sidebar');
     var sideStyle = shown('sidebarStyle');
-    var floats = shown('sidebarFloat') === 'on';
+    // (a Home look whose sidebar floats keeps it floating on the other screens too, unless a look shown or tried names
+    // its own)
+    var home = prefs().homeLook;
+    var floats = shown('sidebarFloat') === 'on' || !plain && !trying.hasOwnProperty('sidebarFloat') && !!home &&
+        valueOf('sidebarFloat', lookOf(home).parts.sidebarFloat) === 'on';
     var focus = shown('highlight');
     var font = shown('font');
     var picture = styleCss(style, color, 1);

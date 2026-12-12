@@ -26,6 +26,7 @@ import { load, save } from './core/store.js';
 import { Retries } from './core/time.js';
 import { View } from './core/view.js';
 import { PROBLEM, toast, toastDark } from './ui/toast.js';
+import { glow } from './ui/glow.js';
 import { screenIsOff, screenKey, screenLayer, screenOff, screenWake } from './ui/screen-off.js';
 import { googleOf, keptProfiles, ownChannel, Profile, profiles, signOut } from './api/accounts.js';
 import { saveAvatars } from './api/avatars.js';
@@ -105,24 +106,34 @@ var BROWSE: { [id: string]: { label: string; browseId: string } } = {
     movies: { label: tr('Movies'), browseId: 'FEtopics_movies' },
     sports: { label: tr('Sports'), browseId: 'FEtopics_sports' }
 };
+/** The account's own lists the sidebar shows after Library, each its YouTube page (Library's cards opened them before) */
+var YOURS: { [id: string]: { label: string; browseId: string } } = {
+    history: { label: tr('History'), browseId: 'FEhistory' },
+    later: { label: tr('Watch later'), browseId: 'VLWL' },
+    playlists: { label: tr('Playlists'), browseId: 'FEplaylist_aggregation' }
+};
 // YouTube's own names for them, as its guide gave them last (Films, Sport where it says so)
 var named = guideNames();
 for (var browsed in BROWSE) {
     BROWSE[browsed].label = named[BROWSE[browsed].browseId] || BROWSE[browsed].label;
 }
 // As the TV app's rail: sections, a divider, topics, Settings at the bottom. Shorts opens the Shorts screen (no section).
-// Search starts hidden (Home's bar has it): shown in Settings › Screens › Edit sidebar
+// Search, Gaming, Music and Sports start hidden: Home's bar has them (the search bar, the topic pills: pillFree); shown in
+// Settings › Screens › Edit sidebar
 var RAIL: RailItem[] = [
     { id: 'search', label: tr('Search'), icon: 'search', later: true },
     { id: 'home', label: tr('Home'), icon: 'home' },
     { id: 'shorts', label: named.shorts || tr('Shorts'), icon: 'shorts', opens: openShorts },
     { id: 'subscriptions', label: tr('Subscriptions'), icon: 'subscriptions' },
     { id: 'library', label: BROWSE.library.label, icon: 'library' },
-    { id: 'gaming', label: BROWSE.gaming.label, icon: 'gaming', divider: true },
+    { id: 'history', label: YOURS.history.label, icon: 'history' },
+    { id: 'later', label: YOURS.later.label, icon: 'bookmark' },
+    { id: 'playlists', label: YOURS.playlists.label, icon: 'playlist' },
+    { id: 'gaming', label: BROWSE.gaming.label, icon: 'gaming', divider: true, later: true },
     { id: 'podcasts', label: BROWSE.podcasts.label, icon: 'podcasts' },
-    { id: 'music', label: BROWSE.music.label, icon: 'music' },
+    { id: 'music', label: BROWSE.music.label, icon: 'music', later: true },
     { id: 'movies', label: BROWSE.movies.label, icon: 'movies' },
-    { id: 'sports', label: BROWSE.sports.label, icon: 'sports' },
+    { id: 'sports', label: BROWSE.sports.label, icon: 'sports', later: true },
     { id: 'settings', label: tr('Settings'), icon: 'settings', bottom: true }
 ];
 // A section shown by resting on its entry waits a moment before asking YouTube (the focus may move on); Right or OK: at once
@@ -599,6 +610,9 @@ function section(id: string): Screen {
                 }) :
             id === 'library' ? new LibraryView(yourFeed(id, function () { return page({ browseId: browse.browseId }); }),
                 feedTexts(tr('your library'), tr('Nothing in your library yet.')), openTile, feedOptions(id, { tiles: 'other' })) :
+            YOURS[id] ? new FeedView(yourFeed(id, function () { return page({ browseId: YOURS[id].browseId }); }),
+                feedTexts(YOURS[id].label, tr('Nothing in {1} yet.', YOURS[id].label)), openTile,
+                feedOptions(id, { tiles: 'other', filter: id === 'later' ? 'later' : undefined })) :
             feedSection(id, function () { return page({ browseId: browse.browseId }); }, browse.label,
                 tr('Nothing in {1} yet.', browse.label), {
                     // Topic pages have Home's search bar, as in YouTube (Library has none), and the topic screens' tiles
@@ -1036,6 +1050,7 @@ function switchSection(id: string, rest?: boolean, quiet?: boolean): void {
     }
     if (id === 'search') {
         beforeSearch = current;
+        glow();
     }
     current = id;
     pages = pagesOf[id] = pagesOf[id] || [];

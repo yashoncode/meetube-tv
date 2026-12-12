@@ -18,6 +18,8 @@ var LETTERS = 'ABC';
 var LANGUAGE = 'Language';
 /** The key that brings the TV's own keyboard (shown as a keyboard) */
 var TV = 'TV keyboard';
+/** Voice search's key (shown as a microphone), at the end of the last row */
+var MIC = 'Voice search';
 
 /** A keyboard with lines of keys (each a string) after a to g */
 export function youtubeKeyboard(lines: string[], onChange: (text: string) => void): Keyboard {
@@ -60,6 +62,8 @@ export class SearchKeyboard {
     onLanguage: () => void = function () { return undefined; };
     /** The TV keyboard key was pressed */
     onTvKeyboard: () => void = function () { return undefined; };
+    /** The microphone key was pressed */
+    onVoice: () => void = function () { return undefined; };
     onLayout: () => void = function () { return undefined; };
 
     /** id: the language (keyboardLanguage); onChange: gets the text after each key */
@@ -72,6 +76,7 @@ export class SearchKeyboard {
         this.keyboard.actions[LETTERS] = function () { self.showSymbols(false); };
         this.keyboard.actions[LANGUAGE] = function () { self.onLanguage(); };
         this.keyboard.actions[TV] = function () { self.onTvKeyboard(); };
+        this.keyboard.actions[MIC] = function () { self.onVoice(); };
         this.keyboard.typer = function (text, key) { return composed(text, key, self.language.compose); };
         this.keyboard.eraser = function (text) { return erased(text, self.language.compose); };
         this.dress();
@@ -119,7 +124,13 @@ export class SearchKeyboard {
             var keys = row.split('').map(function (c) { return c === GAP ? '' : c; });
             return side[i] ? keys.concat([side[i]]) : keys;
         });
-        lines.push(this.words.slice(0, 3));
+        // (Space 2 wide, Clear, Search 2 wide, then gaps to put the microphone under the side keys)
+        var last = this.words.slice(0, 3);
+        var width = Math.max.apply(null, lines.map(function (l) { return l.length; }));
+        for (var units = 5; units < width - 1; units++) {
+            last.push('');
+        }
+        lines.push(last.concat([MIC]));
         return lines;
     }
 
@@ -130,5 +141,6 @@ export class SearchKeyboard {
         sideKey(this.keyboard, LETTERS);
         sideKey(this.keyboard, LANGUAGE, 'language');
         sideKey(this.keyboard, TV, 'keyboard');
+        sideKey(this.keyboard, MIC, 'mic');
     }
 }

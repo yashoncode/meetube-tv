@@ -134,6 +134,11 @@ export class SearchView implements View {
             self.changed(text);
         });
         this.keys.onLanguage = function () { self.pickLanguage(); };
+        this.keys.onVoice = function () {
+            if (!self.voice()) {
+                toast(tr('Voice search does not work on this device.'), undefined, PROBLEM);
+            }
+        };
         // (the keyboard's height may differ: the rows' place is measured again)
         this.keys.onLayout = function () { self.rowsTop = 0; };
         this.keyboard = this.keys.keyboard;

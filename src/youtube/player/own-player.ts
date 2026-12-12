@@ -30,7 +30,7 @@ import { clock } from '../core/time.js';
 import { Clock } from '../ui/clock.js';
 import { PlayerOsd } from './osd.js';
 import { SubtitleView } from './subtitles.js';
-import { cannotPlayText, PROBLEM, skipEdge, toast } from '../ui/toast.js';
+import { cannotPlayText, PROBLEM, skipEdge, toast, toastOff } from '../ui/toast.js';
 import { onScreen, screenIsOff, screenOff } from '../ui/screen-off.js';
 import { knownAvatar } from '../api/avatars.js';
 import { liveNow } from '../api/channel.js';
@@ -42,7 +42,7 @@ import { captionsFor, channelCaptions, chooseCaptions } from '../api/channel-cap
 import { keyName, PLAYER, shortcutAt, wakeKey } from '../api/shortcuts.js';
 import { holdScript } from '../api/player-script.js';
 import { Replays, replays } from '../api/replays.js';
-import { Segment, segmentAt, segments, skippedText } from '../api/sponsorblock.js';
+import { Segment, segmentAt, segmentName, segments, skippedText } from '../api/sponsorblock.js';
 import { WatchReport } from '../api/stats.js';
 import { aboutTheVideo, botRefused, refusal, onlyYouTubePlays, protectedOnly, askAnew, Drm, setLineDown, Asking, audioOf, AudioTrack, boostFor, signedInFirst, soundFailed, SOUNDS, someoneSignedIn, soundSignedIn, soundName, soundOf, stereoSound, stableFor, linesFor, linesOf, reachOf, base, Caption, captionIn, captionList, codecName, hdrOf, learnMethod, forgetOtherStreams, forgetStreams, Format, kindOf, noneCanPlay, NoStreams, patient, pickFormat, playableStreams, preferred, shortsCodec, hdrFailed, keeps, reread, reasonInLanguage, Sabr, sabrStreams, shortList, shortOf, streamsNow, startTrack, Storyboard, storyboardFrame, streamsBy, Streams, streamsFailure, stuckFor, switchedToSabr, unanswered, Upcoming, RATE_DROPS, RATE_SURE, RATE_UNTRIED, rateDoubt, rateTried } from '../api/streams.js';
 import { watchLaterAdd } from '../api/menu.js';
@@ -605,6 +605,8 @@ export class OwnPlayer {
     /** The timer for the next part to skip (armSkip; 0: none set), the part it is for and when it is due (ms) */
     private skipTimer = 0;
     private skipNext = -1;
+    /** The part offered to skip (Ask first: offer), -1 none */
+    private offeredPart = -1;
     private skipDue = 0;
     /** The video a shortcut saved to Watch later ('' none) */
     private savedLater = '';
@@ -1952,7 +1954,14 @@ export class OwnPlayer {
                 this.leave();
                 return true;
             case KEY.OK:
-                this.playPause('toggle');
+                // (a part offered to skip, the video playing in it: OK skips it, as MeeTube TV 1.x's question did)
+                var part = this.offeredPart;
+                if (part >= 0 && this.moving && !this.video.paused && segmentAt(this.segments, timeOf(this.video), this.skipped) === part) {
+                    this.offeredPart = -1;
+                    this.skip(part);
+                } else {
+                    this.playPause('toggle');
+                }
                 return true;
             case KEY.LEFT:
             case KEY.RIGHT:
@@ -4859,6 +4868,7 @@ export class OwnPlayer {
         this.textsDue = false;
         this.soonFrom = null;
         this.segments = [];
+        this.offeredPart = -1;
         this.setReplays(null);
         this.osdSeek.set(null);
         this.chapterRow.setFrames(null);
@@ -5772,7 +5782,8 @@ export class OwnPlayer {
      * (preloaded with the streams) */
     private pastSkipped(t: number): number {
         var at = segmentAt(this.segments, t, this.skipped);
-        if (at < 0) {
+        // (Ask first: a start in a part plays it, offered as it plays: tick)
+        if (at < 0 || prefs().skipAsk) {
             return t;
         }
         return this.skipFrom(at);
@@ -5802,7 +5813,7 @@ export class OwnPlayer {
         var self = this;
         engine.quick = quickJumps();
         engine.skips = function () {
-            return self.engine === engine ? self.segments.filter(function (s, i) { return !self.skipped[i]; }) : [];
+            return self.engine === engine && !prefs().skipAsk ? self.segments.filter(function (s, i) { return !self.skipped[i]; }) : [];
         };
         engine.loaded = function (bytes, ms) {
             if (self.engine === engine) {
@@ -6282,7 +6293,9 @@ export class OwnPlayer {
         // skips segments itself, and before that the time may be stale; nor while a jump waits in the engine (it plays
         // on where it was until then: the jump is not given up for a part there). Then the timer for the next one
         var at = this.moving && !this.seekPending() ? segmentAt(this.segments, timeOf(v), this.skipped) : -1;
-        if (at >= 0 && this.engine) {
+        if (prefs().skipAsk) {
+            this.offer(at);
+        } else if (at >= 0 && this.engine) {
             this.skip(at);
         }
         this.armSkip();
@@ -6315,7 +6328,7 @@ export class OwnPlayer {
         var list = this.segments;
         var t = timeOf(v);
         var next = -1;
-        var runs = this.runsOn();
+        var runs = this.runsOn() && !prefs().skipAsk;
         for (var i = 0; runs && i < list.length; i++) {
             if (!this.skipped[i] && list[i].start > t && (next < 0 || list[i].start < list[next].start)) {
                 next = i;
@@ -6341,6 +6354,25 @@ export class OwnPlayer {
                 self.armSkip();
             }
         }, due - Date.now()) as unknown as number;
+    }
+
+    /** Ask first (Settings › SponsorBlock): the part the playhead is in (at; -1 none) offered in a toast with its
+     * kind's edge for as long as it plays, OK skipping it (onKey); its toast taken away as the playhead leaves it */
+    private offer(at: number): void {
+        if (at === this.offeredPart) {
+            return;
+        }
+        var was = this.offeredPart;
+        this.offeredPart = at;
+        if (at < 0) {
+            if (was >= 0) {
+                toastOff();
+            }
+            return;
+        }
+        var s = this.segments[at];
+        var v = this.video;
+        toast(tr('{1} · OK to skip', segmentName(s)), undefined, skipEdge(s.category), Math.max(1000, (s.end - timeOf(v)) * 1000 / (rateOf(v) || 1)));
     }
 
     /** Skips part at (SponsorBlock's) now: its notice, the parts that follow it at once with it (skipFrom), and a jump
@@ -6700,7 +6732,7 @@ export function startOf(asked: Promise<Streams>, id: string, t: number): Promise
     return Promise.all<any>([asked, parts]).then(function (got) {
         var parts = got[1] as Segment[];
         var none = {};
-        var at = segmentAt(parts, t, none);
+        var at = prefs().skipAsk ? -1 : segmentAt(parts, t, none);
         return { streams: got[0] as Streams, formats: startFormats(got[0]), t: at < 0 ? t : chainEnd(parts, parts[at].end, none) };
     });
 }

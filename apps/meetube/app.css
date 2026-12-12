@@ -3,6 +3,13 @@
 
 /* The page's own colour where one is chosen (ui/theme.ts pageLook): under the app, the size of the screen */
 .by-canvas { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; -webkit-transition: background-color .6s ease; }
+/* A look changing (theme.ts pageLook): the page and the bars over the screens' tops switch together, not eased */
+.by-look-snap .by-canvas, .by-look-snap .by-search-top, .by-look-snap .by-langs, .by-look-snap .by-feed-top, .by-look-snap .by-question,
+.by-look-snap .by-channel-top, .by-look-snap .by-shortcuts, .by-look-snap .by-subs-top, .by-look-snap .by-page-top, .by-look-snap .by-tilepage,
+.by-look-snap .by-settings-backdrop { -webkit-transition: none !important; }
+/* (the header bands' picture (theme.ts backgroundRules) keeps its slide with the screen's) */
+.by-look-snap .by-feed-top:before, .by-look-snap .by-search-top:before, .by-look-snap .by-channel-top:before, .by-look-snap .by-subs-top:before,
+.by-look-snap .by-page-top:before { -webkit-transition: -webkit-transform .2s ease !important; }
 
 /* The hidden youtube.com page that API requests are sent from (api/youtube.ts) */
 .by-hidden { position: absolute; left: -9999px; top: 0; width: 10px; height: 10px; border: 0; }
@@ -729,3 +736,16 @@
    picture a block (issue #15: "very pixelated/blocky" at Standard, a 320 px picture on a 528 px tile; seen in the
    emulator at every size): scaled smooth there */
 .bd-nofit .bd-tile-img, .bd-nofit .by-channel-banner { image-rendering: auto; }
+/* Search's opening glow (ui/glow.ts): Siri's colours turning once round the screen's edges, a line and a soft glow
+   inside it, fading in fast, held, out slowly */
+.by-glow { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 100; overflow: hidden; pointer-events: none; opacity: 0;
+    -webkit-mask: linear-gradient(to right, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to left, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to bottom, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to top, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px);
+    mask: linear-gradient(to right, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to left, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to bottom, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to top, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px);
+    -webkit-animation: by-glow-fade 1.4s linear forwards; animation: by-glow-fade 1.4s linear forwards; }
+.by-glow-turn { position: absolute; left: -100px; top: -380px; width: 1480px; height: 1480px; will-change: transform;
+    background: conic-gradient(#ff6a88, #ffb86b, #b45cff, #5e9bff, #4fd8ff, #ff6a88);
+    -webkit-animation: by-glow-turn 1.4s linear forwards; animation: by-glow-turn 1.4s linear forwards; }
+@-webkit-keyframes by-glow-fade { 0% { opacity: 0; } 15%, 55% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes by-glow-fade { 0% { opacity: 0; } 15%, 55% { opacity: 1; } 100% { opacity: 0; } }
+@-webkit-keyframes by-glow-turn { to { -webkit-transform: rotate(360deg); } }
+@keyframes by-glow-turn { to { transform: rotate(360deg); } }
