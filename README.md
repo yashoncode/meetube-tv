@@ -186,6 +186,8 @@ A star on GitHub or sharing MeeTube TV with a friend helps just as much. Thank y
 
 MeeTube TV uses [SponsorBlock](https://github.com/ajayyy/SponsorBlock), [DeArrow](https://github.com/ajayyy/DeArrow), [Return YouTube Dislike](https://returnyoutubedislike.com), [AiSList](https://github.com/Override92/AiSList)'s lists (CC BY-NC 4.0), AndroidX Media3 and OkHttp (Apache License 2.0), and the Roboto font (Apache License 2.0) with fonts under the SIL Open Font License 1.1.
 
+Thanks to [bolli-youtube](https://github.com/aktiwers/bolli-youtube).
+
 ## License
 
 GPL-3.0, see [LICENSE](LICENSE).
