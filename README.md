@@ -10,7 +10,7 @@ Clear glass, no ads, and videos that start the moment you press OK.
 
 [![Latest release](https://img.shields.io/github/v/release/yashoncode/meetube-tv?label=download&color=0e75b6)](https://github.com/yashoncode/meetube-tv/releases/latest)
 ![Android 4.2+](https://img.shields.io/badge/Android-4.2%2B-3ddc84?logo=android&logoColor=white)
-[![License: MIT](https://img.shields.io/github/license/yashoncode/meetube-tv?color=e8743b)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/github/license/yashoncode/meetube-tv?color=e8743b)](LICENSE)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/yashwynth)
 
 ### [⬇ Download MeeTube TV](#install)
