@@ -3,6 +3,3 @@ contact_links:
   - name: On a phone? MeeTube bugs and ideas
     url: https://github.com/yashoncode/meetube/issues/new/choose
     about: MeeTube for phones and tablets has its own tracker.
-  - name: Using SmartTube (not MeeTube TV)?
-    url: https://github.com/yuliskov/SmartTube/issues
-    about: MeeTube TV and SmartTube are separate apps. Please report SmartTube bugs in SmartTube's tracker.

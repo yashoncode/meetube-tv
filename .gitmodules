@@ -1,8 +1,0 @@
-[submodule "SharedModules"]
-	path = SharedModules
-	url = https://github.com/yashoncode/SharedModules
-	branch = tv
-[submodule "MediaServiceCore"]
-	path = MediaServiceCore
-	url = https://github.com/yashoncode/MediaServiceCore
-	branch = tv

@@ -188,4 +188,4 @@ MeeTube TV uses [SponsorBlock](https://github.com/ajayyy/SponsorBlock), [DeArrow
 
 ## License
 
-MeeTube TV 2.0 is GPL-3.0, see [LICENSE](LICENSE). The 1.x code still in this repo (`smarttubetv/`, `common/` and the modules beside them) keeps SmartTube's MIT license and copyright notice, see [LICENSE-SMARTTUBE](LICENSE-SMARTTUBE).
+GPL-3.0, see [LICENSE](LICENSE).
