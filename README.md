@@ -44,15 +44,15 @@ No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser
 
 Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.0.0 by itself, and your account comes over without a new code.
 
-## New in 1.1.7
+## New in 2.0.0
 
-Better sound, and Shorts that keep up with you.
+A new app, rebuilt from the ground up. Your account comes over from 1.x by itself.
 
-- **Equalizer and spatial sound:** shape the sound right in the player, from a button next to dislike.
-- **Quicker Shorts:** the next short is ready before you press down, and the Shorts page fills in at once.
-- **Smoother scrolling** on Home and every grid, with thumbnails that show at once when you scroll back.
-- **Your loading spinner:** pick one of eight in Settings, Main UI.
-- **Steadier live streams** that stall and drop out less.
+- **Your own look:** themes, fonts, backgrounds and a clock in your style. The MeeTube theme takes the colours of the video in focus.
+- **A floating glass sidebar** on every screen, with History, Watch later and Playlists of their own.
+- **Voice search** from a mic key on the Search keyboard, and a coloured glow as Search opens.
+- **SponsorBlock asks first:** a notice shows while a sponsor part plays, and OK skips it.
+- **Full screen Shorts** with Auto scroll, plus an equalizer, spatial sound and picture in picture.
 
 See every change in the [changelog](CHANGELOG.md).
 
