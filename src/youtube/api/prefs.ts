@@ -28,8 +28,8 @@
 // false reads as 'off', anything else not a style's name as the normal one).
 // clock12: the times of day in 12 hours with AM and PM ("1:05 PM": the clocks and every time of day the app writes,
 // core/time.ts twelveHour), not in 24 (issue #26); off by default.
-// videoClock: the time of day over a video in the app's player: 'off', 'left' or 'right' (the top corner).
-// videoClockBar: that clock only while the player's controls show, not always (a viewer's wish, issue #26); off by default.
+// videoClock: the time of day over a video in the app's player: 'off', 'left' or 'right' (the top corner, the default: as 1.x).
+// videoClockBar: that clock only while the player's controls show, not always (a viewer's wish, issue #26); on by default.
 // videoClockEnds: under that clock the time of day the video ends (a viewer's wish, issue #42); off by default.
 // chaptersPause: the video pauses while its chapters are picked from (Up in the app's player); off by default (it plays on).
 // quickJumps: a jump in a video lands in a window of its own, as a start does (player/dash.ts narrow).
@@ -666,7 +666,7 @@ export var AI_NAME = 'anonymous-meetube-user';
 
 var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, volumeBoost: 150, bufferSize: 1, frameRate: 'tv', backTwice: false, playerButtons: PLAYER_BUTTONS, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionColour: '', captionBack: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
     listLayout: 'stage', listPreview: 'sound', listAutoplay: true, listNumbers: 'charts', listDetails: true, listButtons: ['play', 'shuffle', 'repeat', 'save', 'shortcut'],
-    listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'off', videoClockBar: false, videoClockEnds: false, barTime: 'length', osdText: 100, homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
+    listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'right', videoClockBar: true, videoClockEnds: false, barTime: 'length', osdText: 100, homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
     homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, readAhead: 20, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
     progressBar: '', progressLoaded: '', signColour: '', signColour2: '', signColour3: '', playerPanels: '', whoLook: 'dark', subsLayout: '', tileSizes: '', subsRelevant: true, videoFit: '', logo: 'default', lookLogo: '', lookSign: '', homeIcon: 'default', homeName: '', homeColor: '', dearrow: '', aiList: '', aiMaybe: '', aiLabel: '', aiInSubs: false, aiChannels: [], aiNever: [], aiName: '', aiReport: false,
     dearrowOptions: ['thumbnails', 'frames', 'tidy'], keyboardRecent: [], colourRecent: [], shortcuts: SHORTCUTS,
@@ -778,6 +778,10 @@ export function prefs(): Prefs {
             delete stored[name];
         }
     });
+    // The clock over a video was off, and always there once turned on: one turned on then stays so
+    if (stored.videoClock !== undefined && stored.videoClockBar === undefined) {
+        stored.videoClockBar = false;
+    }
     if (BAR_TIMES.indexOf(stored.barTime as string) < 0) {
         delete stored.barTime;
     }
@@ -902,6 +906,10 @@ export function setPref<K extends keyof Prefs>(name: K, value: Prefs[K]): void {
 /** Several settings at once, each store written once (Settings › Theme's look: four of them) */
 export function setPrefs(changes: Partial<Prefs>): void {
     var all = prefs() as unknown as { [name: string]: unknown };
+    if (changes.videoClock !== undefined && changes.videoClockBar === undefined) {
+        // (when it shows is kept with it: without, it is read as the clock of before: prefs)
+        changes.videoClockBar = prefs().videoClockBar;
+    }
     var mine = false;
     var tv = false;
     for (var name in changes) {
