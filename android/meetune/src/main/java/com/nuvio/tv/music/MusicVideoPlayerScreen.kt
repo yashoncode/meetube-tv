@@ -196,7 +196,7 @@ internal fun MusicVideoPlayerScreen(
                 "Mozilla/5.0 (Linux; Android 13; Android TV) AppleWebKit/537.36 " +
                     "(KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
             )
-        val exo = ExoPlayer.Builder(context)
+        val exo = ExoPlayer.Builder(context, MusicRenderersFactory(context))
             .setTrackSelector(selector)
             .setMediaSourceFactory(DefaultMediaSourceFactory(httpFactory))
             .build()

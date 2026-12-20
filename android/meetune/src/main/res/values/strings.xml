@@ -407,6 +407,7 @@
     <string name="music_settings_detail_lyrics_speed">"Lyrics and progress follow the speed."</string>
     <string name="music_settings_detail_radio">"Starts a radio mix when the queue ends."</string>
     <string name="music_settings_detail_skip_silence">"Skips long silent passages inside a track."</string>
+    <string name="music_settings_detail_volume_boost">"Plays music louder, without distortion."</string>
     <string name="music_settings_download_quality">Download quality</string>
     <string name="music_settings_downloads_mobile">"Downloads can use mobile data."</string>
     <string name="music_settings_downloads_wait">"Downloads wait for an unmetered network."</string>
@@ -422,6 +423,7 @@
     <string name="music_settings_subtitle">Playback, sound, downloads and timers</string>
     <string name="music_settings_track_transition">Track transition</string>
     <string name="music_settings_unsupported">"Not supported on this device; the choice is remembered."</string>
+    <string name="music_settings_volume_boost">Volume boost</string>
     <string name="music_settings_wifi_only">Wi-Fi only</string>
     <string name="music_share_choose_track">"Choose a track"</string>
     <string name="music_share_download">"Download"</string>

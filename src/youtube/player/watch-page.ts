@@ -186,6 +186,8 @@ export class WatchPage {
     private level = 100;
     private muted = false;
     private buttons = new Pills('by-watch-button--focused');
+    /** The right side's joined buttons (like to subtitles): away where none of them shows (drawButtons) */
+    private group: HTMLElement;
     /** Index of play-pause among the buttons */
     private playAt = 0;
     /** Index of the channel button among the buttons */
@@ -272,7 +274,7 @@ export class WatchPage {
         var left = h('div', 'by-watch-left');
         var center = h('div', 'by-watch-center');
         var right = h('div', 'by-watch-right');
-        var group = h('div', 'by-watch-group');
+        var group = this.group = h('div', 'by-watch-group');
         row.appendChild(left);
         row.appendChild(center);
         row.appendChild(right);
@@ -295,10 +297,14 @@ export class WatchPage {
         var add = function (box: HTMLElement, el: HTMLElement, press: () => void, usable?: () => boolean): void {
             box.appendChild(self.buttons.add(el, press, usable));
         };
+        /** The usable test of a button the viewer can take away (Settings > Screens > Player buttons: its id there) */
+        var kept = function (id: string, usable?: () => boolean): () => boolean {
+            return function () { return prefs().playerButtons.indexOf(id) >= 0 && (!usable || usable()); };
+        };
         this.channelAt = this.buttons.count;
-        add(left, channelButton, function () { self.actions.channel((self.info as WatchInfo).channelPage as Page); }, has('channelPage'));
-        add(left, h('div', 'by-watch-button by-watch-pill', tr('Description')), function () { self.descriptionPanel(); });
-        add(left, this.subscribeButton, function () { self.subscribe(); }, has('subscribe'));
+        add(left, channelButton, function () { self.actions.channel((self.info as WatchInfo).channelPage as Page); }, kept('channel', has('channelPage')));
+        add(left, h('div', 'by-watch-button by-watch-pill', tr('Description')), function () { self.descriptionPanel(); }, kept('description'));
+        add(left, this.subscribeButton, function () { self.subscribe(); }, kept('subscribe', has('subscribe')));
         add(center, icon('previous', 'by-watch-button by-watch-icon'), function () { self.actions.previous(); });
         this.playAt = this.buttons.count;
         add(center, this.playButton, function () { self.actions.toggle(); });
@@ -310,7 +316,7 @@ export class WatchPage {
         // (nearest the button)
         this.volumeButton = icon('volume', 'by-watch-button by-watch-icon');
         this.volumeAt = this.buttons.count;
-        add(right, this.volumeButton, function () { self.openSound(true); });
+        add(right, this.volumeButton, function () { self.openSound(true); }, kept('volume'));
         this.sound = h('div', 'by-watch-sound');
         var track = h('div', 'by-watch-sound-track');
         this.volumeFill = h('div', 'by-watch-sound-fill');
@@ -349,18 +355,19 @@ export class WatchPage {
             to(x);
             return { move: to, end: function () { return undefined; } };
         });
-        add(group, this.likeButton, function () { self.like('LIKE'); }, has('like'));
-        add(group, this.dislikeButton, function () { self.like('DISLIKE'); }, has('like'));
+        add(group, this.likeButton, function () { self.like('LIKE'); }, kept('like', has('like')));
+        add(group, this.dislikeButton, function () { self.like('DISLIKE'); }, kept('dislike', has('like')));
         this.commentsAt = this.buttons.count;
-        add(group, icon('comments', 'by-watch-button by-watch-icon'), function () { self.openComments(); }, has('comments'));
-        add(group, this.saveButton, function () { self.savePanel(); }, function () { return !!self.info; });
+        add(group, icon('comments', 'by-watch-button by-watch-icon'), function () { self.openComments(); }, kept('comments', has('comments')));
+        add(group, this.saveButton, function () { self.savePanel(); }, kept('save', function () { return !!self.info; }));
         add(group, this.chatButton, function () { self.actions.chat(); self.drawChat(); },
-            function () { return !!(self.info && self.info.chat); });
+            kept('chat', function () { return !!(self.info && self.info.chat); }));
         // Last in the group, as on YouTube
-        add(group, this.subtitlesButton, function () { self.actions.subtitles(); });
+        add(group, this.subtitlesButton, function () { self.actions.subtitles(); }, kept('subtitles'));
         right.appendChild(group);
         // (Settings › Previews › Mini player: Off takes it away)
-        add(right, icon('miniplayer', 'by-watch-button by-watch-icon'), function () { self.actions.mini(); }, function () { return prefs().miniPlayer !== 'off'; });
+        add(right, icon('miniplayer', 'by-watch-button by-watch-icon'), function () { self.actions.mini(); },
+            kept('mini', function () { return prefs().miniPlayer !== 'off'; }));
         add(right, icon('settings', 'by-watch-button by-watch-icon'), function () { self.actions.settings(); });
         var m = metrics().watch;
         this.stack = new RowStack('by-watch-related', rowHeight(m.tile, true, m.rows), m.focusTop);
@@ -441,7 +448,7 @@ export class WatchPage {
         this.channel = channel;
         this.setTitle(title);
         this.setStatus(tr('Loading related videos …'));
-        this.buttons.draw();
+        this.drawButtons();
         this.place();
     }
 
@@ -549,7 +556,7 @@ export class WatchPage {
         this.askDislikes();
         setSrc(this.avatar, info.avatar);
         this.drawRows();
-        this.buttons.draw();
+        this.drawButtons();
         this.drawChat();
         this.drawAccount();
     }
@@ -678,6 +685,16 @@ export class WatchPage {
         this.volumeKnob.style.webkitTransform = 'translateX(' + sounds + '%)';
     }
 
+    /** The buttons that can act now, the others away; the joined ones' box too where all of them are */
+    private drawButtons(): void {
+        this.buttons.draw();
+        var any = false;
+        for (var el = this.group.firstElementChild as HTMLElement | null; el; el = el.nextElementSibling as HTMLElement | null) {
+            any = any || el.style.display !== 'none';
+        }
+        this.group.style.display = any ? '' : 'none';
+    }
+
     /** Opens the Sound panel over the speaker, the focus on the volume (the arrows are its own then), or closes it */
     private openSound(open: boolean): void {
         if (open !== this.soundOpen) {
@@ -748,7 +765,7 @@ export class WatchPage {
         // (the playlist's row, as Settings › Playlist in the player says now)
         if (this.info && this.rowsFor !== prefs().listDown) {
             this.drawRows();
-            this.buttons.draw();
+            this.drawButtons();
         }
         this.buttons.focus(this.playAt);
         this.shown = true;
@@ -763,7 +780,7 @@ export class WatchPage {
         this.drawAccount();
         this.drawMeta();
         this.drawChat();
-        this.buttons.draw();
+        this.drawButtons();
         this.askDislikes();
         this.arm();
         this.onShown(true);

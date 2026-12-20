@@ -52,7 +52,7 @@ export interface AndroidShell {
      * when Google TV is set to always match the content's rate: the switch
      * blanks the screen a moment); 0: the TV's own rate again (shells built
      * before it: false) */
-    preferFrameRate(hz: number): boolean;
+    preferFrameRate(hz: number, always: boolean): boolean;
     /** Whether a decoder here plays this video codec (avc1, vp9, av01) at
      * this size and frame rate (0: any): what decides the sizes this device
      * gets (api/streams.ts supported); AV1, and past 1080 lines any codec,
@@ -193,11 +193,12 @@ export function stopListening(): void {
 
 /** Pictures at this refresh rate, where the TV lets the app ask (Android:
  * Google TV keeps its own rate unless the user lets apps switch it; webOS
- * follows the picture by itself) */
-export function preferFrameRate(hz: number): void {
+ * follows the picture by itself). always: switched whatever the TV's own
+ * setting says (Settings > Playback > Auto frame rate on) */
+export function preferFrameRate(hz: number, always?: boolean): void {
     var shell = android();
     if (shell) {
-        shell.preferFrameRate(hz);
+        shell.preferFrameRate(hz, !!always);
     }
 }
 

@@ -26,11 +26,13 @@ final class Effects {
     /** What is wanted (read on the audio thread too) */
     private volatile int wanted = OFF;
     private volatile float amount = 0f;
+    private volatile float gain = 1f;
     private Equalizer equalizer;
     private int session;
 
-    void choose(int equalizerChoice, int spatialChoice) {
+    void choose(int equalizerChoice, int spatialChoice, int boostPercent) {
         wanted = equalizerChoice;
+        gain = Math.max(100, Math.min(300, boostPercent)) / 100f;
         amount = AMOUNTS[Math.max(0, Math.min(AMOUNTS.length - 1, spatialChoice))];
     }
 
@@ -133,6 +135,79 @@ final class Effects {
 
     AudioProcessor spatial() {
         return new Spatial();
+    }
+
+    AudioProcessor boost() {
+        return new Boost();
+    }
+
+    /** The volume boost (issue #59): every sample made louder, the loud peaks dipped in level so nothing clips (as
+     * Spatial's): quiet talk gets the whole of it, a loud song little. A change glides in over ~50 ms. Any number of
+     * channels, 16-bit; anything else passes by untouched (inactive). MeeTune has the same: MusicBoost.kt */
+    private final class Boost extends BaseAudioProcessor {
+        private float now = 1f;
+        private float glide;
+        private float limit = 1f;
+        private int hold;
+        private int holdFrames;
+        private float release;
+        private float[] frame = new float[2];
+
+        @Override
+        protected AudioFormat onConfigure(AudioFormat format) {
+            return format.encoding == C.ENCODING_PCM_16BIT ? format : AudioFormat.NOT_SET;
+        }
+
+        @Override
+        protected void onFlush() {
+            int rate = inputAudioFormat.sampleRate;
+            glide = 1f - (float) Math.exp(-1.0 / (0.05 * rate));
+            release = 1f - (float) Math.exp(-1.0 / (0.15 * rate));
+            holdFrames = Math.round(0.03f * rate);
+            hold = 0;
+            limit = 1f;
+            // (a start or a jump is at its level at once)
+            now = gain;
+            frame = new float[Math.max(1, inputAudioFormat.channelCount)];
+        }
+
+        @Override
+        public void queueInput(ByteBuffer input) {
+            int size = input.remaining();
+            if (size == 0) {
+                return;
+            }
+            ByteBuffer output = replaceOutputBuffer(size);
+            float goal = gain;
+            if (goal == 1f && Math.abs(now - 1f) < 1e-3f) {
+                now = 1f;
+                output.put(input);
+                output.flip();
+                return;
+            }
+            int channels = frame.length;
+            while (input.remaining() >= 2 * channels) {
+                now += (goal - now) * glide;
+                float peak = 0f;
+                for (int c = 0; c < channels; c++) {
+                    frame[c] = input.getShort() / 32768f * now;
+                    peak = Math.max(peak, Math.abs(frame[c]));
+                }
+                peak *= limit;
+                if (peak > 0.95f) {
+                    limit *= 0.95f / peak;
+                    hold = holdFrames;
+                } else if (hold > 0) {
+                    hold--;
+                } else {
+                    limit += (1f - limit) * release;
+                }
+                for (int c = 0; c < channels; c++) {
+                    output.putShort((short) Math.round(Math.max(-1f, Math.min(1f, frame[c] * limit)) * 32767f));
+                }
+            }
+            output.flip();
+        }
     }
 
     /** Spatial sound: the stereo difference made louder plus a dulled 15 ms crossfeed from the other side, at 0.82 to

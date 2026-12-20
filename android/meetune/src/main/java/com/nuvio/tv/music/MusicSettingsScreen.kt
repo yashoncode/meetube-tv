@@ -66,6 +66,7 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
     val playbackSpeed by MusicSettings.playbackSpeed.collectAsState()
     val keepPlayingWhileBrowsing by MusicSettings.keepPlayingWhileBrowsing.collectAsState()
     val fadeSeconds by MusicSettings.fadeSeconds.collectAsState()
+    val volumeBoost by MusicSettings.volumeBoost.collectAsState()
     val equalizerPreset by MusicSettings.equalizerPreset.collectAsState()
     val equalizerAvailable by MusicEqualizer.available.collectAsState()
     val downloadQuality by MusicSettings.downloadQuality.collectAsState()
@@ -209,6 +210,15 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
                         options = MusicEqualizerPreset.entries.map { it.label },
                         selectedIndex = MusicEqualizerPreset.entries.indexOf(equalizerPreset),
                         onSelect = { MusicPlayer.setEqualizerPreset(MusicEqualizerPreset.entries[it]) }
+                    )
+                }
+                item(key = "volume-boost") {
+                    SettingsSelector(
+                        title = stringResource(R.string.music_settings_volume_boost),
+                        detail = stringResource(R.string.music_settings_detail_volume_boost),
+                        options = MusicSettings.volumeBoosts.map { if (it == 100) "Off" else "$it %" },
+                        selectedIndex = MusicSettings.volumeBoosts.indexOf(volumeBoost),
+                        onSelect = { MusicSettings.setVolumeBoost(MusicSettings.volumeBoosts[it]) }
                     )
                 }
 

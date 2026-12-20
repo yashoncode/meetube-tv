@@ -184,7 +184,7 @@ object MusicPlayer {
             }
         }
 
-        val exoPlayer = ExoPlayer.Builder(app)
+        val exoPlayer = ExoPlayer.Builder(app, MusicRenderersFactory(app))
             .setTrackSelector(selector)
             .setMediaSourceFactory(
                 DefaultMediaSourceFactory(

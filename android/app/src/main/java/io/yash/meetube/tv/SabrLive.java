@@ -173,6 +173,8 @@ final class SabrLive {
     }
 
     private final String agent;
+    /** Who hears of a request done (the line's speed, for quality on Auto) */
+    private final Ranged.Table table;
     private final long segmentMs;
     private String url;
     private byte[] config;
@@ -196,8 +198,9 @@ final class SabrLive {
     private String token;
     private String moved;
 
-    SabrLive(String agent, JSONObject sabr, Sent video, Sent audio, double segmentS) throws JSONException {
+    SabrLive(String agent, JSONObject sabr, Sent video, Sent audio, double segmentS, Ranged.Table table) throws JSONException {
         this.agent = agent;
+        this.table = table;
         this.video = video;
         this.audio = audio;
         segmentMs = Math.max(1, Math.round(segmentS * 1000));
@@ -401,6 +404,7 @@ final class SabrLive {
                 to = Net.on(url) + "&rn=" + (++rn);
                 in = playback;
             }
+            long since = SystemClock.elapsedRealtime();
             Answer got = request(to, body, made && !coming, asked, in);
             if (got == null) {
                 continue;
@@ -418,6 +422,10 @@ final class SabrLive {
                 }
             }
             if (picture != null && sound != null) {
+                // (one to come was held by the server until it was made: no speed of the line's)
+                if (made && !coming) {
+                    table.loaded(picture.length + sound.length, SystemClock.elapsedRealtime() - since);
+                }
                 return new byte[][] { sound, picture };
             }
             boolean why = !got.redirect.isEmpty() || !got.ads.isEmpty() || other;

@@ -20,7 +20,7 @@ import { initPerf, mark, noteKey } from './core/perf.js';
 import { readRest } from './core/rest.js';
 import { dropped, watchScripts } from './core/problems.js';
 import { android, exitApp, ignorePointer, stopListening } from './core/platform.js';
-import { applyEffects, applyPip } from './android/effects.js';
+import { applyBuffer, applyEffects, applyPip } from './android/effects.js';
 import { initPointer, Layer, takesPointer } from './core/pointer.js';
 import { initScreenSaver } from './core/screensaver.js';
 import { initDim, touched as dimTouched } from './ui/dim.js';
@@ -4003,6 +4003,7 @@ whenScreenRests(function () {
         cast.start();
         // The Android app's sound effects as Settings has them, and a YouTube link it was started with (Share or VIEW)
         applyEffects();
+        applyBuffer();
         applyPip();
         openLink();
         // The player's parts built on first use (the watch page), ahead of the first video

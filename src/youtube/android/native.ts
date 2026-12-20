@@ -443,9 +443,16 @@ export class NativeEngine implements LivePlays {
         };
         this.live = !!s.live;
         this.bySabr = !!s.sabr;
-        // (a live stream is loaded as far ahead as its head lets it, by SABR too)
-        this.readahead = this.bySabr && !this.live ? READAHEAD_S : undefined;
+        // (a live stream is loaded as far ahead as its head lets it, by SABR too: what a start plays behind the head,
+        // less the segment in the making, as the page's own engine says it; issue #51)
+        this.readahead = s.live ? (START_BEHIND - 1) * s.live.segment : this.bySabr ? READAHEAD_S : undefined;
         this.over = !!(s.live && s.live.over);
+    }
+
+    /** A live stream's loading is behind its head (engine.ts Engine.lagging): at the head a stall is the broadcaster's,
+     * and counted for the line's it took the quality down for good (issue #51). A video's stall always counts */
+    lagging(): boolean {
+        return !this.live || !this.head;
     }
 
     load(video: Format, audio: Format, startAt: number): void {

@@ -21,7 +21,7 @@
 
 import { afterFrame, Box, fitImg, h, layoutBox, LAYOUT_HEIGHT, LAYOUT_WIDTH, setPicture, setShown, setText, toggleClass } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
-import { KEY, KEYS_GAP } from '../core/keys.js';
+import { freshPress, KEY, KEYS_GAP } from '../core/keys.js';
 import { dragsPointer, onPointerMove, takesPointer, Taken as Clicked } from '../core/pointer.js';
 import { noteZap } from '../core/perf.js';
 import { android, oldEngine, preferFrameRate } from '../core/platform.js';
@@ -37,7 +37,7 @@ import { anotherKeySystem, keySystemFailed, keySystemOf } from '../api/key-syste
 import { dearrowOn, dearrowPicture, dearrowTitle, dearrowWait } from '../api/dearrow.js';
 import { DOT, Ended, Page, PlaylistInfo, thumbnail, thumbnailFallback, Video } from '../api/feed.js';
 import { LeftAt } from '../api/home-cards.js';
-import { CAPTION_SIZES, ChoiceSetting, Prefs, prefs, setNames, setPref } from '../api/prefs.js';
+import { BOOSTS, CAPTION_SIZES, ChoiceSetting, Prefs, prefs, setNames, setPref } from '../api/prefs.js';
 import { captionsFor, channelCaptions, chooseCaptions } from '../api/channel-captions.js';
 import { ownSubtitles } from '../api/languages.js';
 import { chooseSpeed, keepsSpeeds, keptAs, keptSpeed, nearestSpeed, nextQuarter, readKeptSpeeds, speedName, SPEEDS, storeSpeeds } from '../api/speeds.js';
@@ -341,6 +341,8 @@ var RENEW_AGAIN_MS = 10 * 60 * 1000;
  * the last ask (ms), and at most this often for one start */
 var OVER_AGAIN_MS = 10000;
 var OVER_ASKS = 8;
+/** Back twice to leave: the second Back within this long of the first (ms), the note on the screen meanwhile */
+var BACK_TWICE_MS = 2500;
 /** How long the volume shows after the phone changes it */
 var VOLUME_SHOWN_MS = 1500;
 /** How long a start waits for DeArrow's title of a video no tile asked it for (ms) */
@@ -1829,6 +1831,9 @@ export class OwnPlayer {
         }
     }
 
+    /** When Back was pressed the first of two times (0: not), with Back twice to leave on */
+    private backAt = 0;
+
     /** Closed by the viewer (Back, a shortcut to a page): remember it to resume (unless it ended). A playing video stays
      * loaded paused (engine, buffer, decoder) until LEFT_MS or the decoder is needed (letGo); not one in HDR in the
      * page's pipeline, which goes as the player closes (outOfHdr), nor one at another pace: it is started again where it was left (Android's
@@ -2079,6 +2084,9 @@ export class OwnPlayer {
     }
 
     onKey(code: number): boolean {
+        // (Back twice: any key between the two, and the second is a first again)
+        var backAt = this.backAt;
+        this.backAt = 0;
         // The remote's Stop closes the video (act 'close'), before anything open over it gets the key (Live chat
         // settings, Up next, the watch page, a panel, the Shorts screen): on a classic LG remote it did nothing (issue
         // #16). The player's own key, as Play and Pause are, so it reaches everyone, those with shortcuts of their own
@@ -2146,6 +2154,19 @@ export class OwnPlayer {
         }
         switch (code) {
             case KEY.BACK:
+                // (Settings > Playback > Back twice to leave: a video that plays or is paused, not one starting or ended)
+                if (prefs().backTwice && this.moving && !this.video.ended) {
+                    if (!freshPress()) {
+                        this.backAt = backAt;
+                        return true;
+                    }
+                    if (!backAt || Date.now() - backAt > BACK_TWICE_MS) {
+                        this.backAt = Date.now();
+                        toast(tr('Press Back again to leave the video'), undefined, undefined, BACK_TWICE_MS);
+                        return true;
+                    }
+                    toastOff();
+                }
                 this.leave();
                 return true;
             case KEY.OK:
@@ -3378,7 +3399,7 @@ export class OwnPlayer {
                 if (prefs().startPicture === 'tile' && !want.shorts) {
                     this.showPoster(want);
                 }
-                preferFrameRate(displayRate(ahead.video.fps));
+                matchRate(ahead.video.fps);
                 ahead.engine.hold(0);
             }
             this.adopt(taken);
@@ -4271,7 +4292,7 @@ export class OwnPlayer {
         this.fit(video.width, video.height);
         // Android: the screen at a rate that shows each frame evenly, where the user lets apps switch it (before the
         // picture, as the switch blanks the screen a moment)
-        preferFrameRate(displayRate(video.fps));
+        matchRate(video.fps);
         if (!this.held) {
             playVideo(this.video);
         } else {
@@ -6045,10 +6066,11 @@ export class OwnPlayer {
             if (self.speedWorks !== false && !self.normalOnly(s)) {
                 opens(tr('Speed'), speedName(self.speed), function () { return self.speedLines(); });
             }
-            // (the Android app's sound effects: the same two as Settings › Playback)
+            // (the Android app's sound effects: the same as Settings › Playback)
             if (effectsWork()) {
                 opens(tr('Equalizer'), equalizerName(prefs().equalizer), function () { return effectLines('equalizer'); });
                 opens(tr('Spatial sound'), spatialName(prefs().spatial), function () { return effectLines('spatial'); });
+                opens(tr('Volume boost'), boostName(prefs().volumeBoost), function () { return effectLines('volumeBoost'); });
             }
             if (pipWorks()) {
                 lines.push({ label: tr('Picture in picture'), under: tr('A small window over the screen'), action: function () { enterPip(); } });
@@ -6797,8 +6819,7 @@ export class OwnPlayer {
         var v = this.video;
         var ahead = bufferedEnd(bufferedOf(v), timeOf(v)) - timeOf(v);
         var now = Date.now();
-        // (a live stream at its head tells no speed: its segments come as they are made)
-        var step = this.auto.step(now, ahead, f.bitrate, up ? up.bitrate : 0, engine.readahead, !!engine.lagging && !engine.lagging());
+        var step = this.auto.step(now, ahead, f.bitrate, up ? up.bitrate : 0, engine.readahead, !!s.live);
         var to = step < 0 ? down : step > 0 ? up : null;
         if (!to) {
             return;
@@ -7991,6 +8012,12 @@ export function displayRate(fps: number): number {
     return fps === 25 || fps === 30 ? fps * 2 : fps;
 }
 
+/** The screen at the rate of a video of fps frames a second, as Settings > Playback > Auto frame rate says */
+function matchRate(fps: number): void {
+    var how = prefs().frameRate;
+    preferFrameRate(how === 'off' ? 0 : displayRate(fps), how === 'on');
+}
+
 /** The equalizer's choice by name (the Android app's sound effects) */
 function equalizerName(n: number): string {
     return n === EQ_BASS_BOOST ? tr('Bass boost') : n === EQ_OFF ? tr('Off') : equalizerPresets()[n] || tr('Off');
@@ -8001,11 +8028,18 @@ function spatialName(n: number): string {
     return [tr('Off'), tr('Light'), tr('Wide')][n] || tr('Off');
 }
 
-/** The player's panel for the equalizer or spatial sound: the choice is kept in Settings and heard at once */
-function effectLines(which: 'equalizer' | 'spatial'): PanelLine[] {
-    var choices: number[] = which === 'spatial' ? [0, 1, 2] : [EQ_OFF, EQ_BASS_BOOST].concat(equalizerPresets().map(function (name, i) { return i; }));
+/** The volume boost's choice by name */
+function boostName(n: number): string {
+    return n === 100 ? tr('Off') : n + ' %';
+}
+
+/** The player's panel for the equalizer, spatial sound or the volume boost: the choice is kept in Settings and heard at
+ * once */
+function effectLines(which: 'equalizer' | 'spatial' | 'volumeBoost'): PanelLine[] {
+    var name = which === 'spatial' ? spatialName : which === 'volumeBoost' ? boostName : equalizerName;
+    var choices: number[] = which === 'spatial' ? [0, 1, 2] : which === 'volumeBoost' ? BOOSTS : [EQ_OFF, EQ_BASS_BOOST].concat(equalizerPresets().map(function (name, i) { return i; }));
     return choices.map(function (value) {
-        return { label: which === 'spatial' ? spatialName(value) : equalizerName(value), chosen: prefs()[which] === value, back: true, action: function () {
+        return { label: name(value), chosen: prefs()[which] === value, back: true, action: function () {
             setPref(which, value);
             applyEffects();
         } };

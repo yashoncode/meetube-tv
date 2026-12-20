@@ -26,7 +26,7 @@ import { android, foundOnNetwork } from '../core/platform.js';
 import { cardsShown, hasHomeCards } from '../api/home-cards.js';
 import { hasHomeRows, removeRow, rowChanges, rowsShown } from '../api/home-rows.js';
 import { nativeHook } from '../player/engine.js';
-import { applyEffects, applyPip, effectsWork, EQ_BASS_BOOST, EQ_OFF, equalizerPresets, pipWorks } from '../android/effects.js';
+import { applyBuffer, applyEffects, applyPip, effectsWork, EQ_BASS_BOOST, EQ_OFF, equalizerPresets, pipWorks } from '../android/effects.js';
 import { lineDown } from '../player/networks.js';
 import { keysState } from '../player/keys.js';
 import { noted } from '../core/problems.js';
@@ -41,7 +41,7 @@ import { FilterScreen } from '../api/filters.js';
 import { ALWAYS, audioLanguages, languageName, offeredLanguages } from '../api/languages.js';
 import { channelChanges, ChannelCaptions, channelList, forgetChannels, setChannel } from '../api/channel-captions.js';
 import { forgetSpeeds, keptCount, KeptSpeed, keptSpeeds, setKeptSpeed, speedChanges, speedName, SPEEDS, SpeedsOf } from '../api/speeds.js';
-import { CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOLUMES, JUMPS } from '../api/prefs.js';
+import { BOOSTS, CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOLUMES, JUMPS } from '../api/prefs.js';
 import { keyName, shortcutOf, shortcuts } from '../api/shortcuts.js';
 import { PARTS } from '../api/sponsorblock.js';
 import { codecPlays, codecUntried, hdrBlocked, hdrState, routeState, smallScreen, soundName, soundPlays, SOUNDS } from '../api/streams.js';
@@ -266,7 +266,16 @@ function soundEffects(): Setting[] {
             { value: 0, name: tr('Off'), note: '' },
             { value: 1, name: tr('Light'), note: tr('a little wider') },
             { value: 2, name: tr('Wide'), note: tr('as wide as it goes, for speakers') }
-        ], applyEffects)
+        ], applyEffects),
+        pref(tr('Volume boost'), tr('Makes videos louder than they are, without distortion'), pic('clear_search_history'), 'volumeBoost', BOOSTS.map(function (b) {
+            return b === 100 ? { value: b, name: tr('Off'), note: tr('as loud as the video is') } : { value: b, name: b + ' %', note: '' };
+        }), applyEffects),
+        pref(tr('Buffer size'), tr('How much of a video is loaded ahead. A larger one helps where 4K videos stop to load'), pic('clear_search_history'), 'bufferSize', [
+            { value: 0, name: tr('Small'), note: tr('about {1} seconds ahead, the least memory', 20) },
+            { value: 1, name: tr('Medium'), note: tr('about {1} seconds ahead', 30) },
+            { value: 2, name: tr('Large'), note: tr('up to {1} seconds ahead, as the TV\'s memory allows', 60) },
+            { value: 3, name: tr('Extra large'), note: tr('up to {1} seconds ahead, as the TV\'s memory allows', 120) }
+        ], applyBuffer)
     ].concat(pipWorks() ? [
         pref(tr('Picture in picture'), tr('What Home does in a video on the whole screen'), pic('clear_search_history'), 'pip',
             onOff(tr('the video goes on in a small window'), tr('the video stops, as the app goes off the screen')), applyPip)
@@ -647,7 +656,7 @@ var NONE = '';
 
 /** The prefs that are lists of choices, each set by itself (several) */
 type ListPref = 'skip' | 'dearrowOptions' | 'listButtons' | 'hideHome' | 'hideSubs' | 'hideSearch' | 'hideChannel' | 'hideLater' | 'hideRelated' |
-    'homeRows' | 'keywordsIn' | 'autoHide';
+    'homeRows' | 'keywordsIn' | 'autoHide' | 'playerButtons';
 
 /** An app pref listing several choices, each turned on and off by itself; offNote: an Off first (with that note) that sets
  * none of them (set while none is; chosen again then, the default ones are set again); then: called after a choice */
@@ -1567,7 +1576,17 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             pref(tr('Playback speed'), tr('The speed videos start at'), pic('clear_search_history'), 'speed', speedChoices),
             speedsPer('channels'),
             speedsPer('videos'),
-        ] as (Setting | string)[]).concat(soundEffects(), [
+        ] as (Setting | string)[]).concat(soundEffects(), android() ? [
+            // (issue #56; the player asks as each video starts: own-player.ts matchRate)
+            pref(tr('Auto frame rate'), tr('The TV\'s refresh rate follows the video\'s, for smoother movement'), pic('clear_search_history'), 'frameRate', [
+                { value: 'tv', name: tr('As the TV is set'), note: tr('only where Android\'s own setting lets apps switch it') },
+                { value: 'on', name: tr('On'), note: tr('the screen may go black for a moment as a video starts and ends') },
+                { value: 'off', name: tr('Off'), note: tr('the TV keeps its own rate') }
+            ])
+        ] : [], [
+            // (issue #52)
+            pref(tr('Back twice to leave'), tr('What Back does in a playing video'), pic('clear_search_history'), 'backTwice',
+                onOff(tr('it asks first: a second Back leaves the video'), tr('one Back leaves the video'))),
             // Its picture drawn for the app, as Most replayed's
             pref(tr('Pause on chapters'), tr('Up in a video shows its chapters to pick from'), pic('clear_search_history'), 'chaptersPause',
                 onOff(tr('the video waits while you pick'), tr('the video plays on while you pick'))),
@@ -1718,6 +1737,22 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                     { value: 85, name: '85 %', note: '' },
                     { value: 60, name: '60 %', note: tr('as YouTube\'s TV app') }
                 ]),
+            // (issue #58; the watch page takes it as it shows next)
+            several(tr('Player buttons'), tr('The ones shown under a video. Previous, Play, Next and Settings always are'), pic('clear_watch_history'), 'playerButtons', function () {
+                return [
+                    { value: 'channel', name: tr('Channel'), note: '' },
+                    { value: 'description', name: tr('Description'), note: '' },
+                    { value: 'subscribe', name: tr('Subscribe'), note: '' },
+                    { value: 'volume', name: tr('Sound'), note: '' },
+                    { value: 'like', name: tr('Like'), note: '' },
+                    { value: 'dislike', name: tr('Dislike'), note: '' },
+                    { value: 'comments', name: tr('Comments'), note: '' },
+                    { value: 'save', name: tr('Save'), note: '' },
+                    { value: 'chat', name: tr('Live chat'), note: '' },
+                    { value: 'subtitles', name: tr('Subtitles'), note: '' },
+                    { value: 'mini', name: tr('Mini player'), note: '' }
+                ];
+            }),
             // Its picture drawn for the app in the style of YouTube's
             pref(tr('Most replayed'), tr('A graph over the progress bar in MeeTube\'s player of the parts people watch again the most, from YouTube'),
                 'replays.png', 'replays', onOff(tr('shown on videos YouTube has one for (popular ones)'), tr('no graph'))),

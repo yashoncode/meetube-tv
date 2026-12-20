@@ -17,9 +17,10 @@ var LOW_S = 10;
 /** Fast enough for the next quality up: this many times its bitrate, with at least HIGH_S buffered ahead */
 var UP = 1.5;
 var HIGH_S = 15;
-/** A stream that tells no speed where it plays (a live one at its head: its segments come as they are made, each as
- * long as it plays) tries the next quality up after this long without a stall, a step or a speed told, its buffer as
- * full as it gets (ms): what it was told before, while it lagged, says nothing of the line now. A try that came down
+/** A live stream tells little of the line's speed: at its head the segments come as they are made, and a low quality's
+ * are too small to tell one, or tell a fraction of it (720p: 4 Mbit/s on a line that gave 1440p 12; issue #51). So it
+ * tries the next quality up after this long without a stall or a step, its buffer as full as it gets (ms), whatever
+ * speed it was told; the next quality's own segments, larger, tell whether the line holds it. A try that came down
  * again within twice its wait doubles the wait for the next, up to BLIND_MOST_MS; a try made while the one before it
  * still stands, or a step down long after one, brings it back. Else a live stream that once stepped down for a
  * passing trouble stayed down for good */
@@ -29,10 +30,9 @@ var BLIND_MOST_MS = 600000;
 export class AutoQuality {
     private stalls: number[] = [];
     private speeds: number[] = [];
-    /** The last stall or step (0: none yet), and the last speed told */
+    /** The last stall or step (0: none yet) */
     private calmFrom = 0;
-    private speedAt = 0;
-    /** How long a stream that tells no speed waits for its next try up (BLIND_MS), whether the step now due is such a
+    /** How long a live stream waits for its next try up (BLIND_MS), whether the step now due is such a
      * try, and when the last one was made (0: none since a step down) */
     private blindWait = BLIND_MS;
     private blindDue = false;
@@ -44,10 +44,9 @@ export class AutoQuality {
         this.calmFrom = now;
     }
 
-    /** A video download done: bytes in ms (now: when, by the clock step is given) */
-    loaded(bytes: number, ms: number, now?: number): void {
+    /** A video download done: bytes in ms */
+    loaded(bytes: number, ms: number): void {
         if (ms > 0 && bytes >= SPEED_BYTES) {
-            this.speedAt = now || Date.now();
             this.speeds.push(bytes * 8000 / ms);
             if (this.speeds.length > SPEEDS) {
                 this.speeds.shift();
@@ -57,8 +56,8 @@ export class AutoQuality {
 
     /** The step to take at now: -1 down, 1 up, 0 none. ahead: s buffered ahead of the playhead; bitrate: the playing
      * format's; up: the next quality up's (0: none); most: the most the engine loads ahead (s; none: as much as
-     * wanted), which a buffer as full as it gets reaches less a second, and a low one does not half of; blind: the
-     * stream tells no speed where it plays now (BLIND_MS) */
+     * wanted), which a buffer as full as it gets reaches less a second, and a low one does not half of; blind: a live
+     * stream, whose speeds tell too little (BLIND_MS) */
     step(now: number, ahead: number, bitrate: number, up: number, most?: number, blind?: boolean): number {
         var low = most ? Math.min(LOW_S, most / 2) : LOW_S;
         var high = most ? Math.min(HIGH_S, most - 1) : HIGH_S;
@@ -76,7 +75,7 @@ export class AutoQuality {
         if (speed >= up * UP) {
             return 1;
         }
-        this.blindDue = !!blind && now - Math.max(this.calmFrom, this.speedAt) >= this.blindWait;
+        this.blindDue = !!blind && now - this.calmFrom >= this.blindWait;
         return this.blindDue ? 1 : 0;
     }
 

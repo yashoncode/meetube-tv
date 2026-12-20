@@ -884,6 +884,18 @@ public class MainActivity extends Activity {
         return 0;
     }
 
+    /** The window's wish for a display mode (0: none): it holds while it shows, the TV goes back to its own rate after */
+    @TargetApi(Build.VERSION_CODES.M)
+    private void preferMode(int mode) {
+        runOnUiThread(() -> {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            if (lp.preferredDisplayModeId != mode) {
+                lp.preferredDisplayModeId = mode;
+                getWindow().setAttributes(lp);
+            }
+        });
+    }
+
     /** The LG remote's code for an Android key (src/core/keys.ts), 0: not the app's */
     private static int lgCode(int key) {
         if (key >= KeyEvent.KEYCODE_0 && key <= KeyEvent.KEYCODE_9) {
@@ -1557,20 +1569,15 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** The screen at hz (0: the TV's own rate again, after a video). always: the app's own setting is on, whatever the
+         * TV's says (issue #56); else only where the TV's own setting lets apps switch it (Android 12) */
         @JavascriptInterface
-        public boolean preferFrameRate(float hz) {
+        public boolean preferFrameRate(float hz, boolean always) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
                 return false;
             }
-            // 0: no wish, the TV's own rate again (after a video)
             if (hz <= 0) {
-                runOnUiThread(() -> {
-                    WindowManager.LayoutParams lp = getWindow().getAttributes();
-                    if (lp.preferredDisplayModeId != 0) {
-                        lp.preferredDisplayModeId = 0;
-                        getWindow().setAttributes(lp);
-                    }
-                });
+                preferMode(0);
                 return true;
             }
             Display display = screen();
@@ -1579,21 +1586,18 @@ public class MainActivity extends Activity {
             }
             // A switch blacks the screen a moment (this HDMI has no seamless
             // one), and again on leaving: only when the user asked for it
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || getSystemService(DisplayManager.class)
-                    .getMatchContentFrameRateUserPreference() != DisplayManager.MATCH_CONTENT_FRAMERATE_ALWAYS) {
+            if (!always && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || getSystemService(DisplayManager.class)
+                    .getMatchContentFrameRateUserPreference() != DisplayManager.MATCH_CONTENT_FRAMERATE_ALWAYS)) {
                 return false;
             }
+            // (a TV without the rate itself shows each frame evenly at twice it too: 24 at 48)
             int mode = modeAt(display, hz);
             if (mode == 0) {
-                return false;
+                mode = modeAt(display, hz * 2);
             }
-            // The window's wish holds while it shows; Google TV goes back to its own rate after
-            runOnUiThread(() -> {
-                WindowManager.LayoutParams lp = getWindow().getAttributes();
-                lp.preferredDisplayModeId = mode;
-                getWindow().setAttributes(lp);
-            });
-            return true;
+            // (none: the TV's own rate, not the one the video before asked for)
+            preferMode(mode);
+            return mode != 0;
         }
 
         /** Whether a decoder here plays this video codec (an MSE codec: avc1, vp9, av01) at this size and frame rate

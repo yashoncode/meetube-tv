@@ -70,6 +70,13 @@
 // barTime: the time beside the player's bar for a video (Settings › Screens › Time in the bar, player/osd.ts timeText):
 // 'length' (where it is and its length), 'remaining' (and its time still to play, with a minus), 'left' (and how long
 // it plays on at its speed) or 'ends' (and the time of day it ends at that speed).
+// playerButtons: the watch page's buttons that show (Settings > Screens > Player buttons, issue #58: PLAYER_BUTTONS); Previous,
+// play-pause, Next and Settings always do.
+// backTwice: Back on the picture asks for a second Back before it closes the video (issue #52); off by default.
+// frameRate: the screen's refresh rate follows the video's (Android; issue #56): 'tv' as the TV's own setting says
+// (Android 12 on), 'on' always, 'off' never.
+// bufferSize: how much Android's player loads ahead (Loading.java; issue #57): 0 small, 1 medium, 2 large, 3 extra large.
+// volumeBoost: videos louder than they are (%, one of BOOSTS; 100 none), without clipping (Effects.java; issue #59).
 // osdText: how solid the player's info bar's small lines are, in % white (Settings › Screens › Info bar text, player/osd.ts):
 // one of OSD_TEXTS.
 // homeContinue, homeNext, homeLater, homeNew: MeeTube's cards on the TV's home screen on Android (Settings › Screens ›
@@ -146,6 +153,11 @@ export interface Prefs {
     equalizer: number;
     /** Spatial sound: 0 off, 1 light, 2 wide */
     spatial: number;
+    volumeBoost: number;
+    bufferSize: number;
+    frameRate: 'tv' | 'on' | 'off';
+    backTwice: boolean;
+    playerButtons: string[];
     /** The look Home is shown in (one of the looks' ids; '': the look the app has: ui/theme.ts homeScreen) */
     homeLook: string;
     /** Home in a video on the whole screen keeps it playing in a small window (the Android app, where the device has one) */
@@ -566,7 +578,7 @@ export var HIGHEST = 4320;
  * version check (the app on this TV, not a person). Every other setting is each account's own (and the guest's): the
  * look, the player, the language, the shortcuts... (settings made by one user stay that user's: someone else who signs
  * in has their own) */
-var SHARED: { [name: string]: boolean } = { homeIcon: true, homeName: true, homeColor: true, versionCheck: true, equalizer: true, spatial: true, pip: true, backgroundAudio: true };
+var SHARED: { [name: string]: boolean } = { homeIcon: true, homeName: true, homeColor: true, versionCheck: true, equalizer: true, spatial: true, volumeBoost: true, bufferSize: true, frameRate: true, pip: true, backgroundAudio: true };
 
 /** The TV's store: the shared settings, and every setting from before they were each account's, until an account
  * takes them (ownerIs) */
@@ -625,7 +637,12 @@ var BAR_TIMES = ['length', 'remaining', 'left', 'ends'];
 /** osdText's choices */
 var OSD_TEXTS = [100, 85, 60];
 
-var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionColour: '', captionBack: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
+/** volumeBoost's choices (%): 150 from the start (the owner's wish, 2026-12-20: louder by default) */
+export var BOOSTS = [100, 150, 200, 300];
+/** The watch page's buttons that can be taken away, in its order (player/watch-page.ts) */
+export var PLAYER_BUTTONS = ['channel', 'description', 'subscribe', 'volume', 'like', 'dislike', 'comments', 'save', 'chat', 'subtitles', 'mini'];
+
+var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, volumeBoost: 150, bufferSize: 1, frameRate: 'tv', backTwice: false, playerButtons: PLAYER_BUTTONS, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionColour: '', captionBack: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
     listLayout: 'stage', listPreview: 'sound', listAutoplay: true, listNumbers: 'charts', listDetails: true, listButtons: ['play', 'shuffle', 'repeat', 'save', 'shortcut'],
     listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'off', videoClockBar: false, videoClockEnds: false, barTime: 'length', osdText: 100, homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
     homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
@@ -757,6 +774,18 @@ export function prefs(): Prefs {
     }
     if (SPEEDS.indexOf(stored.speed as number) < 0) {
         delete stored.speed;
+    }
+    if (BOOSTS.indexOf(stored.volumeBoost as number) < 0) {
+        delete stored.volumeBoost;
+    }
+    if ([0, 1, 2, 3].indexOf(stored.bufferSize as number) < 0) {
+        delete stored.bufferSize;
+    }
+    if (['tv', 'on', 'off'].indexOf(stored.frameRate as string) < 0) {
+        delete stored.frameRate;
+    }
+    if (!(stored.playerButtons instanceof Array)) {
+        delete stored.playerButtons;
     }
     // (a margin not offered: the default)
     if (MARGINS.indexOf(stored.autoHideLeft as number) < 0) {

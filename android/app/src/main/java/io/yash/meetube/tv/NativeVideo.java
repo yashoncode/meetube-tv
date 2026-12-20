@@ -340,13 +340,13 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         HttpDataSource.Factory http = new OkHttpDataSource.Factory(Net.client()).setUserAgent(agent);
         requests = () -> new Ranged(http.createDataSource(), this);
         plain = http;
-        // (the audio chain with spatial sound at its start: the player's own speed and silence skipping come after it)
+        // (the audio chain with spatial sound and the volume boost at its start: the player's own speed and silence skipping come after it)
         DefaultRenderersFactory renderers = new DefaultRenderersFactory(activity) {
             @Override
             protected AudioSink buildAudioSink(Context context, boolean floatOutput, boolean paramsPlayback) {
                 return new DefaultAudioSink.Builder(context).setEnableFloatOutput(floatOutput)
                         .setEnableAudioTrackPlaybackParams(paramsPlayback)
-                        .setAudioProcessors(new AudioProcessor[] { effects.spatial() })
+                        .setAudioProcessors(new AudioProcessor[] { effects.spatial(), effects.boost() })
                         .setAudioTrackBufferSizeProvider(new DefaultAudioTrackBufferSizeProvider.Builder()
                                 .setMinPcmBufferDurationUs(PCM_BUFFER_US).setMaxPcmBufferDurationUs(PCM_BUFFER_US).build()).build();
             }
@@ -823,7 +823,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 live = numbered;
                 loading.mostUs = Numbered.AHEAD_US;
                 // (the account's streams: their segments asked of SABR's server, SabrLive, everything else the same)
-                SabrLive by = sabr != null ? new SabrLive(agent, sabr, v.get(o.getInt("v")), a.get(o.getInt("a")), stream.getDouble("segment")) : null;
+                SabrLive by = sabr != null ? new SabrLive(agent, sabr, v.get(o.getInt("v")), a.get(o.getInt("a")), stream.getDouble("segment"), this) : null;
                 liveSession = by;
                 from = () -> new Segments(agent, numbered, this, by);
                 readers = new Rebased(numbered);
@@ -1326,10 +1326,17 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             });
         }
 
-        /** The equalizer (Effects: -1 off, -2 Bass boost, 0.. the TV's presets) and spatial sound (0 off, 1 light, 2 wide) */
+        /** How much is loaded ahead (Loading: 0 small, 1 medium, 2 large, 3 extra large), from now on */
         @JavascriptInterface
-        public void effects(int equalizer, int spatial) {
-            effects.choose(equalizer, spatial);
+        public void buffer(int size) {
+            Loading.size(size);
+        }
+
+        /** The equalizer (Effects: -1 off, -2 Bass boost, 0.. the TV's presets), spatial sound (0 off, 1 light, 2 wide) and
+         * the volume boost (%: 100 none) */
+        @JavascriptInterface
+        public void effects(int equalizer, int spatial, int boost) {
+            effects.choose(equalizer, spatial, boost);
             new Thread(effects::apply, "meetube-effects").start();
         }
 

@@ -80,6 +80,8 @@ var own = true;
 var OWN_STEP_MS = 250;
 /** What a press of its own lands on is asked for this long after it: right after the frame that moves the focus */
 export var ASK_MS = 40;
+/** Whether the key being handled is a press, however soon after the last, not a held key's repeat (freshPress) */
+var fresh = true;
 /** The key let go since its last press (a keyup came, or the Android app told a key down as a press) */
 var released = true;
 
@@ -198,6 +200,11 @@ export function ownPress(): boolean {
     return own;
 }
 
+/** Whether the key being handled was pressed anew, a quick second tap too: not a held key's repeat */
+export function freshPress(): boolean {
+    return fresh;
+}
+
 /** When a key last reached the app (ms, as Date.now): screens wait for keys to rest (main.ts), History's reports say
  * how long ago (api/stats.ts, as YouTube's TV app does) */
 export function lastKeyAt(): number {
@@ -244,7 +251,8 @@ function press(code: number): boolean {
     if (code === lastCode && now - lastTime < REPEAT_MS) {
         return true;
     }
-    own = (released || code !== lastCode) && now - lastTime >= OWN_STEP_MS;
+    fresh = released || code !== lastCode;
+    own = fresh && now - lastTime >= OWN_STEP_MS;
     released = false;
     lastCode = code;
     lastTime = now;

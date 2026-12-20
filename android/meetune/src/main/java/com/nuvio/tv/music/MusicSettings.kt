@@ -38,6 +38,7 @@ object MusicSettings {
     private const val KEY_SPEED = "playback_speed"
     private const val KEY_FADE = "fade_seconds"
     private const val KEY_EQUALIZER = "equalizer_preset"
+    private const val KEY_VOLUME_BOOST = "volume_boost"
     private const val KEY_DOWNLOAD_QUALITY = "download_quality"
     private const val KEY_WIFI_ONLY_DOWNLOADS = "wifi_only_downloads"
     private const val KEY_PREFER_ADDON_SOURCES = "prefer_addon_sources"
@@ -63,6 +64,12 @@ object MusicSettings {
 
     private val _equalizerPreset = MutableStateFlow(MusicEqualizerPreset.OFF)
     val equalizerPreset: StateFlow<MusicEqualizerPreset> = _equalizerPreset.asStateFlow()
+
+    /** How loud songs play, in percent of how they are. Louder from the start (issue #59). */
+    val volumeBoosts = listOf(100, 150, 200, 300)
+    private const val DEFAULT_BOOST = 150
+    private val _volumeBoost = MutableStateFlow(DEFAULT_BOOST)
+    val volumeBoost: StateFlow<Int> = _volumeBoost.asStateFlow()
 
     private val _downloadQuality = MutableStateFlow(MusicAudioQuality.HIGH)
     val downloadQuality: StateFlow<MusicAudioQuality> = _downloadQuality.asStateFlow()
@@ -97,6 +104,8 @@ object MusicSettings {
         _equalizerPreset.value = runCatching {
             MusicEqualizerPreset.valueOf(store.getString(KEY_EQUALIZER, null).orEmpty())
         }.getOrDefault(MusicEqualizerPreset.OFF)
+        _volumeBoost.value = store.getInt(KEY_VOLUME_BOOST, DEFAULT_BOOST)
+            .takeIf { it in volumeBoosts } ?: DEFAULT_BOOST
         _downloadQuality.value = runCatching {
             MusicAudioQuality.valueOf(store.getString(KEY_DOWNLOAD_QUALITY, null).orEmpty())
         }.getOrDefault(MusicAudioQuality.HIGH)
@@ -135,6 +144,11 @@ object MusicSettings {
     fun setEqualizerPreset(value: MusicEqualizerPreset) {
         _equalizerPreset.value = value
         edit { putString(KEY_EQUALIZER, value.name) }
+    }
+
+    fun setVolumeBoost(value: Int) {
+        _volumeBoost.value = value
+        edit { putInt(KEY_VOLUME_BOOST, value) }
     }
 
     fun setDownloadQuality(value: MusicAudioQuality) {

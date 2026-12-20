@@ -1,6 +1,7 @@
 package io.yash.meetube.tv;
 
 import android.net.Uri;
+import android.os.SystemClock;
 
 import androidx.media3.common.C;
 import androidx.media3.datasource.BaseDataSource;
@@ -54,6 +55,9 @@ final class Segments extends BaseDataSource {
      * (else it waits at YouTube until it is: its silence no network's failing) */
     private String asked;
     private boolean exists;
+    /** When its segment was asked for (elapsed ms), and how much of it came */
+    private long since;
+    private long size;
 
     Segments(String agent, Numbered index, Ranged.Table table, SabrLive sabr) {
         super(true);
@@ -125,6 +129,8 @@ final class Segments extends BaseDataSource {
                 throw new InterruptedIOException("live: let go");
             }
             exists = index.made(sq);
+            since = SystemClock.elapsedRealtime();
+            size = 0;
             if (sabr != null) {
                 return opened(spec, format);
             }
@@ -143,6 +149,7 @@ final class Segments extends BaseDataSource {
                     throw new EOFException("live: segment shorter than what was read of it");
                 }
                 given();
+                size += read;
                 skip -= read;
             }
         } catch (IOException e) {
@@ -256,10 +263,16 @@ final class Segments extends BaseDataSource {
                 asking = false;
                 index.asks(cut, -1);
                 index.came(video, m);
+                // (the line's speed, for quality on Auto: a picture's segment that was made when it was asked for; one to
+                // come comes as it is made. SabrLive tells its own, both kinds being in one answer there)
+                if (video && exists && sabr == null) {
+                    table.loaded(size, SystemClock.elapsedRealtime() - since);
+                }
             }
             return C.RESULT_END_OF_INPUT;
         }
         given();
+        size += read;
         bytesTransferred(read);
         return read;
     }
