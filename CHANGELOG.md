@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.1.1**](#211) | 2026-12-20 | Church live streams play, the clock is back in the player, louder videos |
 | [**2.1.0**](#210) | 2026-12-19 | MeeTune, music in its own player, and MeeTune TV on its own |
 | [**2.0.7**](#207) | 2026-12-18 | Two builds, a top bar that slides away, videos that load again |
 | [**2.0.6**](#206) | 2026-12-17 | Sound right after a seek, the theme kept, new videos on coming back |
@@ -24,6 +25,38 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
+
+## 2.1.1
+
+> **Church live streams play, and the clock is back**<br>
+> 📅 2026-12-20 · closes #47, #48, #49, #50, #51, #52, #56, #57, #58, #59
+
+### New
+
+- The clock is back in the top corner of the player. It shows with the controls, and Settings can move it, keep it on all the time or turn it off. In Legacy its switch is in Settings, Player, Misc too.
+- **Volume boost**: videos and music play louder without distortion. It is on at 150 % in MeeTube TV and MeeTune, and goes up to 300 % (#59).
+- **Player buttons**: hide the ones you don't use (#58).
+- **Auto frame rate**: the TV's refresh rate follows the video's (#56).
+- **Buffer size**: load more of a video ahead, for TVs where 4K stops to load (#57).
+- **Back twice to leave**: the first Back asks, the second leaves the video. Off until you turn it on (#52).
+- **Info bar text**: how solid the channel, views and age over a video are.
+- Channels you mark as AI can be sent to AiSList for review. Off until you turn it on.
+
+### Changed
+
+- The watch page ends with Info, Search and Home (#47).
+- Shorts and next videos start quicker, and a Mix plays on to its next songs.
+- The Watch later shortcut pressed again takes the video off the list.
+- The app opens in its own colour and not in black.
+
+### Fixed
+
+- Live streams with rewind turned off play, church services among them. They stayed stuck when you were signed in, and in Legacy.
+- Live streams go back up to 1440p and 4K after a stall (#51).
+- The focus ring stands still on YouTube's own themes (#48), and the rows lag less (#49).
+- A touch or an air mouse wakes MeeTune's dimmed screen (#50).
+- Legacy: a video moves to another server instead of stopping when one refuses, previews play in the thumbnails on older Android, a channel's uploads keep loading with Shorts hidden, and backups work on newer Android.
+- Arabic: better texts in Legacy, thanks to @y4hya3 (#46), and 1.5 hours no longer reads as one hour.
 
 ## 2.1.0
 

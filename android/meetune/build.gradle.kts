@@ -12,7 +12,7 @@ plugins {
 }
 
 // (its own version, as it changes less often than the app: x.y.z is versionCode x * 10000 + y * 100 + z)
-val meetune = "1.0.0"
+val meetune = "1.0.1"
 
 val keys = Properties().apply {
     val file = rootProject.file("../keystore.properties")
