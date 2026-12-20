@@ -12,7 +12,7 @@ folder and CLAUDE.md). Never change it from here.
 - `legacy` = yashoncode/meetube branch `tv`, where the TV app lived until 2026-11-14 (releases tv-v0.0.1-beta
   to tv-v1.1.0 are there). The 1.x app (Java) is Legacy mode now (below).
 - `web` (local remote, the web app credited in the README): its new commits are synced in by hand. Last synced:
-  `efe8ccd` (its 0.1.401), on 2026-12-16. Method: `.git/web-sync/maptree.py` maps each new commit's tree to our
+  `38f712de` (its 0.1.404), on 2026-12-20. Method: `.git/web-sync/maptree.py` maps each new commit's tree to our
   package and names, the mapped commits are chained on the last one, and each is cherry-picked with `--no-commit`.
   Ours always wins for the updater (`api/update.ts`, `Updater.java`), logos, banner, theme and version; the
   web app's own updater, Homebrew and GitHub texts never come in. No commit, changelog or comment names it.
@@ -24,6 +24,8 @@ folder and CLAUDE.md). Never change it from here.
   the shell's `kind()`; About > Update offers the other build, and Standard's logo menu has Get Legacy mode.
 - `legacy/` is the 1.x app (1.1.7 and the fixes after it) as libraries: its own Gradle build (7.5, JDK 17) publishes
   them into `legacy/build/repo`, where `android/` picks them up. Its notice is `legacy/LICENSE`: keep it.
+  Upstream fixes come in as patches of the changed files. Last synced on 2026-12-20: SmartTube `03e17e30` (33.01),
+  MediaServiceCore `8532d684`, SharedModules `4307bd0c`.
 - It runs in its own process (`:legacy`) and keeps the 1.x app's own accounts and settings. Only one mode is alive:
   `Mode.java` switches (the file `legacy_mode` in the app's files folder says which one starts), `App.java` starts the
   right code for the process, MainActivity forwards launches, links and shares. Its exported activities are off
