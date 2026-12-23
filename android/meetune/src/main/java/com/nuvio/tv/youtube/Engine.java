@@ -14,6 +14,11 @@ public final class Engine {
         return new BrowseService2().getGridChannel("VL" + id, null);
     }
 
+    /** The links kept for the last videos are dropped */
+    public static void forgetLinks() {
+        FormatInfoWrapper.INSTANCE.invalidateCache();
+    }
+
     /** The next link is asked as another kind of device */
     public static void resetClient() {
         FormatInfoWrapper.INSTANCE.resetClient();

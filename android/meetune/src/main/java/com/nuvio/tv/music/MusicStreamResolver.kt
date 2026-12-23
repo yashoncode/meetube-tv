@@ -95,6 +95,8 @@ object MusicStreamResolver {
         // for the stream; otherwise it resolves with whichever profile OneTube used last.
         val manager = YouTubeAccountScopes.engine(context, AccountScope.MUSIC)
 
+        // (the engine keeps the last video's links too: after a refusal they must not come back)
+        if (forgotten.remove(videoId)) runCatching { Engine.forgetLinks() }
         runCatching { Engine.resetClient() }
         var info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
         var attempts = 0
@@ -132,6 +134,7 @@ object MusicStreamResolver {
             "resolved $videoId client=${info.clientInfo?.clientName} " +
                 "dash=${info.containsDashFormats()} hls=${info.containsHlsUrl()}"
         )
+        MusicStreamRecovery.noteClient(videoId, info.clientInfo?.clientName)
         val resolved = ResolvedMusicStream(videoId, url, headers, mimeType)
         if (cache.size >= 64) cache.clear()
         cache[videoId] = resolved
@@ -140,6 +143,14 @@ object MusicStreamResolver {
 
     /** Drops every cached stream; used when playback keeps failing. */
     fun clearCache() = cache.clear()
+
+    private val forgotten: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /** Drops [videoId]'s links (here and in the engine), so the next [resolve] looks it up anew. */
+    fun forget(videoId: String) {
+        cache.remove(videoId)
+        forgotten += videoId
+    }
 
     /**
      * Asks the addon that produced this row for its stream. The addon owns the URL and we cache
@@ -161,6 +172,7 @@ object MusicStreamResolver {
     private fun playable(info: MediaItemFormatInfo): Boolean {
         if (info.isUnplayable) return false
         if (!info.isLive && info.clientInfo?.clientName in BROKEN_CLIENTS) return false
+        if (!info.isLive && MusicStreamRecovery.isRefused(info.clientInfo?.clientName)) return false
         if (info.isLive) {
             return info.containsHlsUrl() || !info.dashManifestUrl.isNullOrBlank() || info.containsUrlFormats()
         }

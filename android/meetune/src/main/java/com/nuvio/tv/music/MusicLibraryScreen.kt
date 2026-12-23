@@ -95,7 +95,7 @@ internal fun MusicLibraryScreen(
     onPlayDownloaded: (List<Song>, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val playback by MusicPlayer.state.collectAsState()
+    val playback by MusicPlayer.stableState.collectAsState()
     val downloads by MusicDownloads.state.collectAsState()
     var filter by remember { mutableStateOf(LibraryFilter.RECENTS) }
     val firstFilterFocus = remember { FocusRequester() }
@@ -1336,7 +1336,7 @@ internal fun MusicLocalPlaylistScreen(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val playback by MusicPlayer.state.collectAsState()
+    val playback by MusicPlayer.stableState.collectAsState()
     val songs = remember(playlist.songs) { playlist.songs.map { it.toSong() } }
     val firstFocus = remember { FocusRequester() }
     var backFocused by remember { mutableStateOf(false) }

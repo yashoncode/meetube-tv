@@ -82,7 +82,7 @@ internal fun MusicDownloadsScreen(
 ) {
     val context = LocalContext.current
     val downloads by MusicDownloads.state.collectAsState()
-    val playback by MusicPlayer.state.collectAsState()
+    val playback by MusicPlayer.stableState.collectAsState()
     val closeFocus = remember { FocusRequester() }
     val completed = downloads.completed
     val active = downloads.active

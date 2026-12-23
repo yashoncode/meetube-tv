@@ -104,7 +104,7 @@ fun MusicScreen(
     viewModel: MusicViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    val playback by MusicPlayer.state.collectAsState()
+    val playback by MusicPlayer.stableState.collectAsState()
     val liked by MusicLibrary.liked.collectAsState()
     val recents by MusicLibrary.recents.collectAsState()
     val playlists by MusicLibrary.playlists.collectAsState()

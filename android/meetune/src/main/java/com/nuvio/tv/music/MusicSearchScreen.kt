@@ -76,7 +76,7 @@ internal fun MusicSearchScreen(
     val firstFilterFocus = remember { FocusRequester() }
     var editing by remember { mutableStateOf(false) }
     var boxFocused by remember { mutableStateOf(false) }
-    val playback by MusicPlayer.state.collectAsState()
+    val playback by MusicPlayer.stableState.collectAsState()
 
     LaunchedEffect(editing) {
         if (editing) runCatching { textFocus.requestFocus() }

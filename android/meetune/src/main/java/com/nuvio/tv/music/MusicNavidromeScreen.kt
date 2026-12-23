@@ -95,7 +95,7 @@ internal fun MusicNavidromeScreen(
     val context = LocalContext.current
     val config by MusicNavidrome.config.collectAsState()
     val setup by MusicNavidromeSetup.state.collectAsState()
-    val playback by MusicPlayer.state.collectAsState()
+    val playback by MusicPlayer.stableState.collectAsState()
     val scope = rememberCoroutineScope()
 
     var showServerSetup by remember { mutableStateOf(false) }

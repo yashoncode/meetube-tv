@@ -68,7 +68,7 @@ internal fun MusicLocalScreen(
     val tracks by LocalMusicRepository.tracks.collectAsState()
     val scanning by LocalMusicRepository.scanning.collectAsState()
     val error by LocalMusicRepository.error.collectAsState()
-    val playback by MusicPlayer.state.collectAsState()
+    val playback by MusicPlayer.stableState.collectAsState()
     val share by MusicShareServerManager.state.collectAsState()
     val drive by MusicDriveUploader.state.collectAsState()
     LaunchedEffect(Unit) {

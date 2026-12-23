@@ -37,8 +37,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -59,6 +62,9 @@ enum class QueueAddResult { ADDED, STARTED, ALREADY_QUEUED, INVALID }
 
 @UnstableApi
 object MusicPlayer {
+    /** How long the sleep timer takes to fade out before pausing. */
+    private const val SLEEP_FADE_MS = 30_000L
+
     data class State(
         val song: Song? = null,
         val queue: List<Song> = emptyList(),
@@ -86,6 +92,14 @@ object MusicPlayer {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
+
+    /**
+     * The same state without the clock, for screens that do not show it: the position changes two to five times a second,
+     * and a screen that collects [state] is drawn anew each time.
+     */
+    val stableState: StateFlow<State> = _state
+        .map { it.copy(positionMs = 0L, sleepTimerRemainingMs = null) }
+        .stateIn(scope, SharingStarted.Eagerly, State())
 
     private var appContext: Context? = null
     private var player: ExoPlayer? = null
@@ -118,6 +132,8 @@ object MusicPlayer {
     private var resumePositionMs: Long = 0L
     /** Prepare the next track without starting audio (used while its music video is open). */
     private var startPaused = false
+    /** The next [playCurrent] reloads the same track mid-way: no fade-in, not counted as played again. */
+    private var reloadingCurrent = false
 
     /** Headers for the track currently being resolved, read when each data source is opened. */
     @Volatile
@@ -251,6 +267,8 @@ object MusicPlayer {
         when {
             p.isPlaying -> p.pause()
             p.playbackState == Player.STATE_ENDED || p.mediaItemCount == 0 -> playCurrent()
+            // Stopped by an error: play() alone does nothing then. Look the track up again.
+            p.playbackState == Player.STATE_IDLE -> reloadCurrent(play = true)
             else -> p.play()
         }
     }
@@ -516,6 +534,7 @@ object MusicPlayer {
     fun setSleepTimer(minutes: Int?) {
         if (minutes == null || minutes <= 0) {
             sleepTimerEndsAt = null
+            player?.volume = 1f
             _state.update {
                 it.copy(sleepTimerMinutes = null, sleepTimerRemainingMs = null)
             }
@@ -642,6 +661,8 @@ object MusicPlayer {
         val p = player ?: return
         val paused = startPaused
         startPaused = false
+        val reloading = reloadingCurrent
+        reloadingCurrent = false
         pickedAt = if (paused) 0L else SystemClock.elapsedRealtime()
         resetListenTracking()
         videoJob?.cancel()
@@ -663,7 +684,7 @@ object MusicPlayer {
                     isBuffering = true,
                     isPlaying = false,
                     playbackSource = sourceLabel(song),
-                    positionMs = 0L,
+                    positionMs = if (resumeVideoId == song.videoId) resumePositionMs else 0L,
                     durationMs = song.durationMillis(),
                     error = null,
                     videoAvailable = false,
@@ -682,8 +703,8 @@ object MusicPlayer {
                 applyResumePosition(p, song)
                 if (paused) p.playWhenReady = false else {
                     p.play()
-                    startFadeIn()
-                    MusicLibrary.recordPlayed(song)
+                    if (reloading) p.volume = 1f else startFadeIn()
+                    if (!reloading) MusicLibrary.recordPlayed(song)
                 }
                 _state.update { it.copy(playbackSource = sourceLabel(song)) }
                 prefetchNext()
@@ -699,8 +720,8 @@ object MusicPlayer {
                 applyResumePosition(p, song)
                 if (paused) p.playWhenReady = false else {
                     p.play()
-                    startFadeIn()
-                    MusicLibrary.recordPlayed(song)
+                    if (reloading) p.volume = 1f else startFadeIn()
+                    if (!reloading) MusicLibrary.recordPlayed(song)
                 }
                 _state.update { it.copy(playbackSource = "Download") }
                 prefetchNext()
@@ -716,8 +737,8 @@ object MusicPlayer {
                     applyResumePosition(p, song)
                     if (paused) p.playWhenReady = false else {
                         p.play()
-                        startFadeIn()
-                        MusicLibrary.recordPlayed(song)
+                        if (reloading) p.volume = 1f else startFadeIn()
+                        if (!reloading) MusicLibrary.recordPlayed(song)
                     }
                     // (still buffering: the player's READY ends it, so the play button's ring turns until there is sound)
                     _state.update { it.copy(playbackSource = sourceLabel(song, stream)) }
@@ -771,7 +792,7 @@ object MusicPlayer {
             val addon = scope.async(Dispatchers.IO) {
                 runCatching { MusicAddonRegistry.substitute(song) }.getOrNull()
             }
-            val substitute = withTimeoutOrNull(2_500L) { addon.await() }
+            val substitute = withTimeoutOrNull(6_000L) { addon.await() }
             if (substitute != null) {
                 youtube.cancel()
                 Result.success(
@@ -923,6 +944,11 @@ object MusicPlayer {
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            if (MusicStreamRecovery.shouldRetry(_state.value.song, error)) {
+                Log.i("MusicPlayer", "links refused for ${_state.value.song?.videoId}; looking it up again")
+                reloadCurrent(play = player?.playWhenReady != false)
+                return
+            }
             _state.update {
                 it.copy(
                     isPlaying = false,
@@ -932,6 +958,25 @@ object MusicPlayer {
                 )
             }
         }
+    }
+
+    /** Looks the current track up again with fresh links and carries on from where it stopped. */
+    private fun reloadCurrent(play: Boolean) {
+        val p = player ?: return
+        val song = _state.value.queue.getOrNull(_state.value.index) ?: return
+        val at = p.currentPosition.takeIf { it > 0L } ?: _state.value.positionMs
+        MusicStreamResolver.forget(song.videoId)
+        resumeVideoId = song.videoId
+        resumePositionMs = at.coerceAtLeast(0L)
+        startPaused = !play
+        reloadingCurrent = true
+        playCurrent()
+    }
+
+    /** A track is loaded but an error stopped it (play() alone does nothing then). */
+    private fun stoppedByError(): Boolean {
+        val p = player ?: return false
+        return p.playbackState == Player.STATE_IDLE && p.mediaItemCount > 0
     }
 
     /** Saves the current queue and playhead without waiting for the next tick. */
@@ -1000,6 +1045,13 @@ object MusicPlayer {
                 previous()
                 SessionResult.RESULT_SUCCESS
             }
+            // Play after an error: look the track up again (not RESULT_SUCCESS, so the default is skipped)
+            Player.COMMAND_PLAY_PAUSE -> if (stoppedByError()) {
+                toggle()
+                SessionResult.RESULT_INFO_SKIPPED
+            } else {
+                super.onPlayerCommandRequest(session, controller, command)
+            }
             else -> super.onPlayerCommandRequest(session, controller, command)
         }
 
@@ -1017,6 +1069,14 @@ object MusicPlayer {
                 KeyEvent.KEYCODE_MEDIA_PREVIOUS -> {
                     if (event.action == KeyEvent.ACTION_DOWN) previous()
                     true
+                }
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+                KeyEvent.KEYCODE_MEDIA_PLAY,
+                KeyEvent.KEYCODE_HEADSETHOOK -> if (stoppedByError()) {
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) toggle()
+                    true
+                } else {
+                    super.onMediaButtonEvent(session, controller, intent)
                 }
                 else -> super.onMediaButtonEvent(session, controller, intent)
             }
@@ -1097,6 +1157,7 @@ object MusicPlayer {
                     if (remaining == 0L) {
                         sleepTimerEndsAt = null
                         p?.pause()
+                        p?.volume = 1f
                         _state.update {
                             it.copy(
                                 isPlaying = false,
@@ -1106,6 +1167,9 @@ object MusicPlayer {
                         }
                         persistQueue()
                     } else {
+                        if (remaining <= SLEEP_FADE_MS && p != null && p.isPlaying) {
+                            p.volume = (remaining / SLEEP_FADE_MS.toFloat()).coerceIn(0f, 1f)
+                        }
                         _state.update { it.copy(sleepTimerRemainingMs = remaining) }
                     }
                 }

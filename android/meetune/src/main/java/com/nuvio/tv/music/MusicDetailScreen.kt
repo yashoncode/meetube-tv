@@ -69,7 +69,7 @@ internal fun MusicDetailScreen(
     onLoadMore: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val playback by MusicPlayer.state.collectAsState()
+    val playback by MusicPlayer.stableState.collectAsState()
     val downloads by MusicDownloads.state.collectAsState()
     val listState = rememberLazyListState()
     val nearEnd by remember {
