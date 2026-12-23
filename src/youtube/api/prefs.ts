@@ -31,11 +31,14 @@
 // videoClock: the time of day over a video in the app's player: 'off', 'left' or 'right' (the top corner, the default: as 1.x).
 // videoClockBar: that clock only while the player's controls show, not always (a viewer's wish, issue #26); on by default.
 // videoClockEnds: under that clock the time of day the video ends (a viewer's wish, issue #42); off by default.
+// cleanPicture: a pause, a jump or a start shows nothing of the player's controls over the video: only Up and Down bring them
+// (player/own-player.ts clean); off by default.
+// slides: the screens, rows and lists slide as the focus moves (issue #41); off, they are at their place at once, which
+// a slow device draws in one frame (ui/theme.ts applySlides); on by default.
+// longTitles: a title too long for its tile, on the tile the focus rests on (issue #31; ui/long-title.ts): 'unfold' (on
+// more lines), 'scroll' (it glides to its end and back) or '' (it ends in dots); off by default.
 // chaptersPause: the video pauses while its chapters are picked from (Up in the app's player); off by default (it plays on).
 // quickJumps: a jump in a video lands in a window of its own, as a start does (player/dash.ts narrow).
-// readAhead: how far ahead the app's player loads a video (s, one of READ_AHEADS; Settings › Speed › Video buffer, issue
-// #36): the signed-in engine as far as this (player/sabr-engine.ts loadAhead), the guest's and the protected ones as far
-// as their own 30 s where this is less.
 // keyboard: the keyboard Search and Settings' text boxes open with: 'app' (MeeTube's) or 'tv' (the TV's own, or Android's:
 // ui/tv-field.ts; MeeTube's where the device brings none). Issue #18.
 // jumpOn: Left and Right in a video jump at each press ('press', as YouTube's TV app), or move the marker until OK jumps
@@ -214,10 +217,11 @@ export interface Prefs {
     /** Subtitles' size, a percentage of the stylesheet's (one of CAPTION_SIZES; Settings › Subtitle size, the player's
      * Subtitles › Size) */
     captionSize: number;
-    /** Subtitles' colour ('' white, else one of player/subtitles.ts CAPTION_COLOURS) and what is behind them ('' the dark
-     * box, 'light' a fainter one, 'none' an outline alone): Settings › Subtitle colour, Subtitle background (issue #18) */
-    captionColour: string;
+    /** Subtitles' colours: their text's, their background's, their outline's ('' the stylesheet's own; else a colour and
+     * how see-through: ui/caption-look.ts; Settings › Subtitle colours, the player's Subtitles › Colours) */
+    captionText: string;
     captionBack: string;
+    captionLine: string;
     /** Languages added under Settings › Subtitles › More languages (Danish and English are always listed) */
     captionLanguages: string[];
     /** The sign while a video starts in the app's player: one of ui/spinner.ts LOADING_SIGNS ('off': none) */
@@ -328,6 +332,12 @@ export interface Prefs {
     videoClockBar: boolean;
     /** Under that clock the time of day the video ends (player/own-player.ts showEnds) */
     videoClockEnds: boolean;
+    /** OK, Left, Right and a start show no controls over the video (player/own-player.ts clean) */
+    cleanPicture: boolean;
+    /** The screens, rows and lists slide as the focus moves (ui/theme.ts applySlides) */
+    slides: boolean;
+    /** A title too long for its tile, shown whole once the focus rests on it: 'unfold', 'scroll', or '' not (ui/long-title.ts) */
+    longTitles: string;
     /** The video pauses while its chapter row is open (player/own-player.ts openChapters) */
     chaptersPause: boolean;
     /** The keyboard Search and Settings' text boxes open with: 'app' (MeeTube's) or 'tv' (the device's own, where it brings
@@ -358,8 +368,6 @@ export interface Prefs {
     /** Jumps in a video show their picture at once (Engine.quick: what was loaded past the landing's next seconds is
      * loaded again) */
     quickJumps: boolean;
-    /** How far ahead the app's player loads a video (s; one of READ_AHEADS) */
-    readAhead: number;
     /** The screens' colour, #rrggbb ('' YouTube's dark; ui/theme.ts background) */
     background: string;
     /** The sidebar's colour, #rrggbb ('' as the background) */
@@ -617,13 +625,11 @@ SHORTCUTS.push({ key: BUTTON.RED, where: 'everywhere', action: 'screenOff' },
  * ~3 dB down, 70 ~9, 50 ~18) */
 export var VOLUMES = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10];
 export var JUMPS = [5, 10, 15, 20, 30, 60];
-/** How far ahead Settings › Speed › Video buffer lets the app's player load (s): the first the default, the signed-in
- * engine's measured least (player/sabr-engine.ts READAHEAD_S). Up to two minutes (issue #36): on the 2017 TV,
- * 2026-12-20, at 120 s a 1080p60 video was 45 s ahead half a minute in, 78 s after a minute and 110-121 s from 105 s
- * on (the server sends no faster), no append refused, jumps as fast; the megabytes a track may hold ahead decide
- * before the seconds do (4K: about 17-30 s at most, by the video's weight), so no step takes more memory than
- * those */
-export var READ_AHEADS = [20, 25, 30, 35, 45, 60, 90, 120];
+/** How far ahead Settings › Playback › Buffer size lets every engine of the app's player load (s; 0: as far as the engine
+ * does by itself, the signed-in one 20 s, the others 30). The megabytes a track may hold ahead decide before the seconds do */
+export function readAhead(): number {
+    return [0, 0, 60, 120][prefs().bufferSize] || 0;
+}
 
 /** The speeds videos play at (Playback speed, the player's menu: api/speeds.ts): 0.25 to 4 in 0.05 steps (issue #26),
  * made from their hundredths, so one stored comes back as it is (1.15, not 1.1500000000000001) */
@@ -664,10 +670,10 @@ export var PLAYER_BUTTONS = ['channel', 'description', 'subscribe', 'volume', 'l
  * here alone: api/aislist.ts reportName falls back to it, Settings shows it from there */
 export var AI_NAME = 'anonymous-meetube-user';
 
-var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, volumeBoost: 150, bufferSize: 1, frameRate: 'tv', backTwice: false, playerButtons: PLAYER_BUTTONS, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionColour: '', captionBack: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
+var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, volumeBoost: 150, bufferSize: 1, frameRate: 'tv', backTwice: false, playerButtons: PLAYER_BUTTONS, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionText: '', captionBack: '', captionLine: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
     listLayout: 'stage', listPreview: 'sound', listAutoplay: true, listNumbers: 'charts', listDetails: true, listButtons: ['play', 'shuffle', 'repeat', 'save', 'shortcut'],
     listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'right', videoClockBar: true, videoClockEnds: false, barTime: 'length', osdText: 100, homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
-    homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, readAhead: 20, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
+    homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], cleanPicture: false, slides: true, longTitles: '', chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
     progressBar: '', progressLoaded: '', signColour: '', signColour2: '', signColour3: '', playerPanels: '', whoLook: 'dark', subsLayout: '', tileSizes: '', subsRelevant: true, videoFit: '', logo: 'default', lookLogo: '', lookSign: '', homeIcon: 'default', homeName: '', homeColor: '', dearrow: '', aiList: '', aiMaybe: '', aiLabel: '', aiInSubs: false, aiChannels: [], aiNever: [], aiName: '', aiReport: false,
     dearrowOptions: ['thumbnails', 'frames', 'tidy'], keyboardRecent: [], colourRecent: [], shortcuts: SHORTCUTS,
     screenOff: 'iris', castWakes: false, screenWake: 'any', dimAfter: 1, dimLevel: 70, versionCheck: 'notify',
@@ -773,7 +779,7 @@ export function prefs(): Prefs {
     }))) {
         delete stored.tvRows;
     }
-    ['homeContinue', 'homeNext', 'homeLater', 'homeNew', 'homeRowSubs', 'homeRowHome', 'homeRowLater'].forEach(function (name) {
+    ['homeContinue', 'homeNext', 'homeLater', 'homeNew', 'homeRowSubs', 'homeRowHome', 'homeRowLater', 'slides'].forEach(function (name) {
         if (typeof stored[name] !== 'boolean') {
             delete stored[name];
         }
@@ -791,6 +797,18 @@ export function prefs(): Prefs {
     // (a subtitle size not offered: the stylesheet's own; a volume not offered: the video's own; a speed: normal)
     if (CAPTION_SIZES.indexOf(stored.captionSize as number) < 0) {
         delete stored.captionSize;
+    }
+    // (the subtitles' colours chosen by name, before each part had a colour of its own: the same look)
+    if (stored.captionColour !== undefined) {
+        var named = ({ yellow: '#ffeb3b', cyan: '#4dd0e1', green: '#76ff03' } as { [name: string]: string })[stored.captionColour as string];
+        if (named && !stored.captionText) {
+            stored.captionText = named + ' 0';
+        }
+        delete stored.captionColour;
+    }
+    if (stored.captionBack === 'light' || stored.captionBack === 'none') {
+        stored.captionBack = stored.captionBack === 'light' ? '#000000 65' : '#000000 100';
+        stored.captionLine = '#000000 0';
     }
     if (JUMPS.indexOf(stored.jumpSeconds as number) < 0) {
         delete stored.jumpSeconds;
@@ -812,9 +830,6 @@ export function prefs(): Prefs {
     }
     if (!(stored.playerButtons instanceof Array)) {
         delete stored.playerButtons;
-    }
-    if (READ_AHEADS.indexOf(stored.readAhead as number) < 0) {
-        delete stored.readAhead;
     }
     // (a margin not offered: the default)
     if (MARGINS.indexOf(stored.autoHideLeft as number) < 0) {

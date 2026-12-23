@@ -140,6 +140,13 @@ export function oldEngine(): boolean {
     return typeof window !== 'undefined' && !!(window as unknown as { meetubeOldEngine?: boolean }).meetubeOldEngine && !/Chrome\//.test(navigator.userAgent);
 }
 
+/** A browser that tells its TV of a video's new place late: not as the page moves it but at a look of its own every
+ * 0.4 s, at every second step of the video's time, and only while the page's thread is free (Chrome 38, webOS 3.x:
+ * measured on the 2017 LG by the TV's own messages, 2026-12-21; nothing the page does makes it sooner) */
+export function placesLate(): boolean {
+    return /Chrome\/38\./.test(navigator.userAgent) && !android();
+}
+
 /** The Android app around the page, or null (webOS, a browser) */
 export function android(): AndroidShell | null {
     return (window as unknown as { MeeTubeAndroid?: AndroidShell }).MeeTubeAndroid || null;
@@ -215,13 +222,9 @@ export function exitApp(): void {
     }
 }
 
-/** The pointer's events never reach the app's elements (no native focus, text selection, scrolling or dragging): on
- * Android it is unused, and a mouse's pointer not drawn (bd-no-cursor, themes/base.css); on webOS core/pointer.ts
- * takes them (its own listeners on document still get them) */
+/** The pointer's events never reach the app's elements (no native focus, text selection, scrolling or dragging):
+ * core/pointer.ts takes them (its own listeners on document still get them) */
 export function ignorePointer(): void {
-    if (android()) {
-        document.documentElement.className += ' bd-no-cursor';
-    }
     var events = ['mousemove', 'mousedown', 'mouseup', 'click', 'dblclick', 'mousewheel', 'wheel', 'contextmenu', 'mouseover',
         'mouseout', 'selectstart', 'dragstart'];
     var swallow = function (e: Event) {

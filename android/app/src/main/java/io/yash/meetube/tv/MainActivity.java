@@ -83,8 +83,8 @@ public class MainActivity extends Activity {
      * in a flavour's manifest; a flavour without them has the one entry of this activity) */
     private static final String LOGO = "io.yash.meetube.tv.logo.";
     private WebView web;
-    /** What a card or a row's name on the home screen opened the app with, "watch <id> <seconds>" or "page <key>",
-     * until the page takes it (HomeCards linkOf) */
+    /** What a card or a row's name on the home screen opened the app with, "watch <id> <seconds>" or "page <key>", or
+     * another app, "link <address>", until the page takes it (HomeCards linkOf) */
     private volatile String homeLink;
     /** Between onResume and onPause: a question of Android's may be put to the viewer (HomeCards rows), and the
      * page asks for the home screen's rows itself as the app is left (HomeRefresh does not run) */

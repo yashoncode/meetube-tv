@@ -4,6 +4,7 @@
 // here and draws the text itself in an overlay above the video.
 
 import { h } from '../core/dom.js';
+import { dressCaption } from '../ui/caption-look.js';
 
 export interface Cue {
     /** Seconds */
@@ -114,10 +115,22 @@ export class SubtitleTrack {
         this.last = pieceAt(starts, this.last, t);
         return this.texts[this.last];
     }
+
+    /** When the text shown changes next after t (seconds; -1: never) */
+    nextAt(t: number): number {
+        return nextPiece(this.starts, this.last, t, -1);
+    }
 }
 
-/** Subtitles' colours besides white, by their name in Settings › Subtitle colour */
-export var CAPTION_COLOURS: { [name: string]: string } = { yellow: '#ffeb3b', cyan: '#4dd0e1', green: '#76ff03' };
+/** Where the piece after the one at t begins (last: the one of the lookup before, as pieceAt's); end: after the last
+ * piece. -1 before metadata (NaN) or with no pieces */
+export function nextPiece(starts: number[], last: number, t: number, end: number): number {
+    if (!starts.length || !(t === t)) {
+        return -1;
+    }
+    var k = t < starts[0] ? 0 : pieceAt(starts, last, t) + 1;
+    return k < starts.length ? starts[k] : end;
+}
 
 /**
  * Draws subtitle text into the overlay the app provides (an absolutely
@@ -135,6 +148,8 @@ export class SubtitleView {
     private sample: string | null = null;
     /** The size, a percentage of the stylesheet's (Settings › Subtitle size) */
     private size = 100;
+    /** The colours it is drawn in ('' the stylesheet's: ui/caption-look.ts dressCaption) */
+    private look = '';
 
     constructor(private container: HTMLElement) {
         // Inline, so a background is drawn per line; pre-line breaks at '\n' and still wraps long lines
@@ -157,16 +172,12 @@ export class SubtitleView {
         }
     }
 
-    /** The colour and what is behind the text (Settings › Subtitle colour, Subtitle background: CAPTION_COLOURS, '',
-     * 'light' or 'none'; '' the stylesheet's own) */
-    setLook(colour: string, back: string): void {
-        var s = this.text.style;
-        s.color = CAPTION_COLOURS[colour] || '';
-        s.background = back === 'none' ? 'none' : back === 'light' ? 'rgba(0, 0, 0, .35)' : '';
-        s.textShadow = back ? '0 0 4px #000, 0 0 4px #000, 2px 2px 3px #000' : '';
+    /** The text in the colours chosen (or tried: ui/caption-look.ts), at once; nothing written while they are the same */
+    setLook(): void {
+        this.look = dressCaption(this.text, this.look);
     }
 
-    /** A sample shown while the video shows no subtitle (choosing a size: something to see it on); null: none */
+    /** A sample shown while the video shows no subtitle (choosing a size or a colour: something to see it on); null: none */
     setSample(text: string | null): void {
         this.sample = text;
         this.paint();

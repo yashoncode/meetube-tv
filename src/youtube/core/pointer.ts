@@ -1,4 +1,4 @@
-// The Magic Remote's pointer (webOS), as YouTube's TV app takes it there (its code, LG's page with
+// The Magic Remote's pointer (webOS), and a mouse's or an air mouse's (Android, issue #62), as YouTube's TV app takes it there (its code, LG's page with
 // supports_pointer_remote, run with a mouse to compare): hovering only highlights (CSS :hover under bd-pointer, on
 // <html> while the pointer shows; the keys' focus stays where it is); a click is OK on what is under the pointer, on
 // release (held HOLD_MS: the long press, KEY.HOLD, as OK held); the wheel is Up or Down on the focused item wherever
@@ -6,10 +6,11 @@
 // pointer's own. What can be clicked says how it takes the focus (takesPointer): each container from the clicked
 // element up, innermost first (a tile in a row in a screen); then the key is pressed as the remote's. While a dialog,
 // panel or menu is open, its clicks go to it alone and one beside it is Back (as over YouTube's layer behind its
-// panels). The mouse events themselves stay swallowed (platform.ts ignorePointer); not used on Android.
+// panels). The mouse events themselves stay swallowed (platform.ts ignorePointer).
 
 import { toggleClass, uiScale } from './dom.js';
 import { KEY } from './keys.js';
+import { android } from './platform.js';
 
 /** How a container took the focus to a clicked element in it */
 export interface Taken {
@@ -253,6 +254,11 @@ export function initPointer(press: (code: number) => boolean, open: () => Layer 
         }
         wheelAt = now;
         show(true);
+        // (Android: a mouse's wheel over the screen turns the screen, not the open sidebar beside it)
+        var top = open();
+        if (android() && top && top.beside && !top.el.contains(e.target as HTMLElement)) {
+            top.beside();
+        }
         press(delta > 0 ? KEY.DOWN : KEY.UP);
     };
     document.addEventListener('mousewheel', wheel, true);
@@ -272,6 +278,9 @@ export function initPointer(press: (code: number) => boolean, open: () => Layer 
             e.stopImmediatePropagation();
             e.preventDefault();
             show(e.keyCode === 1536);
+        } else if (android()) {
+            // (nothing there tells that the pointer went: the highlight goes at a key, until the next move)
+            show(false);
         }
         drop();
     }, true);

@@ -229,6 +229,7 @@ export class RowStack {
     }
 
     clear(): void {
+        clearTimeout(this.timer);
         this.el.innerHTML = '';
         this.rows = [];
         this.index = 0;

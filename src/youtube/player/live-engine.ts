@@ -36,13 +36,14 @@
 // with the server the start then goes on in.
 
 import { fakedRequest } from '../core/fake-net.js';
+import { oldEngine } from '../core/platform.js';
 import { clock, progress } from '../core/time.js';
 import { tr } from '../core/i18n.js';
 import { Format, Live, Sabr } from '../api/streams.js';
-import { oneFragment, segmentStart } from './containers.js';
-import { appendRefused, BEHIND_S, FULL, fullBy, OLD_FULL, bufferedEnd, Engine, hopHole, KEYFRAME_IN, RETRIES, seekNudged, STILL_AHEAD, TICK_MS, WINDOW_S } from './engine.js';
+import { hideEvents, oneFragment, segmentStart, topBoxes } from './containers.js';
+import { BEHIND_S, FULL, trimOnce, Trimmed, OLD_FULL, oldHeld, OldRefusal, refusal, bufferedEnd, Engine, hopHole, KEYFRAME_IN, seekNudged, tellEnd, TICK_MS, WINDOW_S, listen, Listeners, unlistenAll, retriesRested, failedWait } from './engine.js';
 import { Asked, Got, sabrFailure, SabrLive } from './live-sabr.js';
-import { keepPipeline, openPipeline, Pipeline, setLength, setLengthSoon, spoilingFail } from './pipeline.js';
+import { keepPipeline, openPipeline, Pipeline, replacePipeline, setLength, setLengthSoon, sourceClosed, spoilingFail } from './pipeline.js';
 import { onLost, onNetwork } from './networks.js';
 import { note } from './play-log.js';
 
@@ -155,9 +156,10 @@ export function prefetchLive(video: Format, audio: Format, live: Live, sabr?: Sa
     }, EARLY_MS);
 }
 
-/** A live stream's window on the playhead's scale (s): from its oldest segment to its head; over: of a stream that
- * has ended */
+/** A live stream's window on the playhead's scale (s): from its oldest segment to its head; at: the place its bars
+ * show; over: of a stream that has ended */
 export interface LiveSpan {
+    at: number;
     from: number;
     edge: number;
     over?: boolean;
@@ -178,7 +180,7 @@ export function liveShare(t: number, span: LiveSpan): number {
     return progress(span.from, span.edge, t);
 }
 
-class LiveTrack {
+class LiveTrack implements OldRefusal, Trimmed {
     sb: SourceBuffer | null = null;
     /** The next segment to fetch, whether one is being fetched, and its request (null: fetched ahead) */
     sq = -1;
@@ -188,17 +190,26 @@ class LiveTrack {
     gen = 0;
     /** Fetched segments waiting for the buffer */
     waiting: ArrayBuffer[] = [];
-    /** Taken as full by the old engine's SyntaxError (engine.ts fullBy, OLD_FULL) and no append taken since: refused
-     * so again, the engine's failure */
+    /** Where it goes on should a jump on be taken back before it lands (webOS 1-2: goTo) */
+    back = 0;
+    /** engine.ts OldRefusal: the old engine's refusal of this track's segment */
     oldFull = false;
-    /** Its last segment was refused as full (QuotaExceededError) and none taken since: trimmed to the segment the
-     * playhead is in (trim) */
+    oldTries = 0;
+    oldNext = 0;
+    oldRests = 0;
+    /** Its last segment was refused as full (QuotaExceededError; or either track's by the old engine's SyntaxError) and
+     * none taken since: trimmed to the segment the playhead is in (trim) */
     full = false;
+    /** engine.ts Trimmed: what its last trim asked (trimOnce) */
+    trimEdge = NaN;
+    trimTo = 0;
     failures = 0;
     /** Its last made segment's transfer (ms, from its first bytes on; 0: none told yet), and the segments asked while
      * the one before them is on its way, in order from the one after the track's own (LATE_MS, AHEAD_MAX) */
     loadMs = 0;
     ahead: Second[] = [];
+    /** Its first segment's hidden event boxes told in the play log (webOS 1-2) */
+    told = false;
 
     constructor(public format: Format) {}
 }
@@ -225,13 +236,17 @@ export class LiveEngine implements Engine {
     private pipe: Pipeline | null = null;
     private stopped = false;
     private timer = 0;
-    private listeners: { [event: string]: () => void } = {};
+    private listeners: Listeners = {};
     /** The viewer follows the stream live: from the start, again once near its head; not after their own jump, seek or
      * pause */
     private following = true;
     /** What the segments' own times are shifted by (s; NaN: not known yet), and the base they start at */
     private shift = NaN;
     private base: number;
+    /** webOS 1-2: each segment's event boxes are hidden from the TV's parser (containers.ts hideEvents, issue #46); and
+     * nothing loaded can be removed again (old-mse.js, engine.ts trimHeld), while a full buffer keeps what lies
+     * furthest on: a jump back out of what is loaded goes on in a fresh pipeline (reopen, issue #50) */
+    private old = oldEngine();
     /** The latest segment's number YouTube reported, and when (ms) */
     private head = -1;
     private headAt = 0;
@@ -240,6 +255,8 @@ export class LiveEngine implements Engine {
     private waitMs = 0;
     /** Each video segment's start (s, shifted) by number, as it came, and the latest of them (-1: none yet) */
     private starts: { [sq: number]: number } = {};
+    /** The first of them not forgotten yet */
+    private startsFrom = Infinity;
     private latest = -1;
     /** A jump's or the start's segment (-1: none): once its video is in, the playhead moves to its start */
     private landing = -1;
@@ -302,15 +319,21 @@ export class LiveEngine implements Engine {
             self.headAt = Date.now();
             note('live', 'head ' + got.head + (self.early ? ' (fetched ahead)' : ''));
         });
-        var opened = openPipeline(this.video, [video.mime, audio.mime]).then(function (pipe) {
+        this.take(openPipeline(this.video, [video.mime, audio.mime]), probe, function () { self.open(); });
+    }
+
+    /** The pipeline opening for this engine, taken as it comes (let go again if the engine has stopped meanwhile); then:
+     * once it and the head (null: not asked) are there. What fails is told, unless the engine has stopped */
+    private take(opening: Promise<Pipeline>, head: Promise<void> | null, then: () => void): void {
+        var self = this;
+        Promise.all([head, opening.then(function (pipe) {
             self.pipe = pipe;
             if (self.stopped) {
                 keepPipeline(self.video, pipe);
             }
-        });
-        Promise.all([probe, opened]).then(function () {
+        })]).then(function () {
             if (!self.stopped) {
-                self.open();
+                then();
             }
         }, function (e) {
             if (!self.stopped && e !== 'stale') {
@@ -359,7 +382,7 @@ export class LiveEngine implements Engine {
         var sound = this.tracks[1].format;
         // (once more on a passing error, as a start's head is asked: headAgain)
         this.ask(sound, -1, undefined, true).then(null, this.headAgain(sound)).then(function (got) {
-            if (self.stopped || self.closed()) {
+            if (self.stopped || sourceClosed(self.pipe)) {
                 return;
             }
             // (the head only raised: an answer behind it, or without it, leaves it as known)
@@ -371,10 +394,12 @@ export class LiveEngine implements Engine {
             var to = head >= 0 ? Math.max(stood, startAt(head, self.source)) : stood;
             note('live', 'went on at ' + to + ' (stood in ' + stood + ', head ' + head + ')');
             self.following = true;
-            // Further on: a jump there on the buffers it has (goTo, keep); else on from the segment it stands in
+            // Further on: a jump there on the buffers it has (goTo, keep); else on from the segment it stands in, a jump
+            // that had not landed given up
             if (to > stood) {
                 self.goTo(to, true);
             } else {
+                self.landing = -1;
                 self.tracks.forEach(function (t) { t.sq = to; });
                 self.pump();
             }
@@ -425,16 +450,25 @@ export class LiveEngine implements Engine {
      * `to`: seekTarget). The viewer's (the remote's jumps, a phone's seek, a restart): no longer following live */
     jump(to: number, from: number): void {
         this.following = false;
-        var at = this.segmentAt(from);
+        // (at 0 nothing has landed yet in a fresh pipeline (reopen): from where the jump before goes; at a start, before
+        // the first segment, there is no place to jump from)
+        var at = from > 0 ? this.segmentAt(from) : this.latest < 0 ? -1 : this.landing;
         if (at >= 0) {
-            this.goTo(at + Math.round((to - from) / this.live.segment));
+            this.goTo(at + Math.round((to - (from > 0 ? from : this.placeOf(at))) / this.live.segment));
         }
     }
 
     /** Where a jump still landing goes, on the playhead's scale (s; -1: none) */
     seekTarget(): number {
-        var at = this.segmentAt(this.video.currentTime);
-        return this.landing >= 0 && at >= 0 ? this.video.currentTime + (this.landing - at) * this.live.segment : -1;
+        var now = this.video.currentTime;
+        // (asked several times a second, mostly with no jump on its way: the segments looked through only for one)
+        var at = this.landing < 0 ? -1 : now > 0 ? this.segmentAt(now) : this.latest;
+        return at < 0 ? -1 : now > 0 ? now + (this.landing - at) * this.live.segment : this.placeOf(this.landing);
+    }
+
+    /** Where segment sq starts (s, on the playhead's scale): as it came, else by the latest one's place */
+    private placeOf(sq: number): number {
+        return this.starts[sq] || this.starts[this.latest] + (sq - this.latest) * this.live.segment;
     }
 
     /** (a live stream is not loaded ahead) */
@@ -479,10 +513,7 @@ export class LiveEngine implements Engine {
         this.stopped = true;
         this.windowSq = -1;
         clearInterval(this.timer);
-        for (var event in this.listeners) {
-            this.video.removeEventListener(event, this.listeners[event]);
-        }
-        this.listeners = {};
+        unlistenAll(this.video, this.listeners);
         var self = this;
         this.tracks.forEach(function (t) {
             if (t.xhr) {
@@ -548,56 +579,32 @@ export class LiveEngine implements Engine {
     }
 
     /** The window's first segment that is played (not the oldest itself: it may be gone by the time it is asked
-     * for), nor one before what the server serves (SABR); of a stream that has ended never before its first */
+     * for), nor one before what the server serves (SABR), nor before the stream's first (one younger than its window) */
     private first(): number {
         var first = this.head - Math.floor(this.live.dvr / this.live.segment) + 2;
         if (this.source && this.source.from > first) {
             first = this.source.from;
         }
-        return this.live.over ? Math.max(0, first) : first;
+        return Math.max(0, first);
     }
 
     private open(): void {
         var self = this;
-        var pipe = this.pipe as Pipeline;
         // (a stream that has ended: from its window's start, as a video from its beginning)
         var start = this.live.over ? this.first() : startAt(this.head, this.source);
         // The start's window: the whole segments within WINDOW_S of the start (and a little over them: a segment runs
         // a few ms longer than its nominal length)
         var whole = Math.floor((WINDOW_S - 0.5) / this.live.segment);
         this.windowSq = whole > 0 ? start + whole : -1;
-        try {
-            setLength(pipe, this.base + (this.windowSq >= 0 ? whole * this.live.segment + 0.5 : DAY_S));
-            this.tracks.forEach(function (t, i) {
-                t.sb = pipe.buffers[i];
-            });
-        } catch (e) {
-            this.onFail('media');
-            return;
-        }
         this.tracks.forEach(function (t) { t.sq = start; });
         this.landing = start;
-        pipe.onUpdate = function (i) {
-            var t = self.tracks[i];
-            if (t && !self.closed()) {
-                self.land();
-                self.trim(t);
-                self.feedAll();
-                self.pump();
-                self.endIfDone();
-            }
-        };
-        this.on('error', function () { self.onFail('media'); });
+        listen(this.video, this.listeners, 'error', function () { self.onFail('media'); });
         // (a short hole before buffered media: on past it at once, as the video engines do; a longer one: watchProgress)
-        this.on('waiting', function () { hopHole(self.video); });
+        listen(this.video, this.listeners, 'waiting', function () { hopHole(self.video); });
         // (its data may be in before the metadata: then nothing else would land it during the start's window)
-        this.on('loadedmetadata', function () {
-            if (!self.closed()) {
-                self.land();
-            }
-        });
-        this.on('playing', function () {
-            if (self.closed()) {
+        listen(this.video, this.listeners, 'loadedmetadata', function () { self.land(); });
+        listen(this.video, this.listeners, 'playing', function () {
+            if (sourceClosed(self.pipe)) {
                 return;
             }
             self.played = true;
@@ -606,10 +613,10 @@ export class LiveEngine implements Engine {
         });
         // Played after a pause: the viewer's resume (a stall's end fires 'playing' only), or a start (following again
         // once near the head)
-        this.on('play', function () { self.following = false; });
+        listen(this.video, this.listeners, 'play', function () { self.following = false; });
         // (Also what an update did not take: a full buffer is trimmed and appended to again; a landing missed)
         this.timer = setInterval(function () {
-            if (self.closed()) {
+            if (sourceClosed(self.pipe)) {
                 return;
             }
             self.land();
@@ -620,15 +627,53 @@ export class LiveEngine implements Engine {
             self.checkStands();
             self.watchProgress();
         }, TICK_MS) as unknown as number;
+        this.takeBuffers(this.windowSq >= 0 ? whole * this.live.segment + 0.5 : DAY_S);
+    }
+
+    /** The pipeline's length (s past the base) and its buffers, one a track, each update of them heard: what waits is fed,
+     * the rest asked. Refused, told as the failure it is */
+    private takeBuffers(length: number): void {
+        var self = this;
+        var pipe = this.pipe as Pipeline;
+        try {
+            setLength(pipe, this.base + length);
+            this.tracks.forEach(function (t, i) { t.sb = pipe.buffers[i]; });
+        } catch (e) {
+            this.onFail('media');
+            return;
+        }
+        pipe.onUpdate = function (i) {
+            var t = self.tracks[i];
+            if (t && !sourceClosed(self.pipe)) {
+                self.land();
+                self.trim(t);
+                self.feedAll();
+                self.pump();
+                self.endIfDone();
+            }
+        };
+        this.feedAll();
         this.pump();
+    }
+
+    /** A jump back on webOS 1-2 to a place not loaded: a fresh pipeline in place of the one that cannot be
+     * emptied. Left there, the old media, always the furthest on, filled the buffer: the new place's pieces went out as
+     * they came in, and the picture stood, then went on where the jump began (issue #50; so in LG's webOS 1.2 emulator
+     * with pieces of 1 MB, 2026-12-23, a fresh pipeline taking them all). The segments are asked meanwhile, their times
+     * on the scale they had (shift, starts); land moves the playhead there as after any jump */
+    private reopen(): void {
+        var self = this;
+        this.pipe = null;
+        this.tracks.forEach(function (t) { t.sb = null; });
+        this.take(replacePipeline(this.video, this.tracks.map(function (t) { return t.format.mime; })), null, function () { self.takeBuffers(DAY_S); });
     }
 
     /** Each idle track fetches its next segment while less than AHEAD_S is buffered ahead (not past the next one to
      * come; of a stream that has ended not past its head: none comes); both at once (the audio's first waits to be
      * appended until the video's sets the shift) */
     private pump(): void {
-        // (closed: the viewer's entries come here too, a quality change, a renewal, the line back)
-        if (this.stopped || this.lineWait || this.closed()) {
+        // (sourceClosed: the viewer's entries come here too, a quality change, a renewal, the line back)
+        if (this.stopped || this.lineWait || sourceClosed(this.pipe)) {
             return;
         }
         var over = this.live.over;
@@ -638,7 +683,7 @@ export class LiveEngine implements Engine {
             // until it is, and a gate only a reply could open would stand for good once the replies stopped)
             // (a request failing RETRIES times while paused waits for the picture to play: its tries end where the
             // buffer runs low, which a pause never does)
-            if (!t.busy && !t.waiting.length && (!over || t.sq <= this.head) && !(t.failures > RETRIES && this.video.paused) && this.ahead(t) < AHEAD_S) {
+            if (!t.busy && !t.waiting.length && (!over || t.sq <= this.head) && !retriesRested(t, this.video) && this.ahead(t) < AHEAD_S) {
                 this.fetch(t);
             }
         }
@@ -693,8 +738,8 @@ export class LiveEngine implements Engine {
             this.waitingSince = Date.now();
         }
         got.then(function (r) {
-            // Stopped, or a jump or switch moved the track on meanwhile (or the source closed: closed)
-            if (self.stopped || t.gen !== gen || self.closed()) {
+            // Stopped, or a jump or switch moved the track on meanwhile (or the source closed: sourceClosed)
+            if (self.stopped || t.gen !== gen || sourceClosed(self.pipe)) {
                 return;
             }
             t.busy = false;
@@ -732,6 +777,14 @@ export class LiveEngine implements Engine {
             t.sq = sq + 1;
             // (a low-latency stream's fragment per frame as one: containers.ts)
             var data = oneFragment(r.data);
+            if (self.old) {
+                var hidden = hideEvents(data);
+                // (what a TV where it still does not play would tell: the boxes its parser is given)
+                if (!t.told) {
+                    t.told = true;
+                    note('live', (t === self.tracks[0] ? 'video: ' : 'audio: ') + hidden + ' event box' + (hidden === 1 ? '' : 'es') + ' hidden for this TV\'s parser: ' + topBoxes(data));
+                }
+            }
             t.waiting.push(data);
             if (t === self.tracks[0]) {
                 self.timeOf(sq, data);
@@ -739,7 +792,7 @@ export class LiveEngine implements Engine {
             // (The video's first segment also lets the audio's, fetched before it, in)
             self.feedAll();
         }, function (e) {
-            if (self.stopped || t.gen !== gen || self.closed()) {
+            if (self.stopped || t.gen !== gen || sourceClosed(self.pipe)) {
                 return;
             }
             t.busy = false;
@@ -774,7 +827,7 @@ export class LiveEngine implements Engine {
                 self.pump();
             } else if (sabrFailure(e)) {
                 self.onFail(sabrFailure(e));
-            } else if (++t.failures > RETRIES && self.ahead(t) < STILL_AHEAD) {
+            } else if (failedWait(t, self.ahead(t)) < 0) {
                 self.onFail('network');
             }
             // Else asked again on the next tick
@@ -858,8 +911,11 @@ export class LiveEngine implements Engine {
         }
         this.starts[sq] = own + this.shift;
         this.latest = Math.max(this.latest, sq);
-        // Out of the window: forgotten
-        delete this.starts[sq - Math.ceil(this.live.dvr / this.live.segment) - 1];
+        // Out of the window: forgotten, those a jump forward went past too
+        this.startsFrom = Math.min(this.startsFrom, sq);
+        while (this.startsFrom < sq - Math.ceil(this.live.dvr / this.live.segment)) {
+            delete this.starts[this.startsFrom++];
+        }
     }
 
     private feedAll(): void {
@@ -869,9 +925,11 @@ export class LiveEngine implements Engine {
     }
 
     /** Appends the track's next fetched segment once its buffer is free, setting the shift there (setting it on a busy
-     * buffer throws); none past the start's window */
+     * buffer throws); none past the start's window, nor a segment the old engine refused again before its next try
+     * (engine.ts oldHeld: tried again at a feed OLD_AGAIN_MS on, the tick's or an update's) */
     private feed(t: LiveTrack): void {
-        if (!t.sb || t.sb.updating || !t.waiting.length || isNaN(this.shift) || this.windowSq >= 0 && t.sq - t.waiting.length >= this.windowSq) {
+        if (!t.sb || t.sb.updating || !t.waiting.length || isNaN(this.shift) || this.windowSq >= 0 && t.sq - t.waiting.length >= this.windowSq ||
+            t.oldFull && oldHeld(t, this.video)) {
             return;
         }
         try {
@@ -885,19 +943,26 @@ export class LiveEngine implements Engine {
         } catch (e) {
             // Full: the trim at the next tick makes room, down to the segment the playhead is in (full: BEHIND_S of a
             // stream this heavy may be all the buffer holds, and no trim to it would ever make room: the picture
-            // stood for good). The old engine's SyntaxError (issue #19, webOS 1-2),
-            // once: what lies behind trimmed on each track now (a stream loads AHEAD_S at the most: nothing lies far
-            // ahead), the piece tried again at the next feed; refused so again, the failure
-            var how = fullBy(e as Error, t.oldFull);
+            // stood for good). The old engine's SyntaxError (issue #19, webOS 1-2), once: what lies behind trimmed on
+            // each track now (a stream loads AHEAD_S at the most: nothing lies far ahead), the piece tried again at
+            // the next feed (at once where a removal was asked: its update's); refused so again, it waits on
+            // (engine.ts oldWaits: the feed's own looks, oldHeld), then the failure. Each track trimmed as a full
+            // one's for it, down to the segment the playhead is in: BEHIND_S behind is what its tick has removed
+            // already, so nothing less makes room (where a removal frees nothing, webOS 1's, old-mse.js, it is asked
+            // again only once it would reach over a segment further, not at each look: engine.ts trimOnce). Not told
+            // as Engine.fullAgain: own-player.ts roomAnew would start the stream anew under a smaller room, which this
+            // engine does not load by (AHEAD_S), at its head (load takes no place), and keep that room for the run's
+            // later videos
+            var video = t === this.tracks[0];
+            var how = refusal(t, e as Error, video, t.waiting[0].byteLength, this.video, 'live');
             if (!how) {
-                appendRefused(t === this.tracks[0], e as Error, t.waiting[0].byteLength);
                 this.onFail('media');
             } else if (how === FULL) {
                 t.full = true;
             } else if (how === OLD_FULL) {
-                t.oldFull = true;
-                note('live', (t === this.tracks[0] ? 'video' : 'audio') + ', ' + t.waiting[0].byteLength + ' B: SyntaxError taken as full');
+                note('live', (video ? 'video' : 'audio') + ', ' + t.waiting[0].byteLength + ' B: SyntaxError taken as full');
                 for (var i = 0; i < this.tracks.length; i++) {
+                    this.tracks[i].full = true;
                     this.trim(this.tracks[i]);
                 }
             }
@@ -907,8 +972,7 @@ export class LiveEngine implements Engine {
     /** Moves the playhead to the landing segment's start once both tracks hold it (and the video has its metadata) */
     private land(): void {
         var at = this.landing >= 0 ? this.starts[this.landing] : undefined;
-        if (at !== undefined && this.video.readyState >= 1 && this.buffered(this.tracks[0], at + KEYFRAME_IN) &&
-            this.buffered(this.tracks[1], at + KEYFRAME_IN)) {
+        if (at !== undefined && this.video.readyState >= 1 && !sourceClosed(this.pipe) && this.holds(at + KEYFRAME_IN, at + KEYFRAME_IN)) {
             this.video.currentTime = at + KEYFRAME_IN;
             note('live', 'landed at ' + this.landing);
             this.landing = -1;
@@ -920,10 +984,14 @@ export class LiveEngine implements Engine {
     private trim(t: LiveTrack): void {
         // (a removal during a seek is what the TV may hang on, as the other engines' trims know: a jump within the
         // buffer with removals during its seek took 2.1 and 4.2 s to the picture, review 2026-12-06)
-        if (!t.sb || t.sb.updating || this.landing >= 0 || this.video.seeking || this.closed()) {
+        if (!t.sb || t.sb.updating || this.landing >= 0 || this.video.seeking || sourceClosed(this.pipe)) {
             return;
         }
         var b = t.sb.buffered;
+        if (!b.length) {
+            return;
+        }
+        var start = b.start(0);
         var now = this.video.currentTime;
         var until = now - BEHIND_S;
         // (full: up to the start of the segment the playhead is in, a keyframe, so nothing it plays goes with it;
@@ -936,12 +1004,12 @@ export class LiveEngine implements Engine {
         }
         // (the sound only once SOUND_SLACK_S more lies behind: each sound frame is a keyframe, so its removal ends
         // where asked and one more came at every tick, 120 a minute; the picture's reaches its next keyframe, a
-        // segment on)
-        if (!b.length || b.start(0) >= until - (t === this.tracks[1] && !t.full ? SOUND_SLACK_S : 0)) {
+        // segment on). Not again what a removal did not free (trimOnce): until it would reach over a segment further
+        if (start >= until - (t === this.tracks[1] && !t.full ? SOUND_SLACK_S : 0)) {
             return;
         }
         try {
-            t.sb!.remove(b.start(0), until);
+            trimOnce(t, t.sb, start, start, until, this.live.segment);
         } catch (e) {
             // tried again after the next update
         }
@@ -968,19 +1036,6 @@ export class LiveEngine implements Engine {
         }
     }
 
-    /** Whether the Media Source has closed: a source closed, as after a media error, has let its buffers go: reading
-     * one throws (as dash.ts knows; seen on the TV, 2026-12-06: 16 uncaught from trim in 8 s, one a tick). The media
-     * error is the engine's failure, told by the element. Each entry from outside returns on it: the tick, a buffer's
-     * update, the element's events that read one, a request's answer, trim */
-    private closed(): boolean {
-        return !!this.pipe && this.pipe.source.readyState === 'closed';
-    }
-
-    private on(event: string, listener: () => void): void {
-        this.listeners[event] = listener;
-        this.video.addEventListener(event, listener);
-    }
-
     /** The start's window lifted (the stream plays, or a jump moves it): the day-long length, the rest fed */
     private lift(): void {
         if (this.windowSq >= 0) {
@@ -993,23 +1048,42 @@ export class LiveEngine implements Engine {
     /** Plays from segment sq (within the window and up to the head): from the buffer if it holds it, else fetched
      * anew */
     private goTo(sq: number, keep?: boolean): void {
-        // (the viewer's jump comes here from outside: closed)
-        if (this.closed()) {
+        // (the viewer's jump comes here from outside: sourceClosed)
+        if (sourceClosed(this.pipe)) {
             return;
         }
         this.lift();
         sq = Math.min(this.head, Math.max(this.first(), sq));
-        var at = this.starts[sq];
-        if (at !== undefined && this.buffered(this.tracks[0], at + KEYFRAME_IN) && this.buffered(this.tracks[1], at + KEYFRAME_IN)) {
-            this.video.currentTime = at + KEYFRAME_IN;
+        // (pressed on at the window's start or at the head: on its way there already, not asked anew)
+        if (sq === this.landing && !keep) {
             return;
+        }
+        var at = this.starts[sq];
+        var now = this.video.currentTime;
+        var self = this;
+        var lands = this.landing >= 0;
+        // (not while another jump lands: the tracks load for that one, and it would still move the playhead there. On
+        // webOS 1-2, where a jump on empties nothing, only within the run the picture is in, and then also in place of
+        // one still landing: each track goes on where it left this run)
+        if ((!lands || this.old) && at !== undefined && this.holds(at + KEYFRAME_IN, this.old ? now : at + KEYFRAME_IN)) {
+            this.video.currentTime = at + KEYFRAME_IN;
+            if (lands) {
+                this.landing = -1;
+                this.tracks.forEach(function (t) { self.restart(t, t.back); });
+                this.pump();
+            }
+            return;
+        }
+        // (a jump on keeps its pipeline: the old media lies behind and goes first. Pressed again before a fresh one's
+        // landing, its playhead at 0, before every segment: that one is gone on with)
+        if (this.old && sq < this.segmentAt(now)) {
+            this.reopen();
         }
         this.landing = sq;
         this.early = null;
-        var self = this;
         this.tracks.forEach(function (t) {
-            self.restart(t);
-            t.sq = sq;
+            t.back = lands ? t.back : t.sq - t.waiting.length;
+            self.restart(t, sq);
             // (keep: the picture it stands on stays until the next one plays; the old data goes as trimmed. At once,
             // also where the seek of a jump before this one is still on its way (two or three presses of Left): on
             // the TV, 2026-12-19, ten rounds of three presses hung on none and the jump's own seek took its usual
@@ -1072,7 +1146,8 @@ export class LiveEngine implements Engine {
             this.stoodSteps = 0;
             return;
         }
-        if (this.stopped || this.live.over || this.lineWait || !this.played || v.paused || v.seeking) {
+        // (one that has ended all the same while a fresh pipeline opens for a jump: nothing else ends a wait for that)
+        if (this.stopped || this.live.over && at > 0 || this.lineWait || !this.played || v.paused || v.seeking) {
             this.stoodSince = now;
             return;
         }
@@ -1105,7 +1180,9 @@ export class LiveEngine implements Engine {
     }
 
     /** A stream that has ended, with every segment up to its head appended: ended for the TV, which then plays out
-     * what it holds and tells the player its end (a jump back feeds again, and this ends it again) */
+     * what it holds and tells the player its end (a jump back feeds again, and this ends it again). Not by engine.ts
+     * endStream: its length is a day or a window, which evenEnds would measure the tracks' ends against; the end told
+     * as theirs (tellEnd) */
     private endIfDone(): void {
         if (!this.live.over || this.stopped || !this.pipe || this.pipe.source.readyState !== 'open' || this.landing >= 0) {
             return;
@@ -1116,25 +1193,26 @@ export class LiveEngine implements Engine {
                 return;
             }
         }
-        try {
-            // (the day-long length is not put back after it: pipeline.ts keepLength)
-            this.pipe.length = 0;
-            this.pipe.source.endOfStream();
+        // (the day-long length is not put back after it: pipeline.ts keepLength)
+        this.pipe.length = 0;
+        if (tellEnd(this.pipe)) {
             note('live', 'ended at ' + this.head);
-        } catch (e) {
-            // tried again on the next tick
         }
     }
 
-    /** Drops the track's request and what it fetched (a reply to it is dropped too) */
-    private restart(t: LiveTrack): void {
+    /** Drops the track's request and what it fetched (a reply to it is dropped too): on from segment sq, or from the
+     * first one dropped */
+    private restart(t: LiveTrack, sq?: number): void {
         t.gen++;
         if (t.xhr) {
             t.xhr.abort();
             t.xhr = null;
         }
         t.busy = false;
+        t.sq = sq === undefined ? t.sq - t.waiting.length : sq;
         t.waiting = [];
+        // (a segment refused so let go with them: the next one refused is taken as full anew, as dash.ts letGoOf)
+        t.oldFull = false;
         t.failures = 0;
         this.dropAhead(t);
     }
@@ -1150,14 +1228,19 @@ export class LiveEngine implements Engine {
         return best;
     }
 
-    /** Seconds buffered ahead of the playhead in the track */
+    /** Seconds buffered ahead of the playhead in the track; while a jump lands, from where it does (that segment's start
+     * as it came; before that, nothing is): media left at the playhead would hold a track back until it has played out,
+     * for good where the picture stands */
     private ahead(t: LiveTrack): number {
-        var now = this.video.currentTime;
+        var now = this.landing >= 0 ? this.starts[this.landing] || 0 : this.video.currentTime;
         return t.sb ? bufferedEnd(t.sb.buffered, now, 1) - now : 0;
     }
 
-    private buffered(t: LiveTrack, at: number): boolean {
-        return !!t.sb && bufferedEnd(t.sb.buffered, at, 0.001) > at;
+    /** Whether both tracks hold `at`, each in one unbroken run with `from` */
+    private holds(at: number, from: number): boolean {
+        return this.tracks.every(function (t) {
+            return !!t.sb && bufferedEnd(t.sb.buffered, Math.min(at, from), 0.001) > Math.max(at, from);
+        });
     }
 }
 

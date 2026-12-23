@@ -25,7 +25,7 @@ import { holding, takesPointer } from '../core/pointer.js';
 import { android, foundOnNetwork } from '../core/platform.js';
 import { cardsShown, hasHomeCards } from '../api/home-cards.js';
 import { hasHomeRows, removeRow, rowChanges, rowsShown } from '../api/home-rows.js';
-import { nativeHook, SABR_AHEAD_MB } from '../player/engine.js';
+import { nativeHook } from '../player/engine.js';
 import { applyBuffer, applyEffects, applyPip, effectsWork, EQ_BASS_BOOST, EQ_OFF, equalizerPresets, pipWorks } from '../android/effects.js';
 import { lineDown } from '../player/networks.js';
 import { keysState } from '../player/keys.js';
@@ -41,7 +41,7 @@ import { FilterScreen } from '../api/filters.js';
 import { ALWAYS, audioLanguages, languageName, offeredLanguages } from '../api/languages.js';
 import { channelChanges, ChannelCaptions, channelList, forgetChannels, setChannel } from '../api/channel-captions.js';
 import { forgetSpeeds, keptCount, KeptSpeed, keptSpeeds, setKeptSpeed, speedChanges, speedName, SPEEDS, SpeedsOf } from '../api/speeds.js';
-import { AI_NAME, BOOSTS, CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, READ_AHEADS, setNames, setPref, Value, VOLUMES, JUMPS } from '../api/prefs.js';
+import { AI_NAME, BOOSTS, CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOLUMES, JUMPS } from '../api/prefs.js';
 import { keyName, shortcutOf, shortcuts } from '../api/shortcuts.js';
 import { PARTS } from '../api/sponsorblock.js';
 import { codecPlays, codecUntried, hdrBlocked, hdrState, routeState, smallScreen, soundName, soundPlays, SOUNDS } from '../api/streams.js';
@@ -66,7 +66,7 @@ import { dimShow } from '../ui/dim.js';
 import { screenOff } from '../ui/screen-off.js';
 import { backUp, canBackUp, findBackup, restore, seeFiles } from '../api/backup.js';
 import { LOADING_SIGNS } from '../ui/signs.js';
-import { allLooks, applyLookSoon, applyTheme, customLook, keepCustom, lookApplied, lookOf, lookPart, lookParts, matchingLook, MINE, SAVED,
+import { allLooks, applyLookSoon, applySlides, applyTheme, customLook, keepCustom, lookApplied, lookOf, lookPart, lookParts, matchingLook, MINE, SAVED,
     savedLooks, setLook, setLookPart, subsLayout, themes, TOPICS, tryLook, tryWholeLook } from '../ui/theme.js';
 import { ColourMode, ColourPage } from './colour-page.js';
 import { IconPage } from './icon-page.js';
@@ -1248,7 +1248,7 @@ interface Brand {
     address(take: (url: string) => Promise<unknown>): void;
     name(): void;
     chosen(e?: Error): void;
-    /** Opens the colour picker (views/colour-page.ts) on the look's colours or the home screen tile's */
+    /** Opens the colour picker (views/colour-page.ts) on the look's colours, the home screen tile's or the subtitles' */
     colours(mode: ColourMode): void;
     /** Saves the look as it is as a theme, under a name typed */
     saveLook(): void;
@@ -1338,6 +1338,13 @@ function homeColorSetting(brand: Brand): Setting {
 function coloursSetting(brand: Brand): Setting {
     return pageSetting(tr('Colours'), tr('The background, the sidebar and the highlight, picked on the app'), 'black.png', function () { brand.colours('look'); },
         tr('Colours'), function () { return tr('press OK to pick them on the app'); });
+}
+
+/** The subtitles' colours (Settings › Language & subtitles; also the player's Subtitles › Colours): their page over a
+ * sample (views/colour-page.ts) */
+function captionColoursSetting(brand: Brand): Setting {
+    return pageSetting(tr('Subtitle colours'), tr('The colour of the text, its background and its outline, each as see-through as you like'), pic('language'),
+        function () { brand.colours('captions'); }, tr('Subtitle colours'), function () { return tr('press OK to pick them'); });
 }
 
 /** The app's font (Settings › Theme › Font), over the app, OK's font drawn on it: YouTube's Roboto, one of the app's
@@ -1627,17 +1634,7 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             pref(tr('Subtitle size'), tr('How big subtitles are in MeeTube\'s player'), pic('language'), 'captionSize', CAPTION_SIZES.map(function (size) {
                 return { value: size, name: size + ' %', note: size === 100 ? tr('as YouTube shows them') : '' };
             })),
-            pref(tr('Subtitle colour'), tr('The colour of subtitles in MeeTube\'s player'), pic('language'), 'captionColour', [
-                { value: '', name: tr('White'), note: '' },
-                { value: 'yellow', name: tr('Yellow'), note: '' },
-                { value: 'cyan', name: tr('Cyan'), note: '' },
-                { value: 'green', name: tr('Green'), note: '' }
-            ]),
-            pref(tr('Subtitle background'), tr('What is behind subtitles in MeeTube\'s player'), pic('language'), 'captionBack', [
-                { value: '', name: tr('Dark'), note: tr('as YouTube shows them') },
-                { value: 'light', name: tr('Light'), note: tr('more of the video shows through') },
-                { value: 'none', name: tr('None'), note: tr('an outline keeps the text readable') }
-            ]),
+            captionColoursSetting(brand),
             audioLanguage(more)
         ] },
         { title: tr('Speed'), settings: [
@@ -1647,20 +1644,11 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             // (the Android app where it has its own video layer: src/youtube/android/native.ts)
             pref(tr('Android\'s video player'), tr('How videos are shown on this device'), pic('send_feedback'), 'nativePlayer',
                 onOff(tr('on a layer of their own, as YouTube\'s app shows them: smooth in 4K and at 60 fps'), tr('in the page, as before: 4K and 60 fps may stutter on most TVs')))
-        ] : (android() ? [] : [
+        ] : android() ? [] : [
             // (LG TVs: their engine waits 3 s after every jump unless the video seems to end soon; Android has no such wait)
             pref(tr('Quick jumps'), tr('Jumping in a video in MeeTube\'s player'), pic('send_feedback'), 'quickJumps',
                 onOff(tr('the picture comes in about half a second (what was loaded further ahead is loaded again)'), tr('the picture comes after about two seconds')))
         ]).concat([
-            // (issue #36: a bigger buffer, wherever the page's engines play: not with Android's own video layer, which
-            // loads as its shell does, native.ts READAHEAD_S. The most more a choice holds: the signed-in engine holds no
-            // more than SABR_AHEAD_MB of a track ahead, so a video of the rate that fills that in the longer time holds
-            // most more)
-            pref(tr('Video buffer'), tr('How far ahead MeeTube\'s player loads a video. The higher, the more memory it takes'), pic('send_feedback'), 'readAhead',
-                READ_AHEADS.map(function (seconds, i) {
-                    return { value: seconds, name: tr('{1} s', seconds), note: i ? tr('up to about {1} MB more memory while a video plays', Math.round(SABR_AHEAD_MB * (1 - READ_AHEADS[0] / seconds))) : tr('the least memory') };
-                }))
-        ])).concat([
             pref(tr('Start picture'), tr('What shows behind the loading spinner while a video starts in MeeTube\'s player, until it moves'), pic('reset_app'), 'startPicture', [
                 { value: 'tile', name: tr('The tile\'s picture'), note: tr('sharp, at once; it melts into the video once that moves') },
                 { value: 'frame', name: tr('The frame it starts on'), note: tr('the very picture it opens with, blurry: from YouTube\'s seek previews') },
@@ -1670,7 +1658,10 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 { value: 'sharpest', name: tr('Sharpest'), note: tr('the clearest pictures; they take the most memory (about 30 MB more while a video plays)') },
                 { value: 'sharp', name: tr('Sharp'), note: tr('clearer pictures, a little more memory') },
                 { value: 'standard', name: tr('Standard'), note: tr('YouTube\'s small pictures: softer on this screen, the least memory') }
-            ])
+            ]),
+            // (issue #41: on a slow device the slide is what takes the time, every frame of it a whole screen drawn)
+            pref(tr('Slide animations'), tr('How the screens, rows and lists move when you press the arrows'), pic('send_feedback'), 'slides',
+                onOff(tr('they slide to their place'), tr('they jump straight to their place: less to draw on a slow device')), applySlides)
         ]) },
         { title: tr('Theme'), settings: theme },
         { title: tr('Screens'), settings: ([
@@ -1723,6 +1714,9 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 ]),
             // (what is drawn over a video: moved here from Playback)
             tr('Player'),
+            // (the player asks it at each key)
+            pref(tr('Clean picture'), tr('Pause and jump in a video without the player\'s controls over it'), pic('clear_watch_history'), 'cleanPicture',
+                onOff(tr('only Up and Down show the controls; subtitles stay'), tr('the controls show at every pause and jump'))),
             pref(tr('Clock in videos'), tr('The time of day in a corner of the picture while a video plays in MeeTube\'s player'), 'clock.png',
                 'videoClock', function () {
                     var shows = prefs().videoClockBar ? tr('only while the player\'s controls show') : tr('always there, also when the controls are hidden');
@@ -1823,6 +1817,11 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 { value: 'button', name: tr('Button'), note: tr('the Mini player button in the video\'s controls') },
                 { value: 'back', name: tr('Button and Back'), note: tr('Back in a playing video opens it too') },
                 { value: 'off', name: tr('Off'), note: '' }
+            ]),
+            pref(tr('Long titles'), tr('A title too long for its tile, on the tile you rest on'), pic('send_feedback'), 'longTitles', [
+                { value: '', name: tr('Off'), note: tr('it ends in dots') },
+                { value: 'unfold', name: tr('Unfold'), note: tr('all of it shows at once, on more lines') },
+                { value: 'scroll', name: tr('Scroll'), note: tr('it glides to its end and back') }
             ]),
             tr('Playlist page')
         ] as (Setting | string)[]).concat(listPage(), homeScreen()) },
@@ -2860,7 +2859,7 @@ export class SettingsView implements View {
         });
     }
 
-    /** Settings › Theme › Colours (mode 'look') or Branding › Tile colour ('tile'): its page at the right over the app,
+    /** Settings › Theme › Colours (mode 'look'), Branding › Tile colour ('tile') or Subtitle colours ('captions'): its page at the right over the app,
      * the screen behind in view as for the Theme settings (onPreview); closed: Settings as it was, the lines anew */
     private openColours(mode: ColourMode): void {
         var self = this;

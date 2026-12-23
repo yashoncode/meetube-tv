@@ -150,6 +150,17 @@ export function openPipeline(video: HTMLVideoElement, mimes: string[], seeks?: b
     });
 }
 
+/** A fresh pipeline in place of the one an engine plays on (its buffers cannot be emptied: live-engine.ts reopen). The
+ * element, paused as its source is replaced, plays on where it did; a viewer's pause stays */
+export function replacePipeline(video: HTMLVideoElement, mimes: string[]): Promise<Pipeline> {
+    var plays = !video.paused;
+    var opening = openPipeline(video, mimes);
+    if (plays) {
+        play(video);
+    }
+    return opening;
+}
+
 /** The start to come seeks first thing itself: the player's word (own-player.ts start: a start's place is known
  * before its streams are, and its engine asks for the pipeline only once they have come), given right after the last
  * engine's stop. The emptying under way then makes no seek back to the start for it, as for an engine that asks
@@ -238,9 +249,11 @@ function fresh(video: HTMLVideoElement, mimes: string[]): Promise<Pipeline> {
 }
 
 /** Whether pipe's Media Source has closed under its engine, as after a media error: its buffers are let go, and reading
- * one throws (on the TV, 2026-12-06: 16 uncaught from the live engine's trim in 8 s). The error is the element's to
- * tell; each entry into an engine from outside returns on this. (dash.ts, sabr-engine.ts and live-engine.ts have a
- * copy of their own each: closed) */
+ * one throws (on the TV, 2026-12-06: 16 uncaught from the live engine's trim and 17 from the signed-in engine's
+ * removable in 8 s, one a tick; issue #19's webOS 1.4 TV, where the element may still say it can play meanwhile). The
+ * error is the element's to tell, the engine's failure. Each entry into an engine from outside returns on this (all four
+ * engines use it): the tick (pump), a buffer's update, the element's events that read a buffer (seeked, settle, a
+ * jump's landing), a request's answer and its bytes, live's trim */
 export function sourceClosed(pipe: Pipeline | null): boolean {
     return !!pipe && pipe.source.readyState === 'closed';
 }
