@@ -43,7 +43,7 @@ No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser
 | With Legacy mode: the 1.x app inside too, a bigger download (ARM TVs) | `MeeTubeTV_<version>_with_legacy.apk` |
 | Legacy only: the 1.x app alone, for older TVs with Android 4.2 to 5.0 (ARM TVs) | `MeeTubeTV_<version>_legacy.apk` |
 | LG TVs (webOS) | `MeeTubeTV_<version>_webos.ipk` |
-| Samsung TVs (Tizen, 2017 and newer), from the version after 2.1.1 | `MeeTubeTV_<version>_tizen.wgt` |
+| Samsung TVs (Tizen, 2017 and newer) | `MeeTubeTV_<version>_tizen.wgt` |
 
 Standard and With Legacy mode install over each other and keep your sign-in and settings. Settings, About, Update switches between them.
 
@@ -57,7 +57,7 @@ On a Samsung TV (new, and not yet tried on a real one: [tell us](https://github.
 
 Only want music? Enter the code **2411970** in Downloader (or open [aftv.news/2411970](http://aftv.news/2411970)) for MeeTune TV, the music app on its own, no MeeTube TV needed (`MeeTuneTV_<version>.apk` on the releases page).
 
-Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.1.1 by itself, and your account comes over without a new code.
+Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.1.5 by itself, and your account comes over without a new code.
 
 ## New in 2.0.0
 

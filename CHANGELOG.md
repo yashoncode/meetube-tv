@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.1.5**](#215) | 2026-12-23 | New videos right away, your quality stays, builds for older, LG and Samsung TVs |
 | [**2.1.1**](#211) | 2026-12-20 | Church live streams play, the clock is back in the player, louder videos |
 | [**2.1.0**](#210) | 2026-12-19 | MeeTune, music in its own player, and MeeTune TV on its own |
 | [**2.0.7**](#207) | 2026-12-18 | Two builds, a top bar that slides away, videos that load again |
@@ -26,28 +27,41 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
 
-## Unreleased
+## 2.1.5
+
+> **New videos right away, on more TVs**<br>
+> 📅 2026-12-23 · closes #34, #62, #64, #65, #69
 
 ### New
 
-- **Player buttons** can hide the previous video and next video buttons too. The remote's own keys and autoplay still work.
-- **Views on tiles**: the number under a video now says what it counts, "20K views" and not just "20K". Settings, Screens can go back to the number only or hide it.
-- **Country** in Settings, Language & subtitles: choose the country YouTube's rows, search and charts are for, or leave it on Automatic (#67).
+- **More TVs**: a Legacy build for older TVs with Android 4.2 to 5.0, and first builds for LG (webOS) and Samsung (Tizen) TVs.
+- **Mouse and air mouse**: click, scroll and point anywhere in the app (#62). In Legacy, one click opens a video and the wheel moves through the rows.
+- **Country**: choose the country YouTube's rows, search and charts are for, in Settings, Language & subtitles (#67).
+- **Clean picture**: pause and jump without the controls over the video.
+- **Subtitle colours**: any colour for the text, its background and its outline, as see-through as you like.
+- **Long titles**: a title too long for its tile can unfold or scroll while you rest on it.
+- **Slide animations** can be turned off, which helps slow TVs.
+- **Player buttons** can hide Previous and Next too. The remote's own keys and autoplay still work.
+- **Performance mode** in Legacy, for slow TVs: no glow, zoom, blur or motion. It is on by itself on Android 4.
 
-### Improved
+### Changed
 
-- The player's buttons hide after 5 seconds without a key, it was 8. Settings, Screens, Hide the player's buttons changes it: 3 to 15 seconds, or never (#61).
-- **The quality you pick stays**: choose 480p in the player and the next videos start at 480p too, also after a restart. Auto in the same list goes back to automatic (#64).
-- **Rows on the TV's home screen** show each video's length, views and date beside its channel (#63).
-- A video YouTube refuses for your country is asked for one more way before the message shows. Some may play now, but one blocked for your internet connection stays blocked (#67).
+- **The quality you pick stays** for the next videos, also after a restart. Auto is in the same list (#64).
+- The player's buttons hide after 5 seconds without a key. Settings, Screens can make it 3 to 15 seconds, or never (#61).
+- Tiles say "20K views" and not just "20K". Settings, Screens can bring the number alone back, or hide it.
+- MeeTube's rows on the TV's home screen show each video's length, views and date (#63).
+- Recent searches include the ones from your other devices.
+- The like and comment counts on Shorts sit beside their icons and stay readable on bright videos.
 
 ### Fixed
 
-- **MeeTune's settings in your language**: values such as High, On, Off and Gapless are translated too, not only the names beside them.
-- **MeeTune's tabs**: Discover and Explore had the same name in Polish, German, Dutch, Turkish and Arabic. Each has its own now.
-- Settings no longer stutters while you hold Up or Down on slower TVs, and the sidebar no longer keeps the TV busy while the focus rests on it (#69).
-- Legacy: a player button's name shows below the button, it covered the seek bar.
-- Legacy: the row of topics on Home always ends in a round edge, with no topic cut in half.
+- Home and Subscriptions show new videos as soon as the app opens (#34).
+- Settings no longer stutters while you hold Up or Down on slower TVs (#69).
+- The top bar follows the theme you pick (#65).
+- Videos you watch no longer go missing from History, and Watch later refreshes by itself.
+- A video refused for your country is asked for one more way before the message shows. One blocked for your internet connection stays blocked (#67).
+- MeeTune: songs, lyrics and artists match better, and a song that stops gets a fresh link and plays on. Its settings are fully translated, and Discover and Explore no longer share a name in some languages.
+- Legacy: fewer videos that stop, button names no longer cover the seek bar, and the row of topics ends in a round edge.
 
 ## 2.1.1
 
