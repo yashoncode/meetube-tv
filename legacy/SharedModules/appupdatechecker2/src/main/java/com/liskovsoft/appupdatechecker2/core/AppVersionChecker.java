@@ -144,7 +144,10 @@ public class AppVersionChecker {
 
         final Uri[] downloadUrls;
 
-        if (mVersionInfo.has("downloadUrlList_" + DeviceHelpers.getPrimaryAbi())) {
+        // MEETUBE: the build of these screens alone (Android 4 too) has its own APK, the others need Android 5.1
+        if (mVersionInfo.has("downloadUrl_legacy") && isLegacyAlone()) {
+            downloadUrls = new Uri[]{Uri.parse(mVersionInfo.getString("downloadUrl_legacy"))};
+        } else if (mVersionInfo.has("downloadUrlList_" + DeviceHelpers.getPrimaryAbi())) {
             JSONArray urls = mVersionInfo.getJSONArray("downloadUrlList_" + DeviceHelpers.getPrimaryAbi());
             downloadUrls = parse(urls);
         } else if (mVersionInfo.has("downloadUrlList")) {
@@ -190,6 +193,16 @@ public class AppVersionChecker {
         }
 
         mListener.onChangelogReceived(false, latestVersionName, latestVersionNumber, changelog, downloadUrls);
+    }
+
+    /** MEETUBE: whether the app has these screens alone, not MeeTube TV's own ones besides */
+    private static boolean isLegacyAlone() {
+        try {
+            Class.forName("io.yash.meetube.tv.MainActivity", false, AppVersionChecker.class.getClassLoader());
+            return false;
+        } catch (ClassNotFoundException e) {
+            return true;
+        }
     }
 
     private Uri[] parse(JSONArray urls) {

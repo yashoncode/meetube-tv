@@ -2,8 +2,8 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
 import android.os.Bundle;
 import android.view.InputDevice;
-import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.View;
 import androidx.fragment.app.Fragment;
 
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -18,16 +18,25 @@ public class BrowseActivity extends LeanbackActivity {
      */
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent event) {
-        if (event.getAction() == MotionEvent.ACTION_SCROLL && event.isFromSource(InputDevice.SOURCE_CLASS_POINTER)) {
+        if (event.getAction() == MotionEvent.ACTION_SCROLL && (event.getSource() & InputDevice.SOURCE_CLASS_POINTER) != 0) {
             float scroll = event.getAxisValue(MotionEvent.AXIS_VSCROLL);
             if (scroll != 0) {
-                int code = scroll > 0 ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_DOWN;
-                dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
-                dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
+                moveFocus(scroll > 0 ? View.FOCUS_UP : View.FOCUS_DOWN);
                 return true;
             }
         }
         return super.dispatchGenericMotionEvent(event);
+    }
+
+    /** What the system does with an arrow key no view took; a key sent to the activity itself never gets that far. */
+    private void moveFocus(int direction) {
+        View focused = getCurrentFocus();
+        View next = focused != null ? focused.focusSearch(direction) : null;
+        if (next != null) {
+            next.requestFocusFromTouch();
+        } else if (focused == null) {
+            getWindow().getDecorView().requestFocusFromTouch();
+        }
     }
 
     private static final String TAG = BrowseActivity.class.getSimpleName();

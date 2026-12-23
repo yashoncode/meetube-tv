@@ -5,12 +5,17 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
+import android.graphics.Rect;
 import android.os.Build.VERSION;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.KeyCharacterMap.UnavailableException;
+import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -54,6 +59,8 @@ public class MotherActivity extends FragmentActivity {
     private boolean mIsOculusQuestFixEnabled;
     private boolean mIsFullscreenModeEnabled;
     private boolean mIsBackPressed;
+    private float mMouseDownX;
+    private float mMouseDownY;
 
     public interface OnPermissions {
         void onPermissions(int requestCode, String[] permissions, int[] grantResults);
@@ -119,6 +126,10 @@ public class MotherActivity extends FragmentActivity {
             mScreensaverManager.enable();
         }
 
+        if ((event.getSource() & InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE) {
+            focusBeforeClick(event);
+        }
+
         try {
             return super.dispatchTouchEvent(event);
         } catch (NullPointerException | SecurityException | IllegalStateException | ArrayIndexOutOfBoundsException e) {
@@ -128,6 +139,42 @@ public class MotherActivity extends FragmentActivity {
             e.printStackTrace();
             return false;
         }
+    }
+
+    /**
+     * MEETUBE: a card takes focus from its first click and opens on the second. Focused just before the button is
+     * released, it opens on the first.
+     */
+    private void focusBeforeClick(MotionEvent event) {
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            mMouseDownX = event.getX();
+            mMouseDownY = event.getY();
+        } else if (event.getAction() == MotionEvent.ACTION_UP) {
+            int slop = ViewConfiguration.get(this).getScaledTouchSlop();
+            if (Math.abs(event.getX() - mMouseDownX) <= slop && Math.abs(event.getY() - mMouseDownY) <= slop) {
+                View target = findClickable(getWindow().getDecorView(), (int) event.getRawX(), (int) event.getRawY());
+                if (target != null && target.isFocusableInTouchMode()) {
+                    target.requestFocus();
+                }
+            }
+        }
+    }
+
+    private static View findClickable(View view, int x, int y) {
+        Rect rect = new Rect();
+        if (view.getVisibility() != View.VISIBLE || !view.getGlobalVisibleRect(rect) || !rect.contains(x, y)) {
+            return null;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = group.getChildCount() - 1; i >= 0; i--) {
+                View found = findClickable(group.getChildAt(i), x, y);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return view.isClickable() ? view : null;
     }
 
     @SuppressLint("RestrictedApi")
