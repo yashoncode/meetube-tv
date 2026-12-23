@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MeeTube TV for Samsung TVs (Tizen): release-tv.yml packs it with apps/meetube and fills in the version. The package id must never change: a TV
+     takes another as another app -->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://github.com/yashoncode/meetube-tv" version="VERSION" viewmodes="maximized">
+  <access origin="*" subdomains="true"/>
+  <tizen:allow-navigation href="*"/>
+  <tizen:application id="MeeTubeTV1.MeeTube" package="MeeTubeTV1" required_version="3.0"/>
+  <content src="index.html"/>
+  <feature name="http://tizen.org/feature/screen.size.all"/>
+  <icon src="icon.png"/>
+  <name>MeeTube TV</name>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:privilege name="http://tizen.org/privilege/power"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

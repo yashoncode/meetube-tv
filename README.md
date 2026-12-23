@@ -5,7 +5,7 @@
 # MeeTube TV
 
 **YouTube, made for the couch.**<br>
-A free YouTube app for Android TV, Google TV, Fire TV and LG TVs.<br>
+A free YouTube app for Android TV, Google TV, Fire TV, LG and Samsung TVs.<br>
 Clear glass, no ads, and videos that start the moment you press OK.
 
 [![Latest release](https://img.shields.io/github/v/release/yashoncode/meetube-tv?label=download&color=0e75b6)](https://github.com/yashoncode/meetube-tv/releases/latest)
@@ -43,10 +43,17 @@ No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser
 | With Legacy mode: the 1.x app inside too, a bigger download (ARM TVs) | `MeeTubeTV_<version>_with_legacy.apk` |
 | Legacy only: the 1.x app alone, for older TVs with Android 4.2 to 5.0 (ARM TVs) | `MeeTubeTV_<version>_legacy.apk` |
 | LG TVs (webOS) | `MeeTubeTV_<version>_webos.ipk` |
+| Samsung TVs (Tizen, 2017 and newer), from the version after 2.1.1 | `MeeTubeTV_<version>_tizen.wgt` |
 
 Standard and With Legacy mode install over each other and keep your sign-in and settings. Settings, About, Update switches between them.
 
 On an LG TV: turn on LG's **Developer Mode** app on the TV, then install the `.ipk` from a computer with [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop). Get new versions the same way.
+
+On a Samsung TV (new, and not yet tried on a real one: [tell us](https://github.com/yashoncode/meetube/issues) how it goes):
+
+1. On the TV, open **Apps** and type **12345** on the remote. Turn **Developer mode** on, enter your computer's IP address and restart the TV.
+2. On the computer, install the `.wgt` with [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung). It asks you to sign in to a Samsung account once, to sign the app for your TV.
+3. Get new versions the same way, with the same Samsung account.
 
 Only want music? Enter the code **2411970** in Downloader (or open [aftv.news/2411970](http://aftv.news/2411970)) for MeeTune TV, the music app on its own, no MeeTube TV needed (`MeeTuneTV_<version>.apk` on the releases page).
 
@@ -178,6 +185,7 @@ cd android && ./gradlew assembleStandardRelease   # signed with keystore.propert
 # With Legacy mode: (cd legacy && ./gradlew publish) first, then assembleWithLegacyRelease
 # Legacy only: cd legacy && ./gradlew :app:assembleRelease -Pstandalone
 # LG TVs: npx -p @webos-tools/cli ares-package --no-minify apps/meetube
+# Samsung TVs: a zip of apps/meetube with tizen/config.xml and icon.png in it, named .wgt (see release-tv.yml)
 ```
 
 Releases are made by pushing a `tv-vX.Y.Z` tag (`tv-vX.Y.Z-beta` for a beta) on `main`: [release-tv.yml](.github/workflows/release-tv.yml) builds both signed APKs and publishes the release. A stable release commit also bumps [meetube_tv.json](meetube_tv.json), which the in-app updater reads. Developer notes are in [CLAUDE.md](CLAUDE.md).

@@ -10,7 +10,7 @@
 import { HttpError, parse, postJson, postText } from '../core/http.js';
 import { language } from '../core/i18n.js';
 import { mark } from '../core/perf.js';
-import { oldEngine } from '../core/platform.js';
+import { oldEngine, tizen } from '../core/platform.js';
 import { problem, problemOf } from '../core/problems.js';
 import { load, save } from '../core/store.js';
 
@@ -98,7 +98,10 @@ export function youtubePage(): Promise<Window> {
         var started = document.getElementById(STARTED_ID) as HTMLIFrameElement | null;
         if (started) {
             started.removeAttribute('id');
-            page = loaded(started).then(null, function () { return loaded(newFrame()); });
+            page = loaded(started).then(null, function () {
+                // Samsung TVs let the app's own page ask any site, and may not let it into the frame
+                return tizen() ? window : loaded(newFrame());
+            });
         } else {
             page = loaded(newFrame());
         }
@@ -226,7 +229,7 @@ export function usable(frame: HTMLIFrameElement): Window | null {
 /** Whether w still holds youtube.com's robots.txt with storage (not if its frame was removed or went elsewhere) */
 function alive(w: Window): boolean {
     try {
-        return !w.closed && w.location.pathname === '/robots.txt' && !!w.localStorage;
+        return w === window || !w.closed && w.location.pathname === '/robots.txt' && !!w.localStorage;
     } catch (e) {
         // Cross-origin: not youtube.com
         return false;
@@ -1067,6 +1070,11 @@ export function answerAnew(lostAt: number): void {
     });
 }
 
+/** url as w can ask it: YouTube's paths in full from the app's own page (Samsung TVs, youtubePage) */
+export function addressFrom(w: Window, url: string): string {
+    return w === window && /^\/(?!\/)/.test(url) ? 'https://www.youtube.com' + url : url;
+}
+
 /** A request from the youtube.com page (its own XMLHttpRequest, so its origin and cookies); resolves with any
  * status (binary: the reply as bytes, with credentials). shared: a lookup callers wait on together, safe to send
  * twice (a GET, a config, a token's renewal): sent again at the line's return (answerAnew) */
@@ -1117,7 +1125,7 @@ export function answer(w: Window, method: string, url: string, body: string | Ui
             }, TIMEOUT_MS + GUARD_MS) as unknown as number;
             try {
                 var one = xhr = new (w as unknown as { XMLHttpRequest: typeof XMLHttpRequest }).XMLHttpRequest();
-                one.open(method, url);
+                one.open(method, addressFrom(w, url));
                 for (var name in headers) {
                     one.setRequestHeader(name, headers[name]);
                 }

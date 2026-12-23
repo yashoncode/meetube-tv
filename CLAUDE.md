@@ -46,6 +46,12 @@ folder and CLAUDE.md). Never change it from here.
 - `apps/meetube` is a webOS app as it is: `npx -p @webos-tools/cli ares-package --no-minify apps/meetube` after
   `npm run build` (release-tv.yml does it: `MeeTubeTV_X.Y.Z_webos.ipk`). No updater there; `android()` is null.
 
+## Samsung TVs
+- The same `apps/meetube` with `tizen/config.xml` and an icon, zipped as an unsigned `.wgt` (release-tv.yml:
+  `MeeTubeTV_X.Y.Z_tizen.wgt`); the user's installer signs it. `tizen()` in `core/platform.ts` tells it apart.
+- There YouTube is asked from the app's own page where its hidden frame cannot be used (`youtubePage`, `addressFrom`).
+  Tried only in desktop Chrome (`--disable-web-security`, a stubbed `window.tizen`, robots.txt blocked), never on a TV.
+
 ## Build
 ```
 npx tsc --noEmit -p .        # typecheck (there are no tests)

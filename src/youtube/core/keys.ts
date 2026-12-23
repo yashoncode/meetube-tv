@@ -3,6 +3,7 @@
 // extra: with setHoldOk(true) OK acts on release, and OK held for HOLD_MS sends KEY.HOLD (OK where unhandled).
 
 import { noteKey } from './perf.js';
+import { tizen } from './platform.js';
 
 /** Between the parts of a line saying what the keys do (the player's, Live chat settings') */
 export var KEYS_GAP = '  ·  ';
@@ -150,14 +151,38 @@ export function setHoldOk(on: boolean): void {
 /** The Android app's call for each key of the remote (initKeys): pressed, a press and not a held key's repeat */
 export type MeeTubeKey = (code: number, isUp?: boolean, pressed?: boolean) => void;
 
+/** Samsung's own codes for keys that have another here: Back, Play/Pause, channel up and down */
+var SAMSUNG: { [code: number]: number } = { 10009: KEY.BACK, 10252: KEY.PLAY_PAUSE, 427: KEY.CH_UP, 428: KEY.CH_DOWN };
+/** The keys a Samsung TV sends an app only when it asks for them (their names there) */
+var ASKED = ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaRewind', 'MediaFastForward', 'ChannelUp', 'ChannelDown',
+    'ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue', 'Info', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+function codeOf(e: KeyboardEvent): number {
+    return tizen() && SAMSUNG[e.keyCode] || e.keyCode;
+}
+
+function askKeys(): void {
+    var input = tizen() && tizen()!.tvinputdevice;
+    ASKED.forEach(function (name) {
+        try {
+            if (input) {
+                input.registerKey(name);
+            }
+        } catch (e) {
+            // (a key this TV's remote has not)
+        }
+    });
+}
+
 export function initKeys(): void {
+    askKeys();
     document.addEventListener('keydown', function (e: KeyboardEvent) {
         // (typedChar: for this key alone, so a key the Android app passes next types nothing of it; let go also
         // where its handling throws)
         handled = typing ? null : e;
         var used = false;
         try {
-            used = typing ? typing(e.keyCode) : down(e.keyCode);
+            used = typing ? typing(codeOf(e)) : down(codeOf(e));
         } finally {
             handled = null;
         }
@@ -166,7 +191,7 @@ export function initKeys(): void {
         }
     }, true);
     document.addEventListener('keyup', function (e: KeyboardEvent) {
-        if (!typing && up(e.keyCode)) {
+        if (!typing && up(codeOf(e))) {
             e.preventDefault();
         }
     }, true);

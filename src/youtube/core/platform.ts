@@ -159,9 +159,21 @@ export function nativeLayer(): unknown {
     return (window as unknown as { MeeTubeNative?: unknown }).MeeTubeNative;
 }
 
-/** Phones find the app by casting on the same network: LG's DIAL server answers for it; the Android app has none */
+/** What the app uses of Samsung's own TV API (Tizen) */
+export interface Tizen {
+    application: { getCurrentApplication(): { exit(): void } };
+    power?: { request(resource: string, state: string): void; release(resource: string): void };
+    tvinputdevice?: { registerKey(name: string): void };
+}
+
+/** Samsung's API, or null on any other TV */
+export function tizen(): Tizen | null {
+    return (window as unknown as { tizen?: Tizen }).tizen || null;
+}
+
+/** Phones find the app by casting on the same network: LG's DIAL server answers for it; the others have none */
 export function foundOnNetwork(): boolean {
-    return !android();
+    return !android() && !tizen();
 }
 
 /** The device can turn speech into text (Android with speech recognition) */
@@ -217,6 +229,8 @@ export function exitApp(): void {
         shell.exit();
     } else if (ps && ps.platformBack) {
         ps.platformBack();
+    } else if (tizen()) {
+        tizen()!.application.getCurrentApplication().exit();
     } else {
         window.close();
     }

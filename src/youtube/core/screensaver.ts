@@ -4,12 +4,12 @@
 // while a picture runs; paused, or without video, it comes as usual. The TV keeps a
 // registration after its app has gone (a second one under the same name is refused), so each
 // start registers under a unique name and cancels it when the app closes. On Android nobody
-// asks: the app keeps the screen on while it is visible and a picture runs (checked every few seconds);
+// asks (nor on Samsung's Tizen): the app keeps the screen on while it is visible and a picture runs (checked every few seconds);
 // paused, ended or on a page, the TV's own screensaver and sleep come as for any app.
 
 import { Bridge, lunaCall, LunaReply } from './luna.js';
 import { noteSaver } from './perf.js';
-import { android, AndroidShell } from './platform.js';
+import { android, tizen } from './platform.js';
 
 var POWER = 'luna://com.webos.service.tvpower/power/';
 /** A unique name per start: the app's id (its folder, .../applications/<id>/index.html) and the time */
@@ -26,7 +26,22 @@ function call(method: string, params: object, reply: (message: string, data: Lun
 export function initScreenSaver(watching: () => boolean): void {
     var shell = android();
     if (shell) {
-        keepOnWhile(shell, watching);
+        keepOnWhile(function (on) { shell!.keepScreenOn(on); }, watching);
+        return;
+    }
+    var power = tizen() && tizen()!.power;
+    if (power) {
+        keepOnWhile(function (on) {
+            try {
+                if (on) {
+                    power!.request('SCREEN', 'SCREEN_NORMAL');
+                } else {
+                    power!.release('SCREEN');
+                }
+            } catch (e) {
+                noteSaver('power: ' + e);
+            }
+        }, watching);
         return;
     }
     subscription = call('registerScreenSaverRequest', { subscribe: true, clientName: CLIENT }, function (message: string, request: LunaReply) {
@@ -55,13 +70,13 @@ export function initScreenSaver(watching: () => boolean): void {
 
 /** The screen stays on while the app shows and a picture runs; otherwise Android's screensaver and sleep come as usual
  * (Settings › Screen off › Dim the screen still dims a paused video or a page before that, ui/dim.ts) */
-function keepOnWhile(shell: AndroidShell, watching: () => boolean): void {
+function keepOnWhile(keep: (on: boolean) => void, watching: () => boolean): void {
     var was: boolean | null = null;
     var follow = function () {
         var on = !document.hidden && watching();
         if (on !== was) {
             was = on;
-            shell.keepScreenOn(on);
+            keep(on);
             noteSaver('keep screen on: ' + on);
         }
     };

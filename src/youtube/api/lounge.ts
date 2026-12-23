@@ -19,7 +19,7 @@
 import { dropped, problem, quiet } from '../core/problems.js';
 import { load, save } from '../core/store.js';
 import { onLineBack } from '../player/networks.js';
-import { answer, jsonEnd, randomText, uuid, youtubePage } from './youtube.js';
+import { addressFrom, answer, jsonEnd, randomText, uuid, youtubePage } from './youtube.js';
 
 var PAIRING = '/api/lounge/pairing/';
 /** A new screen id asked for with its secret, as YouTube's own TV app asks (its switch of the same name) */
@@ -392,7 +392,7 @@ export class Lounge {
                 return;
             }
             var xhr = self.back = new (w as unknown as { XMLHttpRequest: typeof XMLHttpRequest }).XMLHttpRequest();
-            xhr.open('GET', self.params({ RID: 'rpc', SID: self.sid, gsessionid: self.gsid, CI: '0', AID: String(self.aid), TYPE: 'xmlhttp' }));
+            xhr.open('GET', addressFrom(w, self.params({ RID: 'rpc', SID: self.sid, gsessionid: self.gsid, CI: '0', AID: String(self.aid), TYPE: 'xmlhttp' })));
             xhr.overrideMimeType('text/plain; charset=utf-8');
             self.read = 0;
             self.listenedAt = Date.now();
