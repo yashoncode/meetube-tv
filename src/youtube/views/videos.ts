@@ -54,6 +54,10 @@ var BUTTON_ICONS: { [iconType: string]: string } = {
 var REFRESH_MS = 30 * 60 * 1000;
 /** Rows this old are refreshed as the app comes back to the front (new uploads seen without a restart: issue #34) */
 var FRONT_MS = 60 * 1000;
+/** Old rows shown that could not be renewed (the TV just woken, its Wi-Fi not back yet) are asked for again after this
+ * long, at most so many times */
+var AGAIN_MS = 10 * 1000;
+var AGAINS = 5;
 /** Rows fetched at most this long ago were fetched just now (drawFresh); a kept page's are older */
 var ANEW_MS = 5000;
 
@@ -576,9 +580,11 @@ export class FeedView implements View {
     private source: Rows | null = null;
     /** The filters those were drawn through (null: none) */
     private filteredBy: FilterStamp | null = null;
-    /** The app came to the front and no key has come since: fresh rows that arrive take the shown ones' place at
+    /** The app or the screen came to the front and no key has come to it since: fresh rows that arrive take the shown ones' place at
      * once (the viewer has not begun to move on the old ones) */
     private atOnce = false;
+    /** How often in a row the rows shown could not be renewed (AGAINS) */
+    private agains = 0;
     /** Cached rows shown before the account check has confirmed them */
     private unchecked: KeptFeed | null = null;
     /** A video covers the screen */
@@ -735,6 +741,8 @@ export class FeedView implements View {
         this.shown = true;
         this.kept = false;
         this.covered = this.starting = false;
+        // (the stored rows of a start, or ones grown old: the fresh ones take their place as they come)
+        this.atOnce = true;
         this.tiles.rebrand();
         standsBy(this.el, false);
         setShown(this.el, true);
@@ -1778,6 +1786,7 @@ export class FeedView implements View {
                 return;
             }
             self.loading = false;
+            self.agains = 0;
             // Refreshed while hidden and unchanged (as drawn through the filters, as the shown ones are): nothing to draw
             var drawn = rows && self.stale && document.hidden && !self.grid ? filterShelves(self.opts.filter, rows.shelves) : null;
             if (drawn && drawn.length === self.paging.shelves.length && sameStart(drawn, self.paging.shelves)) {
@@ -1842,10 +1851,24 @@ export class FeedView implements View {
                 // The rows shown stay (still playable) and are refetched when the screen shows next, like old ones
                 self.stale = false;
                 self.fetchedAt = 1;
+                self.againSoon();
             } else if (!self.hasRows) {
                 self.fail();
             }
         });
+    }
+
+    /** The rows shown could not be renewed: asked for again after AGAIN_MS while the screen is still in sight (else as
+     * it shows next: they are old) */
+    private againSoon(): void {
+        var self = this;
+        if (this.agains++ < AGAINS) {
+            setTimeout(function () {
+                if (self.shown && !self.dead && !self.covered && !document.hidden) {
+                    self.renewIfOld();
+                }
+            }, AGAIN_MS);
+        }
     }
 
     /** rows are the list the videos shown belong to (opts.early). Where the two begin alike, as far as the shorter

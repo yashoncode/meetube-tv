@@ -392,6 +392,8 @@ function startPage(): string {
 function feedOptions(id: string, opts?: FeedOptions): FeedOptions {
     var o: FeedOptions = opts || {};
     o.kept = keptFeed(id);
+    // (a key came before the fresh rows did: in their place as the focus goes to the sidebar, not only once out of view)
+    o.freshUnfocused = true;
     // (the rows came: the page takes the focused tile's colour, also with no key pressed yet: followSoon)
     o.onDrawn = followSoon;
     o.logo = id === startPage();
