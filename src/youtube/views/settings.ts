@@ -38,7 +38,7 @@ import { View } from '../core/view.js';
 import { AccountGroup, AccountSetting, historySettings } from '../api/account-settings.js';
 import { Ask } from '../api/feed.js';
 import { FilterScreen } from '../api/filters.js';
-import { ALWAYS, audioLanguages, languageName, offeredLanguages } from '../api/languages.js';
+import { ALWAYS, audioLanguages, countries, languageName, offeredLanguages } from '../api/languages.js';
 import { channelChanges, ChannelCaptions, channelList, forgetChannels, setChannel } from '../api/channel-captions.js';
 import { forgetSpeeds, keptCount, KeptSpeed, keptSpeeds, setKeptSpeed, speedChanges, speedName, SPEEDS, SpeedsOf } from '../api/speeds.js';
 import { AI_NAME, BOOSTS, CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOLUMES, JUMPS } from '../api/prefs.js';
@@ -1244,6 +1244,21 @@ function appLanguage(restart: () => void): Setting {
         });
 }
 
+/** The country YouTube is asked for; the app starts again with it (restart), so nothing asked for another stays */
+function country(restart: () => void): Setting {
+    return pick(tr('Country'), tr('The country YouTube\'s rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.'),
+        pic('location'), function () {
+            return ([{ value: '', name: tr('Automatic'), note: tr('the country of the TV\'s connection') }] as Choice[]).concat(countries().map(function (c) {
+                return { value: c.code, name: c.name, note: '' };
+            }));
+        }, function () { return prefs().country; }, function (value) {
+            if (value !== prefs().country) {
+                setPref('country', value as string);
+                restart();
+            }
+        });
+}
+
 /** What the Branding settings (and Filters' keywords) need of the screen: the page a custom logo's address is typed on
  * (take: what takes the address typed), the page for the home screen name, and a way to draw the right side anew after a choice that took
  * a moment (e: why it was refused, if it was) */
@@ -1582,7 +1597,11 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 { value: 1440, name: '1440p (2K)', note: tr('or the closest below it') },
                 { value: 1080, name: '1080p (HD)', note: tr('or the closest below it') },
                 { value: 720, name: '720p', note: tr('or the closest below it') },
-                { value: 480, name: '480p', note: tr('or the closest below it') }
+                { value: 480, name: '480p', note: tr('or the closest below it') },
+                // (these for the player's quality menu, whose choice is kept here)
+                { value: 360, name: '360p', note: tr('or the closest below it') },
+                { value: 240, name: '240p', note: tr('or the closest below it') },
+                { value: 144, name: '144p', note: tr('or the closest below it') }
             ]),
             pref(tr('Video codec'), tr('The codec videos start in, chosen before the quality'), pic('clear_search_history'), 'codec', codecChoices),
             pref('HDR', tr('Brighter highlights and more colours, where a video has them'), pic('clear_search_history'), 'hdr', hdrChoices),
@@ -1631,6 +1650,7 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
         ] as (Setting | string)[]).concat(playerPlaylists()) },
         { title: tr('Language & subtitles'), settings: [
             appLanguage(restart),
+            country(restart),
             subtitles(more),
             subtitlesPerChannel(),
             pref(tr('Subtitle style'), tr('How YouTube\'s automatic subtitles appear'), pic('language'), 'captionStyle', CAPTION_STYLES),
@@ -1720,6 +1740,8 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             // (the player asks it at each key)
             pref(tr('Clean picture'), tr('Pause and jump in a video without the player\'s controls over it'), pic('clear_watch_history'), 'cleanPicture',
                 onOff(tr('only Up and Down show the controls; subtitles stay'), tr('the controls show at every pause and jump'))),
+            pref(tr('Hide the player\'s buttons'), sentence(tr('after a few seconds without a key')), pic('clear_watch_history'), 'controlsHide',
+                [3, 4, 5, 8, 10, 15, 0].map(function (s) { return { value: s, name: s ? tr('After {1} seconds', s) : tr('Never'), note: '' }; })),
             pref(tr('Clock in videos'), tr('The time of day in a corner of the picture while a video plays in MeeTube\'s player'), 'clock.png',
                 'videoClock', function () {
                     var shows = prefs().videoClockBar ? tr('only while the player\'s controls show') : tr('always there, also when the controls are hidden');

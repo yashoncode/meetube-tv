@@ -155,8 +155,8 @@ function asked(p: Page, fresh: boolean, open: boolean): Promise<string> {
     // Fetched for this account: store it only if the cache was not cleared meanwhile
     var forgets = pagesForgotten();
     return account().then(function (id) {
-        // (per account and the app's language, the page's texts being in it; English as before languages)
-        var store = id && id.indexOf(NO_TOKEN) < 0 ? VERSION + '|' + (language() === 'en' ? '' : language() + '|') + hash(id) + '|' + key : '';
+        // (per account, the app's language, the page's texts being in it, and Settings' country; English and Automatic as before them)
+        var store = id && id.indexOf(NO_TOKEN) < 0 ? VERSION + '|' + (language() === 'en' ? '' : language() + '|') + (prefs().country && prefs().country + '|') + hash(id) + '|' + key : '';
         return (!fresh && store ? storedPage(store) : Promise.resolve(null)).then(function (page) {
             if (page) {
                 fromTV[key] = true;

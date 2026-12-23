@@ -11,16 +11,19 @@
 
 import { android } from '../core/platform.js';
 import { load, loadRaw, save } from '../core/store.js';
-import { DOT, Video } from './feed.js';
+import { viewsLine } from './dislikes.js';
+import { DOT, dots, Video } from './feed.js';
 import { seconds } from './filters.js';
 import { accountInUse, ownKey, prefs } from './prefs.js';
 
-/** A video as the home screen takes one: its id, title, channel's name and length (s; 0: not known) */
+/** A video as the home screen takes one: its id, title, channel's name and length (s; 0: not known, live or not out yet),
+ * and the line under its title: its channel, views and date as its tile has them (none: a card kept by an older build) */
 export interface HomeVideo {
     id: string;
     title: string;
     channel: string;
     whole: number;
+    line?: string;
 }
 
 /** A card: the video, where it stopped (s), and when it was made one (ms) */
@@ -37,6 +40,8 @@ export interface LeftAt {
     /** Where it stopped, and its length (s) */
     t: number;
     whole: number;
+    /** "Published on Nov 10, 2014" ('' not known) */
+    published: string;
     /** The video that would follow it (Up next's, the queue's; null: none) */
     next: Video | null;
 }
@@ -70,12 +75,17 @@ function without(list: Card[], id: string): Card[] {
 export function homeVideo(v: Video): HomeVideo {
     // (a tile's channel line may be YouTube's whole line, its parts apart by a no-break space: "Name  \u00a0  60  \u00a0
     // 9h ago")
-    return { id: v.id, title: v.title, channel: v.channel.split('\u00a0')[0].split(DOT)[0].trim(), whole: seconds(v.length || '') };
+    var channel = v.channel.split('\u00a0')[0].split(DOT)[0].trim();
+    // (its views as Settings has the tiles' lines, a live one's viewers as they are: views/tiles.ts)
+    var counts = !v.live && !v.upcoming && !v.movie;
+    var line = [counts ? viewsLine(v.channel, true) : v.channel, counts ? viewsLine(v.info) : v.info].join(DOT);
+    return { id: v.id, title: v.title, channel: channel, whole: v.live || v.upcoming ? 0 : seconds(v.length || ''),
+        line: dots(line.split(/\s*\u2022\s*|\s{2,}/)) };
 }
 
 function videoCard(v: Video, at: number): Card {
     var h = homeVideo(v);
-    return { id: h.id, title: h.title, channel: h.channel, t: 0, whole: h.whole, at: at };
+    return { id: h.id, title: h.title, channel: h.channel, t: 0, whole: h.whole, line: h.line, at: at };
 }
 
 /** Whether the app runs where it can make cards on the TV's home screen (Android, a shell that has them) */
@@ -133,8 +143,11 @@ export function cardsLeft(left: LeftAt): void {
             c.next = [videoCard(left.next, now)].concat(without(c.next, left.next.id)).slice(0, MOST.next);
         }
     } else if (left.whole > 0 && left.t >= EDGE_S) {
-        c.continue = [{ id: id, title: left.title || (known ? known.title : ''), channel: left.channel || (known ? known.channel : ''), t: left.t, whole: left.whole, at: now }]
-            .concat(c.continue).slice(0, MOST.continue);
+        var channel = left.channel || (known ? known.channel : '');
+        // (its date alone, which stays right while the card waits: "3 days ago" would not)
+        var card: Card = { id: id, title: left.title || (known ? known.title : ''), channel: channel, t: left.t, whole: left.whole,
+            line: left.published ? dots([channel, left.published]) : known ? known.line : channel, at: now };
+        c.continue = [card].concat(c.continue).slice(0, MOST.continue);
     }
     keep(c);
 }
@@ -194,7 +207,7 @@ export function cardsShown(have?: Cards): void {
         cards.forEach(function (card) {
             if (!seen[card.id]) {
                 seen[card.id] = true;
-                list.push({ kind: kind, id: card.id, title: card.title, channel: card.channel, t: card.t, whole: card.whole, at: card.at });
+                list.push({ kind: kind, id: card.id, title: card.title, channel: card.channel, t: card.t, whole: card.whole, line: card.line, at: card.at });
             }
         });
     };

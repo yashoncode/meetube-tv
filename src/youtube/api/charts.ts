@@ -7,6 +7,7 @@
 import { HttpError } from '../core/http.js';
 import { noteFailed } from './failures.js';
 import { get, page, Rows, Shelf, text } from './feed.js';
+import { prefs } from './prefs.js';
 import { postYouTubeText, tvClient, youtubeLanguage } from './youtube.js';
 
 var BROWSE = 'https://www.youtube.com/youtubei/v1/browse?prettyPrint=false';
@@ -21,7 +22,9 @@ var MAX = 8;
 export function trending(): Promise<Rows> {
     return tvClient().then(function (t) {
         var client = { clientName: CLIENT.clientName, clientVersion: CLIENT.clientVersion, hl: youtubeLanguage(), gl: t.context.client.gl || 'US' };
-        return postYouTubeText(BROWSE, { context: { client: client }, browseId: 'FEmusic_charts' },
+        // (the page's own country menu: gl alone it passes over for the connection's country)
+        return postYouTubeText(BROWSE, { context: { client: client }, browseId: 'FEmusic_charts',
+            formData: prefs().country ? { selectedValues: [prefs().country] } : undefined },
             { 'X-YouTube-Client-Name': CLIENT_NAME, 'X-YouTube-Client-Version': CLIENT.clientVersion });
     }).then(function (reply) {
         return Promise.all(chartsOf(JSON.parse(reply)).slice(0, MAX).map(function (c) {

@@ -1401,5 +1401,9 @@
   "Views on tiles": "Weergaven op tegels",
   "With the word": "Met het woord",
   "Number only": "Alleen het getal",
-  "{1} view|{1} views": "{1} weergave|{1} weergaven"
+  "{1} view|{1} views": "{1} weergave|{1} weergaven",
+  "Hide the player's buttons": "Knoppen van de speler verbergen",
+  "Country": "Land",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Het land waarvoor de rijen, zoekresultaten en hitlijsten van YouTube zijn; de app start opnieuw. Video's die geblokkeerd zijn waar je bent, kunnen geblokkeerd blijven.",
+  "the country of the TV's connection": "het land van de verbinding van de tv"
 }

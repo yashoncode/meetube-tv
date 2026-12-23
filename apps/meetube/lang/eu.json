@@ -1396,5 +1396,9 @@
   "Views on tiles": "Ikustaldiak lauzetan",
   "With the word": "Hitzarekin",
   "Number only": "Zenbakia soilik",
-  "{1} view|{1} views": "ikustaldi {1}|{1} ikustaldi"
+  "{1} view|{1} views": "ikustaldi {1}|{1} ikustaldi",
+  "Hide the player's buttons": "Ezkutatu erreproduzitzailearen botoiak",
+  "Country": "Herrialdea",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "YouTubeko errenkadak, bilaketa eta zerrendak zein herrialdetarako diren; aplikazioa berriro abiarazten da. Zauden lekuan blokeatutako bideoek blokeatuta jarrai dezakete.",
+  "the country of the TV's connection": "telebistaren konexioaren herrialdea"
 }

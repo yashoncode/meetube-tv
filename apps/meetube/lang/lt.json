@@ -1396,5 +1396,9 @@
   "Views on tiles": "Peržiūros ant plytelių",
   "With the word": "Su žodžiu",
   "Number only": "Tik skaičius",
-  "{1} view|{1} views": "{1} peržiūra|{1} peržiūros|{1} peržiūrų"
+  "{1} view|{1} views": "{1} peržiūra|{1} peržiūros|{1} peržiūrų",
+  "Hide the player's buttons": "Slėpti leistuvės mygtukus",
+  "Country": "Šalis",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Šalis, kuriai skirtos „YouTube“ eilutės, paieška ir topai; programa paleidžiama iš naujo. Jūsų buvimo vietoje užblokuoti vaizdo įrašai gali likti užblokuoti.",
+  "the country of the TV's connection": "televizoriaus ryšio šalis"
 }

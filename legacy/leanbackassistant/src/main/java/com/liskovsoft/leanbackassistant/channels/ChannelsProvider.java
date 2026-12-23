@@ -448,7 +448,8 @@ public class ChannelsProvider {
         baseBuilder
             .setTitle(clip.getTitle())
             .setDescription(clip.getDescription())
-            .setDurationMillis((int) clip.getDurationMs())
+            // (-1: not known)
+            .setDurationMillis((int) Math.max(0, clip.getDurationMs()))
             .setLive(clip.isLive())
             .setPosterArtUri(cardUri)
             .setIntent(AppUtil.getInstance(context).createAppIntent(clip.getVideoUrl()))

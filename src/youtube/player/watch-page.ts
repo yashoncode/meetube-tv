@@ -8,7 +8,7 @@
 // panel (ui/side-panel.ts), the comments over the video as YouTube's (comments-view.ts). Up from the buttons
 // focuses the bar (Left/Right jump); OK on the speaker opens the Sound panel over it: the player's volume as its
 // bottom line, over it Voice boost, Stable volume and the audio codec (Up/Down to a line, Left/Right change it, OK
-// flips a switch or steps the codec, on the volume closes, as Back does); the page hides after HIDE_MS
+// flips a switch or steps the codec, on the volume closes, as Back does); the page hides after prefs().controlsHide seconds
 // without a key while the video plays. It also holds the video's details (e.g. the video YouTube plays next). Its
 // likes and dislikes show in a small note under their buttons once the dislikes are known, as Return YouTube Dislike
 // estimates them (asked when it shows a video, or the player's bar shows its line: api/dislikes.ts; Settings: Dislike
@@ -46,7 +46,6 @@ import { BarMarks } from './bar-marks.js';
 import { CommentsView } from './comments-view.js';
 import { SeekPreview } from './seek-preview.js';
 
-var HIDE_MS = 8000;
 /** Focus resting this long on a video prefetches it (as on the browse screens); on the channel button or Comments
  * after CHANNEL_REST_MS, since the channel page takes ~0.9 s to load and Comments fetch their first part */
 var REST_MS = 1500;
@@ -1333,17 +1332,18 @@ export class WatchPage {
         this.arm();
     }
 
-    /** Hides the page after HIDE_MS without a key while the focus is on the bar or buttons and the video plays
+    /** Hides the page after prefs().controlsHide seconds without a key while the focus is on the bar or buttons and the video plays
      * (re-armed by a key or by playback resuming) */
     private arm(): void {
         clearTimeout(this.hideTimer);
         var self = this;
-        if (this.shown && !this.panel.shown && !this.comments.shown && !this.down() && !this.video.paused) {
+        var seconds = prefs().controlsHide;
+        if (seconds && this.shown && !this.panel.shown && !this.comments.shown && !this.down() && !this.video.paused) {
             this.hideTimer = setTimeout(function () {
                 if (!self.panel.shown && !self.comments.shown && !self.down() && !self.video.paused) {
                     self.hide();
                 }
-            }, HIDE_MS) as unknown as number;
+            }, seconds * 1000) as unknown as number;
         }
     }
 }

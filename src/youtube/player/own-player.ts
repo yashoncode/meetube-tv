@@ -37,7 +37,7 @@ import { anotherKeySystem, keySystemFailed, keySystemOf } from '../api/key-syste
 import { dearrowOn, dearrowPicture, dearrowTitle, dearrowWait } from '../api/dearrow.js';
 import { DOT, Ended, Page, PlaylistInfo, thumbnail, thumbnailFallback, Video } from '../api/feed.js';
 import { LeftAt } from '../api/home-cards.js';
-import { BOOSTS, CAPTION_SIZES, ChoiceSetting, Prefs, prefs, readAhead, setNames, setPref } from '../api/prefs.js';
+import { BOOSTS, CAPTION_SIZES, ChoiceSetting, HIGHEST, Prefs, prefs, readAhead, setNames, setPref } from '../api/prefs.js';
 import { captionsFor, channelCaptions, chooseCaptions } from '../api/channel-captions.js';
 import { ownSubtitles } from '../api/languages.js';
 import { chooseSpeed, keepsSpeeds, keptAs, keptSpeed, nearestSpeed, nextQuarter, readKeptSpeeds, speedName, SPEEDS, storeSpeeds } from '../api/speeds.js';
@@ -430,8 +430,8 @@ interface Want {
      * ends it */
     captionLanguage?: string;
     loop?: boolean;
-    /** The format (its itag) the viewer chose in the player's settings: while that one plays, Auto leaves it be
-     * (autoStep; a format the player took by itself since, another codec's after a failure, is Auto's again) */
+    /** The format (its itag) the viewer chose in the player's settings: the account's fuller list does not replace it
+     * (fullerLater) */
     picked?: number;
     /** YouTube's paid promotion notice was shown (only on the first start) */
     paidShown?: boolean;
@@ -5913,6 +5913,7 @@ export class OwnPlayer {
                     var info = was.info;
                     this.onLeftAt({ id: was.id, title: named && named.title || info && info.title || was.title,
                         channel: named && named.channel || info && info.channel || was.channel, t: this.report.time, whole: this.watchLength,
+                        published: info && info.published || '',
                         next: this.endOffered || this.following(true) });
                 }
             }
@@ -6710,7 +6711,8 @@ export class OwnPlayer {
     }
 
     /** One line per height and frame rate, under it the codec and bitrate of the format pickQuality plays for it
-     * (issue #42: "1080p60 · VP9 · 4.2 Mbps") */
+     * (issue #42: "1080p60 · VP9 · 4.2 Mbps"); before them Auto, chosen while Settings › Video quality is on it, under
+     * it the quality playing */
     private qualityLines(): PanelLine[] {
         var self = this;
         var lines: PanelLine[] = [];
@@ -6723,20 +6725,48 @@ export class OwnPlayer {
                 var picked = self.format && kindOf(f.mime) !== kindOf(self.format.mime) && all.filter(function (o) {
                     return qualityName(o) === name && kindOf(o.mime) === kindOf(self.format!.mime);
                 })[0] || f;
-                lines.push({ label: name, under: formatLine(picked), chosen: !!self.format && qualityName(self.format) === name, back: true,
+                lines.push({ label: name, under: formatLine(picked), chosen: !!prefs().quality && !!self.format && qualityName(self.format) === name, back: true,
                     action: function () { self.pickQuality(name); } });
             }
         });
-        return lines.length ? lines : [{ label: tr('Not known yet'), plain: true }];
+        if (!lines.length) {
+            return [{ label: tr('Not known yet'), plain: true }];
+        }
+        lines.unshift({ label: tr('Auto'), under: this.format ? qualityName(this.format) : '', chosen: !prefs().quality, back: true,
+            action: function () { self.pickAuto(); } });
+        return lines;
     }
 
-    /** Switch quality: in the playing codec, switch in place (no stop; visible a few seconds later, as soon as the TV
-     * allows), else (another codec, SABR) restart at the current position in the new format */
+    /** Quality back on Auto, for this video and those after it (Settings › Video quality): what Auto starts, of the
+     * codec and range the menu lists, then its steps (autoStep). Nothing where it is on Auto already */
+    private pickAuto(): void {
+        var s = this.streams;
+        var playing = this.format;
+        if (!prefs().quality) {
+            return;
+        }
+        setPref('quality', 0);
+        if (this.want) {
+            this.want.picked = undefined;
+        }
+        var f = s && playing && pickFormat(menuFormats(startable(s), playing), linesFor(s), kindOf(playing.mime));
+        if (f && f !== playing && !this.switchInPlace(f, kindOf(f.mime) === kindOf(playing!.mime))) {
+            this.playSoon(f);
+        }
+    }
+
+    /** Switch quality, kept in Settings › Video quality for the videos after it (issue #64; not by the line playing
+     * already picked again: a video without the quality chosen would lower it for all). In the playing codec, switch in
+     * place (no stop; visible a few seconds later, as soon as the TV allows), else (another codec, SABR) restart at the current
+     * position in the new format */
     private pickQuality(name: string): void {
         var playing = this.format;
         var list = menuFormats(this.streams ? this.streams.videos : [], playing).filter(function (f) { return qualityName(f) === name; });
         var same = playing ? list.filter(function (f) { return kindOf(f.mime) === kindOf(playing!.mime); })[0] : null;
         var f = same || list[0];
+        if (f && (!prefs().quality || !playing || qualityName(playing) !== name)) {
+            setPref('quality', settingFor(linesOf(f)));
+        }
         if (f && this.want) {
             this.want.picked = f.itag;
             // (the account's fuller list waiting for a busy engine, fullerLater: not over a quality picked by hand)
@@ -7180,14 +7210,13 @@ export class OwnPlayer {
     }
 
     /** Quality on Auto follows the connection (AutoQuality): one step down or up in the playing codec, in place; a step
-     * down with little buffered takes the lower quality from the end of what is loaded. Not in a video whose quality
-     * the viewer chose in the player's settings (pickQuality): that one stays */
+     * down with little buffered takes the lower quality from the end of what is loaded. Not with a quality chosen in
+     * Settings or the player's settings (pickQuality): that one stays, and no step changes what was chosen */
     private autoStep(): void {
         var f = this.format;
         var s = this.streams;
         var engine = this.engine;
-        if (prefs().quality || !f || !s || !engine || !engine.switchVideo || this.held || this.jumpComing() || this.landing || !this.pictureUp() || this.soonFrom ||
-            this.want && this.want.picked === f.itag) {
+        if (prefs().quality || !f || !s || !engine || !engine.switchVideo || this.held || this.jumpComing() || this.landing || !this.pictureUp() || this.soonFrom) {
             return;
         }
         var kind = kindOf(f.mime);
@@ -8452,6 +8481,12 @@ function effectLines(which: 'equalizer' | 'spatial' | 'volumeBoost'): PanelLine[
             applyEffects();
         } };
     });
+}
+
+/** Settings › Video quality's choice for a quality of so many lines: its own, or the next above for one between them
+ * (2880p, an odd size without YouTube's name), so that it is within it */
+function settingFor(lines: number): number {
+    return [144, 240, 360, 480, 720, 1080, 1440, 2160].filter(function (one) { return one >= lines; })[0] || HIGHEST;
 }
 
 /** "1080p60", "2160p", "2160p60 HDR", "1080p Premium", "720p Super resolution", as YouTube names its qualities */

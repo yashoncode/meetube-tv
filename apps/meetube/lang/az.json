@@ -1396,5 +1396,9 @@
   "Views on tiles": "Kafellərdə baxış sayı",
   "With the word": "Sözlə birlikdə",
   "Number only": "Yalnız rəqəm",
-  "{1} view|{1} views": "{1} baxış"
+  "{1} view|{1} views": "{1} baxış",
+  "Hide the player's buttons": "Pleyer düymələrini gizlət",
+  "Country": "Ölkə",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "YouTube sıralarının, axtarışının və çartlarının aid olduğu ölkə; tətbiq yenidən başlayır. Olduğunuz yerdə bloklanan videolar bloklanmış qala bilər.",
+  "the country of the TV's connection": "TV-nin bağlantısının ölkəsi"
 }

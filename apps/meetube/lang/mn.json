@@ -1396,5 +1396,9 @@
   "Views on tiles": "Хавтан дээрх үзэлт",
   "With the word": "Үгтэй нь",
   "Number only": "Зөвхөн тоо",
-  "{1} view|{1} views": "{1} үзэлт"
+  "{1} view|{1} views": "{1} үзэлт",
+  "Hide the player's buttons": "Тоглуулагчийн товчийг нуух",
+  "Country": "Улс",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "YouTube-ийн мөр, хайлт, чарт аль улсад зориулагдахыг заана; апп дахин эхэлнэ. Таны байгаа газарт хаагдсан видео хаалттай хэвээр байж болно.",
+  "the country of the TV's connection": "ТВ-ийн холболтын улс"
 }

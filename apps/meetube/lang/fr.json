@@ -1401,5 +1401,9 @@
   "Views on tiles": "Vues sur les vignettes",
   "With the word": "Avec le mot",
   "Number only": "Nombre seul",
-  "{1} view|{1} views": "{1} vue|{1} vues|{1} de vues"
+  "{1} view|{1} views": "{1} vue|{1} vues|{1} de vues",
+  "Hide the player's buttons": "Masquer les boutons du lecteur",
+  "Country": "Pays",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Le pays des rangées, de la recherche et des classements de YouTube ; l'application redémarre. Les vidéos bloquées là où vous êtes peuvent le rester.",
+  "the country of the TV's connection": "le pays de la connexion du téléviseur"
 }

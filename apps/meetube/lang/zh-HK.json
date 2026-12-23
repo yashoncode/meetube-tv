@@ -1395,5 +1395,9 @@
   "Views on tiles": "圖塊上的收看次數",
   "With the word": "連文字",
   "Number only": "只顯示數字",
-  "{1} view|{1} views": "收看次數：{1} 次"
+  "{1} view|{1} views": "收看次數：{1} 次",
+  "Hide the player's buttons": "隱藏播放器按鈕",
+  "Country": "國家/地區",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "YouTube 的各列內容、搜尋和排行榜所針對的國家/地區；應用程式會重新啟動。在您所在地被封鎖的影片可能仍會被封鎖。",
+  "the country of the TV's connection": "電視網絡連線所在的國家/地區"
 }

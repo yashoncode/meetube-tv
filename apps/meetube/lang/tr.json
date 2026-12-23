@@ -1401,5 +1401,9 @@
   "Views on tiles": "Kutucuklarda görüntülenme sayısı",
   "With the word": "Kelimeyle birlikte",
   "Number only": "Yalnızca sayı",
-  "{1} view|{1} views": "{1} görüntüleme"
+  "{1} view|{1} views": "{1} görüntüleme",
+  "Hide the player's buttons": "Oynatıcı düğmelerini gizle",
+  "Country": "Ülke",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "YouTube'un satırlarının, aramasının ve listelerinin ait olduğu ülke; uygulama yeniden başlar. Bulunduğunuz yerde engellenen videolar engelli kalabilir.",
+  "the country of the TV's connection": "TV'nin bağlantısının ülkesi"
 }

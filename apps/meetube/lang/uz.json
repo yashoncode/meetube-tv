@@ -1396,5 +1396,9 @@
   "Views on tiles": "Plitkalarda ko‘rishlar",
   "With the word": "So‘zi bilan",
   "Number only": "Faqat son",
-  "{1} view|{1} views": "{1} ko‘rish"
+  "{1} view|{1} views": "{1} ko‘rish",
+  "Hide the player's buttons": "Pleyer tugmalarini yashirish",
+  "Country": "Mamlakat",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "YouTube qatorlari, qidiruvi va chartlari tegishli mamlakat; ilova qayta ishga tushadi. Siz turgan joyda bloklangan videolar bloklanganicha qolishi mumkin.",
+  "the country of the TV's connection": "televizor ulanishining mamlakati"
 }

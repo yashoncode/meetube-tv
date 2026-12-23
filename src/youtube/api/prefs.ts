@@ -1,7 +1,7 @@
 // The app's settings, stored on the device (core/store).
 // skip: SponsorBlock categories to skip (api/sponsorblock.ts PARTS; empty: off). skipAsk: a part is offered (OK skips
 // it, as MeeTube TV 1.x asked) rather than skipped at once (player/own-player.ts offer).
-// quality: start height (0: Auto, HIGHEST: the most a video has).
+// quality: start height (0: Auto, HIGHEST: the most a video has); the player's quality menu sets it too.
 // codec: the video codec a start prefers (api/streams.ts preferred): 'auto', 'vp9', 'av1' or 'h264'.
 // sound: the audio codec videos play with where they have it (api/streams.ts audioOf): 'auto' or one of its SOUNDS.
 // voiceBoost: YouTube's Voice boost copy of a video's sound where it has one (signed-in streams), before stable volume.
@@ -18,6 +18,7 @@
 // (api/channel-captions.ts; off: as before, the choice is the default's).
 // audioLanguage: the audio a start plays where a video has dubs: '' its own, else its dub in that language (a code)
 // where it has one (api/streams.ts startTrack).
+// country: the country YouTube is asked for (one of COUNTRIES; '' the one YouTube takes the TV's connection to be in).
 // startSign: the sign while a video starts in the app's player: 'off' none, 'channel' its channel's picture filling up,
 // or a spinner's id (one of ui/spinner.ts LOADING_SIGNS; once on/off: true and false read as 'channel' and 'off'); the
 // account's own, as logo (a theme's shows on top of it: lookSign).
@@ -33,6 +34,7 @@
 // videoClockEnds: under that clock the time of day the video ends (a viewer's wish, issue #42); off by default.
 // cleanPicture: a pause, a jump or a start shows nothing of the player's controls over the video: only Up and Down bring them
 // (player/own-player.ts clean); off by default.
+// controlsHide: the seconds without a key after which the player's buttons hide (player/watch-page.ts arm); 0: never.
 // slides: the screens, rows and lists slide as the focus moves (issue #41); off, they are at their place at once, which
 // a slow device draws in one frame (ui/theme.ts applySlides); on by default.
 // longTitles: a title too long for its tile, on the tile the focus rests on (issue #31; ui/long-title.ts): 'unfold' (on
@@ -212,6 +214,8 @@ export interface Prefs {
     /** The audio a start plays where a video has dubs: '' its own (the original), else its dub in the language of that
      * code; the original where it has none such (api/streams.ts startTrack) */
     audioLanguage: string;
+    /** The country YouTube is asked for (one of COUNTRIES; '' as its TV page says) */
+    country: string;
     /** Auto-generated subtitles: 'words' (word by word, as YouTube shows them), 'lines' (two lines at a time) or
      * 'sentences' (sentence by sentence, uploaded subtitles too: player/sentences.ts) */
     captionStyle: string;
@@ -335,6 +339,8 @@ export interface Prefs {
     videoClockEnds: boolean;
     /** OK, Left, Right and a start show no controls over the video (player/own-player.ts clean) */
     cleanPicture: boolean;
+    /** The player's buttons hide after so many seconds without a key, 0: never (player/watch-page.ts arm) */
+    controlsHide: number;
     /** The screens, rows and lists slide as the focus moves (ui/theme.ts applySlides) */
     slides: boolean;
     /** A title too long for its tile, shown whole once the focus rests on it: 'unfold', 'scroll', or '' not (ui/long-title.ts) */
@@ -596,10 +602,10 @@ export interface ChoiceSetting {
 export var HIGHEST = 4320;
 
 /** The settings of the TV, shared by everyone on it: the app's entry on the TV's home screen (one there is) and the
- * version check (the app on this TV, not a person). Every other setting is each account's own (and the guest's): the
+ * version check (the app on this TV, not a person), and the country the TV is in. Every other setting is each account's own (and the guest's): the
  * look, the player, the language, the shortcuts... (settings made by one user stay that user's: someone else who signs
  * in has their own) */
-var SHARED: { [name: string]: boolean } = { homeIcon: true, homeName: true, homeColor: true, versionCheck: true, equalizer: true, spatial: true, volumeBoost: true, bufferSize: true, frameRate: true, pip: true, backgroundAudio: true };
+var SHARED: { [name: string]: boolean } = { homeIcon: true, homeName: true, homeColor: true, versionCheck: true, equalizer: true, spatial: true, volumeBoost: true, bufferSize: true, frameRate: true, pip: true, backgroundAudio: true, country: true };
 
 /** The TV's store: the shared settings, and every setting from before they were each account's, until an account
  * takes them (ownerIs) */
@@ -673,10 +679,10 @@ export var PLAYER_BUTTONS = ['channel', 'description', 'subscribe', 'previous', 
  * here alone: api/aislist.ts reportName falls back to it, Settings shows it from there */
 export var AI_NAME = 'anonymous-meetube-user';
 
-var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, volumeBoost: 150, bufferSize: 1, frameRate: 'tv', backTwice: false, watchButtons: PLAYER_BUTTONS, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionText: '', captionBack: '', captionLine: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
+var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, volumeBoost: 150, bufferSize: 1, frameRate: 'tv', backTwice: false, watchButtons: PLAYER_BUTTONS, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', country: '', captionStyle: 'words', captionSize: 100, captionText: '', captionBack: '', captionLine: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
     listLayout: 'stage', listPreview: 'sound', listAutoplay: true, listNumbers: 'charts', listDetails: true, listButtons: ['play', 'shuffle', 'repeat', 'save', 'shortcut'],
     listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'right', videoClockBar: true, videoClockEnds: false, barTime: 'length', osdText: 100, homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
-    homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], cleanPicture: false, slides: true, longTitles: '', tileViews: 'word', chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
+    homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], cleanPicture: false, controlsHide: 5, slides: true, longTitles: '', tileViews: 'word', chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
     progressBar: '', progressLoaded: '', signColour: '', signColour2: '', signColour3: '', playerPanels: '', whoLook: 'dark', subsLayout: '', tileSizes: '', subsRelevant: true, videoFit: '', logo: 'default', lookLogo: '', lookSign: '', homeIcon: 'default', homeName: '', homeColor: '', dearrow: '', aiList: '', aiMaybe: '', aiLabel: '', aiInSubs: false, aiChannels: [], aiNever: [], aiName: '', aiReport: false,
     dearrowOptions: ['thumbnails', 'frames', 'tidy'], keyboardRecent: [], colourRecent: [], shortcuts: SHORTCUTS,
     screenOff: 'iris', castWakes: false, screenWake: 'any', dimAfter: 1, dimLevel: 70, versionCheck: 'notify',
@@ -695,6 +701,23 @@ export var CLOCK_STYLES = ['date', 'normal', 'dial', 'flip', 'segment', 'pixel',
 export var SONG_SCREENS = ['drift', 'breathe', 'zoom', 'float', 'vinyl', 'off'];
 /** What can fill the screen behind a song's cover (Settings › Screens › Song background: player/song-screen.ts) */
 export var SONG_BACKGROUNDS = ['blur', 'colour', 'gradient', 'black'];
+
+/** The countries YouTube takes (gl), as its site's own list has them (2026-12-23); any other it refuses with HTTP 400 for
+ * every request (KG, UZ and ZZ tried). Their names in the app's language: api/languages.ts countries */
+export var COUNTRIES =
+    '|DZ:Algeria|AR:Argentina|AM:Armenia|AU:Australia|AT:Austria|AZ:Azerbaijan|BH:Bahrain|BD:Bangladesh|BY:Belarus' +
+    '|BE:Belgium|BO:Bolivia|BA:Bosnia and Herzegovina|BR:Brazil|BG:Bulgaria|KH:Cambodia|CA:Canada|CL:Chile' +
+    '|CO:Colombia|CR:Costa Rica|HR:Croatia|CY:Cyprus|CZ:Czechia|DK:Denmark|DO:Dominican Republic|EC:Ecuador|EG:Egypt' +
+    '|SV:El Salvador|EE:Estonia|FI:Finland|FR:France|GE:Georgia|DE:Germany|GH:Ghana|GR:Greece|GT:Guatemala' +
+    '|HN:Honduras|HK:Hong Kong|HU:Hungary|IS:Iceland|IN:India|ID:Indonesia|IQ:Iraq|IE:Ireland|IL:Israel|IT:Italy' +
+    '|JM:Jamaica|JP:Japan|JO:Jordan|KZ:Kazakhstan|KE:Kenya|KW:Kuwait|LA:Laos|LV:Latvia|LB:Lebanon|LY:Libya' +
+    '|LI:Liechtenstein|LT:Lithuania|LU:Luxembourg|MY:Malaysia|MT:Malta|MX:Mexico|MD:Moldova|ME:Montenegro|MA:Morocco' +
+    '|NP:Nepal|NL:Netherlands|NZ:New Zealand|NI:Nicaragua|NG:Nigeria|MK:North Macedonia|NO:Norway|OM:Oman|PK:Pakistan' +
+    '|PA:Panama|PG:Papua New Guinea|PY:Paraguay|PE:Peru|PH:Philippines|PL:Poland|PT:Portugal|PR:Puerto Rico|QA:Qatar' +
+    '|RO:Romania|RU:Russia|SA:Saudi Arabia|SN:Senegal|RS:Serbia|SG:Singapore|SK:Slovakia|SI:Slovenia|ZA:South Africa' +
+    '|KR:South Korea|ES:Spain|LK:Sri Lanka|SE:Sweden|CH:Switzerland|TW:Taiwan|TZ:Tanzania|TH:Thailand|TN:Tunisia' +
+    '|TR:Turkey|UG:Uganda|UA:Ukraine|AE:United Arab Emirates|GB:United Kingdom|US:United States|UY:Uruguay' +
+    '|VE:Venezuela|VN:Vietnam|YE:Yemen|ZW:Zimbabwe';
 
 var stored: { [name: string]: unknown } = {};
 var device: { [name: string]: unknown } = {};
@@ -812,6 +835,10 @@ export function prefs(): Prefs {
     if (stored.captionBack === 'light' || stored.captionBack === 'none') {
         stored.captionBack = stored.captionBack === 'light' ? '#000000 65' : '#000000 100';
         stored.captionLine = '#000000 0';
+    }
+    // (a country YouTube does not have: it would refuse every request)
+    if (!/^[A-Z]{2}$/.test(stored.country as string) || COUNTRIES.indexOf('|' + stored.country + ':') < 0) {
+        delete stored.country;
     }
     if (JUMPS.indexOf(stored.jumpSeconds as number) < 0) {
         delete stored.jumpSeconds;

@@ -6,7 +6,7 @@
 // on the TV), else when first needed; one CLDR lacks keeps its English name.
 
 import { language, readJson } from '../core/i18n.js';
-import { prefs } from './prefs.js';
+import { COUNTRIES, prefs } from './prefs.js';
 
 export interface Language {
     code: string;
@@ -54,6 +54,15 @@ function localNames(): typeof local {
         local = read && read.languages && read.bases && read.scripts && read.regions ? read : null;
     }
     return local;
+}
+
+/** The countries YouTube takes, in the app's language, sorted by name */
+export function countries(): { code: string; name: string }[] {
+    var names = localNames();
+    return COUNTRIES.slice(1).split('|').map(function (one) {
+        var code = one.slice(0, 2);
+        return { code: code, name: names && names.regions[code] || one.slice(3) };
+    }).sort(function (a, b) { return a.name.localeCompare(b.name); });
 }
 
 /** Reads the app language's names (main.ts: once the first screen rests), so a video's start finds them read */

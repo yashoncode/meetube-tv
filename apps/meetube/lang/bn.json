@@ -1369,5 +1369,9 @@
   "Views on tiles": "টাইলে ভিউ",
   "With the word": "শব্দসহ",
   "Number only": "শুধু সংখ্যা",
-  "{1} view|{1} views": "{1} ভিউ"
+  "{1} view|{1} views": "{1} ভিউ",
+  "Hide the player's buttons": "প্লেয়ারের বোতাম লুকান",
+  "Country": "দেশ",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "YouTube-এর সারি, সার্চ ও চার্ট যে দেশের জন্য; অ্যাপ আবার চালু হবে। আপনি যেখানে আছেন সেখানে ব্লক করা ভিডিও ব্লকই থাকতে পারে।",
+  "the country of the TV's connection": "টিভির কানেকশনের দেশ"
 }

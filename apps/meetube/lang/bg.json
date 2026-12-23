@@ -1396,5 +1396,9 @@
   "Views on tiles": "Гледания на плочките",
   "With the word": "С думата",
   "Number only": "Само числото",
-  "{1} view|{1} views": "{1} гледане|{1} гледания"
+  "{1} view|{1} views": "{1} гледане|{1} гледания",
+  "Hide the player's buttons": "Скриване на бутоните на плейъра",
+  "Country": "Държава",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Държавата, за която са редовете, търсенето и класациите на YouTube; приложението се рестартира. Видеоклиповете, блокирани там, където сте, може да останат блокирани.",
+  "the country of the TV's connection": "държавата на връзката на телевизора"
 }

@@ -13,6 +13,7 @@ import { mark } from '../core/perf.js';
 import { oldEngine, tizen } from '../core/platform.js';
 import { problem, problemOf } from '../core/problems.js';
 import { load, save } from '../core/store.js';
+import { prefs } from './prefs.js';
 
 /** A small youtube.com page that may be framed (/tv may not) */
 export var PAGE = 'https://www.youtube.com/robots.txt';
@@ -261,6 +262,8 @@ export function tvPage(): Promise<TvPage> {
             var before = load<Partial<Client>>(CLIENT_KEY);
             var details: Client = { context: context, apiKey: key[1], oauth: oauthClients(html, before && before.oauth) };
             save(CLIENT_KEY, { context: details.context, apiKey: details.apiKey, oauth: details.oauth, at: Date.now() });
+            // (Settings' country after the page's own is kept, which Automatic goes back to)
+            context.client.gl = prefs().country || context.client.gl;
             // Later requests use these, so a long-running app does not keep a cached client for days (not the page's
             // HTML: kept only while the page is)
             client = Promise.resolve(details);
@@ -284,6 +287,7 @@ export function tvClient(): Promise<Client> {
         clientKept = age < CLIENT_KEEP_MS;
         if (clientKept) {
             kept!.context.client.hl = english();
+            kept!.context.client.gl = prefs().country || kept!.context.client.gl;
             client = Promise.resolve(kept as Client);
             if (!tv) {
                 tvAt = kept!.at;

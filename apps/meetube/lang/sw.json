@@ -1396,5 +1396,9 @@
   "Views on tiles": "Mara za kutazamwa kwenye vigae",
   "With the word": "Pamoja na neno",
   "Number only": "Nambari pekee",
-  "{1} view|{1} views": "Imetazamwa mara {1}"
+  "{1} view|{1} views": "Imetazamwa mara {1}",
+  "Hide the player's buttons": "Ficha vitufe vya kichezaji",
+  "Country": "Nchi",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Nchi ambayo safu, utafutaji na chati za YouTube ni zake; programu inaanza upya. Video zilizozuiwa mahali ulipo zinaweza kubaki zimezuiwa.",
+  "the country of the TV's connection": "nchi ya muunganisho wa TV"
 }

@@ -1396,5 +1396,9 @@
   "Views on tiles": "Προβολές στα πλακίδια",
   "With the word": "Με τη λέξη",
   "Number only": "Μόνο ο αριθμός",
-  "{1} view|{1} views": "{1} προβολή|{1} προβολές"
+  "{1} view|{1} views": "{1} προβολή|{1} προβολές",
+  "Hide the player's buttons": "Απόκρυψη κουμπιών του προγράμματος αναπαραγωγής",
+  "Country": "Χώρα",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Η χώρα για την οποία είναι οι σειρές, η αναζήτηση και τα charts του YouTube. Η εφαρμογή ξεκινά ξανά. Βίντεο αποκλεισμένα εκεί όπου βρίσκεστε μπορεί να παραμείνουν αποκλεισμένα.",
+  "the country of the TV's connection": "η χώρα της σύνδεσης της τηλεόρασης"
 }

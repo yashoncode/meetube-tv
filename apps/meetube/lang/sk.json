@@ -1396,5 +1396,9 @@
   "Views on tiles": "Zhliadnutia na dlaždiciach",
   "With the word": "So slovom",
   "Number only": "Len číslo",
-  "{1} view|{1} views": "{1} zhliadnutie|{1} zhliadnutia|{1} zhliadnutí"
+  "{1} view|{1} views": "{1} zhliadnutie|{1} zhliadnutia|{1} zhliadnutí",
+  "Hide the player's buttons": "Skryť tlačidlá prehrávača",
+  "Country": "Krajina",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Krajina, pre ktorú sú riadky, vyhľadávanie a rebríčky YouTube; aplikácia sa znova spustí. Videá blokované tam, kde ste, môžu zostať blokované.",
+  "the country of the TV's connection": "krajina pripojenia televízora"
 }

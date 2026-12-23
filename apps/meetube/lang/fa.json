@@ -1369,5 +1369,9 @@
   "Views on tiles": "بازدیدها روی کاشی‌ها",
   "With the word": "همراه با واژه",
   "Number only": "فقط عدد",
-  "{1} view|{1} views": "{1} بازدید"
+  "{1} view|{1} views": "{1} بازدید",
+  "Hide the player's buttons": "پنهان کردن دکمه‌های پخش‌کننده",
+  "Country": "کشور",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "کشوری که ردیف‌ها، جستجو و جدول‌های YouTube برای آن است؛ برنامه دوباره راه‌اندازی می‌شود. ویدیوهایی که در محل شما مسدودند ممکن است مسدود بمانند.",
+  "the country of the TV's connection": "کشور اتصال تلویزیون"
 }

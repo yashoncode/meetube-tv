@@ -1480,5 +1480,9 @@
   "Views on tiles": "卡片上的观看次数",
   "With the word": "带文字",
   "Number only": "仅数字",
-  "{1} view|{1} views": "{1}次观看"
+  "{1} view|{1} views": "{1}次观看",
+  "Hide the player's buttons": "隐藏播放器按钮",
+  "Country": "国家/地区",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "YouTube 的各行内容、搜索和排行榜所针对的国家/地区；应用会重新启动。在您所在地被屏蔽的视频可能仍会被屏蔽。",
+  "the country of the TV's connection": "电视网络连接所在的国家/地区"
 }

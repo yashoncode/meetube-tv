@@ -1396,5 +1396,9 @@
   "Views on tiles": "Vaatamised paanidel",
   "With the word": "Koos sõnaga",
   "Number only": "Ainult arv",
-  "{1} view|{1} views": "{1} vaatamine|{1} vaatamist"
+  "{1} view|{1} views": "{1} vaatamine|{1} vaatamist",
+  "Hide the player's buttons": "Peida mängija nupud",
+  "Country": "Riik",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Riik, mille jaoks on YouTube'i read, otsing ja edetabelid; rakendus käivitub uuesti. Sinu asukohas blokeeritud videod võivad jääda blokeerituks.",
+  "the country of the TV's connection": "teleri ühenduse riik"
 }

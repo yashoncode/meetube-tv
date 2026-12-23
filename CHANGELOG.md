@@ -32,6 +32,14 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 - **Player buttons** can hide the previous video and next video buttons too. The remote's own keys and autoplay still work.
 - **Views on tiles**: the number under a video now says what it counts, "20K views" and not just "20K". Settings, Screens can go back to the number only or hide it.
+- **Country** in Settings, Language & subtitles: choose the country YouTube's rows, search and charts are for, or leave it on Automatic (#67).
+
+### Improved
+
+- The player's buttons hide after 5 seconds without a key, it was 8. Settings, Screens, Hide the player's buttons changes it: 3 to 15 seconds, or never (#61).
+- **The quality you pick stays**: choose 480p in the player and the next videos start at 480p too, also after a restart. Auto in the same list goes back to automatic (#64).
+- **Rows on the TV's home screen** show each video's length, views and date beside its channel (#63).
+- A video YouTube refuses for your country is asked for one more way before the message shows. Some may play now, but one blocked for your internet connection stays blocked (#67).
 
 ### Fixed
 

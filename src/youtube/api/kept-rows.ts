@@ -2,12 +2,13 @@
 // screen shows them at once while it fetches fresh rows (views/videos.ts), so the first screen
 // waits neither for YouTube's reply (~1.2 s) nor for youtube.com's frame (~0.26 s; the account
 // is known from there, so the rows show first and are dropped if they were another account's).
-// Stored with a hash of their account and the app's language (rows in another are not shown) in
+// Stored with a hash of their account and the app's language and country (rows in another are not shown) in
 // localStorage (meetube.v1.youtube.rows.<screen>).
 
 import { language } from '../core/i18n.js';
 import { forgetAll, load, save } from '../core/store.js';
 import { Rows } from './feed.js';
+import { prefs } from './prefs.js';
 
 var KEY = 'youtube.rows.';
 /** Bumped when kept Rows would come out different (their shape, or how tiles are read), so rows kept by an older
@@ -21,6 +22,8 @@ export interface Kept {
     v?: number;
     /** The app's language (none: English, kept before languages) */
     lang?: string;
+    /** Settings' country (none: Automatic) */
+    country?: string;
 }
 
 /** Whether something kept in lang (none: English, kept before languages) is in the app's language now */
@@ -31,7 +34,7 @@ export function inLanguage(lang: string | undefined): boolean {
 /** The rows kept for screen (null: none) */
 export function keptRows(screen: string): Kept | null {
     var kept = load<Kept>(KEY + screen);
-    return kept && kept.v === VERSION && inLanguage(kept.lang) && kept.rows && kept.rows.shelves ? kept : null;
+    return kept && kept.v === VERSION && inLanguage(kept.lang) && (kept.country || '') === prefs().country && kept.rows && kept.rows.shelves ? kept : null;
 }
 
 /** kept was fetched for account */
@@ -59,7 +62,7 @@ export function keepRows(screen: string, account: string, rows: Rows): void {
                 shorts: s.shorts };
         })
     };
-    save(KEY + screen, { v: VERSION, account: hash(account), lang: language(), rows: kept });
+    save(KEY + screen, { v: VERSION, account: hash(account), lang: language(), country: prefs().country || undefined, rows: kept });
 }
 
 /** Drops every screen's kept rows (a guest chosen: the account's are not drawn at its starts) */

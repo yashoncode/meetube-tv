@@ -1396,5 +1396,9 @@
   "Views on tiles": "Lượt xem trên ô",
   "With the word": "Kèm chữ",
   "Number only": "Chỉ số",
-  "{1} view|{1} views": "{1} lượt xem"
+  "{1} view|{1} views": "{1} lượt xem",
+  "Hide the player's buttons": "Ẩn các nút của trình phát",
+  "Country": "Quốc gia",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Quốc gia áp dụng cho các hàng, kết quả tìm kiếm và bảng xếp hạng của YouTube; ứng dụng sẽ khởi động lại. Video bị chặn ở nơi bạn đang ở có thể vẫn bị chặn.",
+  "the country of the TV's connection": "quốc gia của kết nối TV"
 }

@@ -292,7 +292,7 @@ export interface NoStreams {
     /** Both ways failed, at least one of them not by YouTube's word on the video but by its request (streamsFailure):
      * what that failed by, the one most worth asking again first ('no answer', 'http', 'refused') */
     failed?: string;
-    /** VISIONOS refused it as unplayable (made for kids) and the iOS client was not asked: an account is signed in, its
+    /** VISIONOS refused it as unplayable (made for kids, or for the country) and the iOS client was not asked: an account is signed in, its
      * way goes first, or it was a tile's length lookup. playableStreams asks the iOS client where the account's way
      * fails too */
     iosLeft?: boolean;
@@ -1989,6 +1989,9 @@ function askPlayer(id: string, visitorId: string, hl: string, ios?: boolean): Pr
         client[name] = as[name];
     }
     client.hl = hl;
+    if (prefs().country) {
+        client.gl = prefs().country;
+    }
     return postYouTubeJson<any>(PLAYER, {
         context: { client: client },
         videoId: id,
@@ -2040,8 +2043,9 @@ function ask(id: string, again: boolean, ios?: boolean, lookup?: boolean): Promi
         if (ios) {
             iosLearned(id, false);
         }
-        // (not where its reason is the video's own, an age check, members only, paid, a country: no client gets past it)
-        if (ios || playable.status !== 'UNPLAYABLE' || botCheck(playable) || aboutTheVideo(failure) || onlyYouTubePlays(failure)) {
+        // (not where its reason is the video's own, an age check, members only, paid: no client gets past it; a country's
+        // is asked of each client before it is told, issue #67)
+        if (ios || playable.status !== 'UNPLAYABLE' || botCheck(playable) || aboutTheVideo(failure) && !/\bcountry\b/i.test(failure.reason) || onlyYouTubePlays(failure)) {
             throw failure;
         }
         // (no page, no account read: as a guest's)

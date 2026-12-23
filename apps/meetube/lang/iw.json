@@ -1369,5 +1369,9 @@
   "Views on tiles": "צפיות על המשבצות",
   "With the word": "עם המילה",
   "Number only": "המספר בלבד",
-  "{1} view|{1} views": "צפייה אחת|{1} צפיות|{1} צפיות"
+  "{1} view|{1} views": "צפייה אחת|{1} צפיות|{1} צפיות",
+  "Hide the player's buttons": "הסתרת לחצני הנגן",
+  "Country": "מדינה",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "המדינה שאליה מתאימים השורות, החיפוש והמצעדים של YouTube; האפליקציה מופעלת מחדש. סרטונים שחסומים במקום שבו אתם נמצאים עשויים להישאר חסומים.",
+  "the country of the TV's connection": "המדינה של חיבור הטלוויזיה"
 }

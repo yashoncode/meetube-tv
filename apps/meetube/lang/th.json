@@ -1369,5 +1369,9 @@
   "Views on tiles": "ยอดดูบนไทล์",
   "With the word": "พร้อมคำกำกับ",
   "Number only": "เฉพาะตัวเลข",
-  "{1} view|{1} views": "การดู {1} ครั้ง"
+  "{1} view|{1} views": "การดู {1} ครั้ง",
+  "Hide the player's buttons": "ซ่อนปุ่มของโปรแกรมเล่น",
+  "Country": "ประเทศ",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "ประเทศที่ใช้กับแถว การค้นหา และชาร์ตของ YouTube แอปจะเริ่มใหม่ วิดีโอที่ถูกบล็อกในที่ที่คุณอยู่อาจยังคงถูกบล็อก",
+  "the country of the TV's connection": "ประเทศของการเชื่อมต่อของทีวี"
 }

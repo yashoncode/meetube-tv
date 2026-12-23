@@ -58,7 +58,7 @@ final class HomeCards {
     private HomeCards() {
     }
 
-    /** The home screen's cards made these (JSON: kind, id, title, channel, t, whole, at), on the cards' own thread */
+    /** The home screen's cards made these (JSON: kind, id, title, channel, line, t, whole, at), on the cards' own thread */
     static void show(Context app, String cards) {
         final Context c = app.getApplicationContext();
         THREAD.execute(() -> {
@@ -122,7 +122,7 @@ final class HomeCards {
         return id == null || id.isEmpty() ? null : "watch " + id + " " + (t == null ? "0" : t);
     }
 
-    /** MeeTube's own rows on the home screen made these (JSON: key, name, videos: id, title, channel, whole; gone: a row
+    /** MeeTube's own rows on the home screen made these (JSON: key, name, videos: id, title, channel, line, whole; gone: a row
      * the viewer took away), on the cards' own thread: Android TV 8+'s app channels, each row's videos its preview
      * programs (written anew only where they changed). The app's first row is shown by itself; another is shown once
      * the viewer says yes to Android's question (asked through the activity, while it is in front: ask), asked as it is
@@ -335,8 +335,8 @@ final class HomeCards {
     }
 
     /** What a row's video and a card in Play Next say alike of a video (both tables name these columns the same,
-     * TvContract's PreviewProgramColumns): a clip, its title (its id where none is known), its channel, its picture,
-     * its length where known, the link that plays it from t (s), and its id */
+     * TvContract's PreviewProgramColumns): a clip, its title (its id where none is known), its line (lineOf), its
+     * picture, its length where known, the link that plays it from t (s), and its id */
     @android.annotation.TargetApi(26)
     private static ContentValues program(Context c, JSONObject video, long t) throws Exception {
         String id = video.getString("id");
@@ -345,7 +345,7 @@ final class HomeCards {
         ContentValues v = new ContentValues();
         v.put(TvContract.PreviewPrograms.COLUMN_TYPE, TvContract.PreviewPrograms.TYPE_CLIP);
         v.put(TvContract.PreviewPrograms.COLUMN_TITLE, title.isEmpty() ? id : title);
-        v.put(TvContract.PreviewPrograms.COLUMN_SHORT_DESCRIPTION, video.optString("channel"));
+        v.put(TvContract.PreviewPrograms.COLUMN_SHORT_DESCRIPTION, lineOf(video));
         v.put(TvContract.PreviewPrograms.COLUMN_POSTER_ART_URI, poster(id));
         v.put(TvContract.PreviewPrograms.COLUMN_POSTER_ART_ASPECT_RATIO, TvContract.PreviewPrograms.ASPECT_RATIO_16_9);
         if (whole > 0) {
@@ -354,6 +354,18 @@ final class HomeCards {
         v.put(TvContract.PreviewPrograms.COLUMN_INTENT_URI, open(c, id, t).toUri(Intent.URI_INTENT_SCHEME));
         v.put(TvContract.PreviewPrograms.COLUMN_INTERNAL_PROVIDER_ID, id);
         return v;
+    }
+
+    /** The line under a video's title: its length where known (not every home screen shows a clip's own), then its
+     * channel, views and date, its channel alone where the page gave no line */
+    private static String lineOf(JSONObject video) {
+        String line = video.optString("line", video.optString("channel"));
+        long whole = (long) video.optDouble("whole", 0);
+        if (whole <= 0) {
+            return line;
+        }
+        String length = android.text.format.DateUtils.formatElapsedTime(whole);
+        return line.isEmpty() ? length : length + " \u2022 " + line;
     }
 
     private static String poster(String id) {
@@ -454,7 +466,7 @@ final class HomeCards {
                     PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
             Notification.Builder b = new Notification.Builder(c)
                     .setContentTitle(title.isEmpty() ? id : title)
-                    .setContentText(card.optString("channel"))
+                    .setContentText(lineOf(card))
                     .setSmallIcon(c.getApplicationInfo().icon)
                     .setContentIntent(pi)
                     .setCategory(Notification.CATEGORY_RECOMMENDATION)

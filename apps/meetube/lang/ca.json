@@ -1396,5 +1396,9 @@
   "Views on tiles": "Visualitzacions a les fitxes",
   "With the word": "Amb la paraula",
   "Number only": "Només el nombre",
-  "{1} view|{1} views": "{1} visualització|{1} visualitzacions|{1} de visualitzacions"
+  "{1} view|{1} views": "{1} visualització|{1} visualitzacions|{1} de visualitzacions",
+  "Hide the player's buttons": "Amaga els botons del reproductor",
+  "Country": "País",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "El país de les files, la cerca i les llistes d'èxits de YouTube; l'aplicació es reinicia. Els vídeos bloquejats on ets poden continuar bloquejats.",
+  "the country of the TV's connection": "el país de la connexió del televisor"
 }

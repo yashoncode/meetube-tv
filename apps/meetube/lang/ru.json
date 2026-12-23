@@ -1401,5 +1401,9 @@
   "Views on tiles": "Просмотры на плитках",
   "With the word": "Со словом",
   "Number only": "Только число",
-  "{1} view|{1} views": "{1} просмотр|{1} просмотра|{1} просмотров"
+  "{1} view|{1} views": "{1} просмотр|{1} просмотра|{1} просмотров",
+  "Hide the player's buttons": "Скрывать кнопки плеера",
+  "Country": "Страна",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Страна, для которой показываются ряды, поиск и чарты YouTube; приложение перезапустится. Видео, заблокированные там, где вы находитесь, могут остаться заблокированными.",
+  "the country of the TV's connection": "страна подключения телевизора"
 }

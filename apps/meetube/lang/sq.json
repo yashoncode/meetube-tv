@@ -1396,5 +1396,9 @@
   "Views on tiles": "Shikimet në pllaka",
   "With the word": "Me fjalën",
   "Number only": "Vetëm numri",
-  "{1} view|{1} views": "{1} shikim|{1} shikime"
+  "{1} view|{1} views": "{1} shikim|{1} shikime",
+  "Hide the player's buttons": "Fshih butonat e luajtësit",
+  "Country": "Shteti",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Shteti për të cilin janë rreshtat, kërkimi dhe listat e hiteve të YouTube; aplikacioni rinis. Videot e bllokuara aty ku je mund të mbeten të bllokuara.",
+  "the country of the TV's connection": "shteti i lidhjes së televizorit"
 }

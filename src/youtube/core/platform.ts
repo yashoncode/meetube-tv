@@ -110,13 +110,13 @@ export interface AndroidShell {
      * name). Missing in shells built before it */
     keyCodeName?(key: number): string;
     /** MeeTube's cards on the TV's home screen made these (api/home-cards.ts), in JSON: each its kind ('continue', 'next',
-     * 'new', 'later'), the video's id, title and channel, where it stopped and its length (s), when it was made one (ms);
+     * 'new', 'later'), the video's id, title, channel and line (channel, views, date), where it stopped and its length (s), when it was made one (ms);
      * for Android TV's Play Next (Android 8+) or the recommendation row before (android/.../HomeCards.java), written by
      * the shell off the page's thread. Missing in shells built before it */
     homeCards?(cards: string): void;
     /** MeeTube's own rows on the TV's home screen made these (api/home-rows.ts), in JSON: each its key (what it opens: the
-     * section 'subscriptions' or 'home', or a page's browse id), its name and its videos (id, title, channel, length in
-     * s), or gone for one the viewer took away; Android TV 8+'s
+     * section 'subscriptions' or 'home', or a page's browse id), its name and its videos (id, title, channel, line, length
+     * in s), or gone for one the viewer took away; Android TV 8+'s
      * app channels (android/.../HomeCards.java rows), written off the page's thread. Missing in shells built before it */
     homeRows?(rows: string): void;
     /** The page the shell runs with no screen to ask for the home screen's rows anew (home-job.ts) has done: the shell

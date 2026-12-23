@@ -1485,5 +1485,9 @@
   "Views on tiles": "المشاهدات على البطاقات",
   "With the word": "مع الكلمة",
   "Number only": "الرقم فقط",
-  "{1} view|{1} views": "{1} مشاهدة|مشاهدة واحدة|مشاهدتان|{1} مشاهدات|{1} مشاهدة|{1} مشاهدة"
+  "{1} view|{1} views": "{1} مشاهدة|مشاهدة واحدة|مشاهدتان|{1} مشاهدات|{1} مشاهدة|{1} مشاهدة",
+  "Hide the player's buttons": "إخفاء أزرار المشغّل",
+  "Country": "البلد",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "البلد الذي تخصّه صفوف YouTube والبحث والقوائم الرائجة؛ يُعاد تشغيل التطبيق. قد تبقى الفيديوهات المحظورة في مكانك محظورة.",
+  "the country of the TV's connection": "بلد اتصال التلفزيون"
 }

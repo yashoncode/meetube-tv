@@ -1396,5 +1396,9 @@
   "Views on tiles": "Katselut ruuduissa",
   "With the word": "Sanan kanssa",
   "Number only": "Vain luku",
-  "{1} view|{1} views": "{1} katselukerta|{1} katselukertaa"
+  "{1} view|{1} views": "{1} katselukerta|{1} katselukertaa",
+  "Hide the player's buttons": "Piilota soittimen painikkeet",
+  "Country": "Maa",
+  "The country YouTube's rows, search and charts are for; the app starts again. Videos blocked where you are can stay blocked.": "Maa, jota YouTuben rivit, haku ja listat koskevat; sovellus käynnistyy uudelleen. Sijainnissasi estetyt videot voivat pysyä estettyinä.",
+  "the country of the TV's connection": "TV:n yhteyden maa"
 }
