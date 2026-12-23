@@ -5,11 +5,11 @@
 # - The release commit subject is exactly "MeeTube TV X.Y.Z": a tag run is titled after it.
 # - Push a tag tv-vX.Y.Z or tv-vX.Y.Z-beta on main, where X.Y.Z is the version in apps/meetube/appinfo.json and
 #   CHANGELOG.md starts with "## X.Y.Z": publishes "MeeTube TV X.Y.Z" (a -beta tag: "MeeTube TV X.Y.Z Beta",
-#   as a pre-release) with both APKs (each for every TV). Its notes are the download links,
-#   then the changelog entry.
+#   as a pre-release) with both APKs (each for every TV). Its notes are the
+#   changelog entry, then the download links.
 # - The TV's in-app updater (and the one in MeeTube TV 1.x) reads meetube_tv.json from main
 #   (raw.githubusercontent.com), so a stable release commit bumps it to the new version, versionCode and
-#   tv-vX.Y.Z APK links; this run checks that. downloadUrl_standard and downloadUrl_with_legacy are each build's
+#   tv-vX.Y.Z APK links; this run checks that before it builds. downloadUrl_standard and downloadUrl_with_legacy are each build's
 #   (2.0.7 and newer read them), downloadUrl_legacy the legacy build's; downloadUrl and the downloadUrlList_ keys, which older versions read and which all
 #   had Legacy mode, name the with_legacy APK. Until this run publishes the APK a TV that checks gets a failed
 #   download and simply tries again later. TVs on 1.1.0 or older read meetube_tv.json from branch tv of
@@ -17,10 +17,13 @@
 # - MeeTune (android/meetune, an app of its own with its own version) is built and published with every release.
 #   meetube_tv.json's meetuneVersion and downloadUrl_meetune are what the logo's menu offers: bump them when MeeTune's
 #   version changes (they may stay on an older release's APK).
-# - Run it by hand (Actions > Release TV > Run workflow, on main): builds and keeps the APK as an artifact only.
+# - Push main first, then the tag, or the run has no title of its own.
+# - Run it by hand (Actions > Release TV > Run workflow, on main): builds everything, writes the notes, and keeps them as
+#   an artifact; nothing is published.
 # Secrets: the phone's release key (SIGNING_KEY, the .jks in base64, KEY_STORE_PASSWORD, ALIAS, KEY_PASSWORD).
 # Every TV release must use the same key or installed TVs refuse the update.
 name: Release TV
+run-name: ${{ github.event_name == 'push' && github.event.head_commit.message || 'Test build' }}
 
 on:
   push:
@@ -31,14 +34,54 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  release:
+    name: ${{ github.event_name == 'push' && 'Build and publish' || 'Build only' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
 
+      - name: Check the version
+        id: meta
+        env:
+          TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+        run: |
+          version=$(node -p "require('./apps/meetube/appinfo.json').version")
+          tune=$(sed -n 's/^val meetune = "\(.*\)"$/\1/p' android/meetune/build.gradle.kts)
+          tag="${TAG:-tv-v$version}"
+          title="MeeTube TV $version"
+          case "$tag" in *-beta*) title="$title Beta";; esac
+          if [ -n "$TAG" ]; then
+            tagged="${tag#tv-v}"
+            [ "${tagged%%-*}" = "$version" ] || { echo "::error::tag $TAG does not match the version $version"; exit 1; }
+            grep -qE "^## ${version//./\\.}( |$)" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for $version"; exit 1; }
+            # A stable release must be what the TVs' updater offers (see the top).
+            case "$tag" in *-beta*) ;; *) VERSION="$version" TUNE="$tune" python3 - <<'PY'
+          import json, os, sys
+          version, tune, tag = os.environ["VERSION"], os.environ["TUNE"], os.environ["TAG"]
+          x, y, z = map(int, version.split("."))
+          offer = json.load(open("meetube_tv.json"))
+          package = offer["package"]
+          base = f"https://github.com/yashoncode/meetube-tv/releases/download/{tag}/"
+          build = lambda kind: f"{base}MeeTubeTV_{version}_{kind}.apk"
+          both = [package["downloadUrl"], package["downloadUrl_with_legacy"]]
+          both += [url for key in package if key.startswith("downloadUrlList") for url in package[key]]
+          tuned = package["downloadUrl_meetune"]
+          ok = (offer.get(version, {}).get("versionCode") == x * 10000 + y * 100 + z
+                and all(url == build("with_legacy") for url in both)
+                and package["downloadUrl_standard"] == build("standard")
+                and package["downloadUrl_legacy"] == build("legacy")
+                and tuned.endswith(f"/MeeTune_{package['meetuneVersion']}.apk")
+                and (base not in tuned or package["meetuneVersion"] == tune))
+          if not ok:
+              sys.exit(f"::error::meetube_tv.json does not offer {tag}")
+          PY
+            ;; esac
+          fi
+          { echo "version=$version"; echo "tune=$tune"; echo "tag=$tag"; echo "title=$title"; } >> "$GITHUB_OUTPUT"
+
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: 'npm'
@@ -66,12 +109,12 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > keystore.properties
 
-      - name: Check the page's code
+      - name: Check the code
         run: |
-          npm ci
+          npm ci --no-audit --no-fund
           npx tsc --noEmit -p .
 
-      - name: Build Legacy mode
+      - name: Build Legacy
         run: |
           cd legacy
           chmod +x gradlew
@@ -79,96 +122,92 @@ jobs:
           # (the same screens as an app of their own)
           ./gradlew :app:assembleRelease -Pstandalone
 
-      - name: Build
+      - name: Build MeeTube TV and MeeTune
         run: |
           npm run build
           cd android
           chmod +x gradlew
           ./gradlew :app:assembleStandardRelease :app:assembleWithLegacyRelease :meetune:assembleAddonRelease :meetune:assembleStandaloneRelease
 
-      - name: Collect APK
-        id: meta
+      - name: Collect the Android apps
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          TUNE: ${{ steps.meta.outputs.tune }}
         run: |
-          version=$(node -p "require('./apps/meetube/appinfo.json').version")
-          IFS=. read -r major minor patch <<< "$version"
           mkdir dist
-          cp android/app/build/outputs/apk/standard/release/app-standard-release.apk "dist/MeeTubeTV_${version}_standard.apk"
-          cp android/app/build/outputs/apk/withLegacy/release/app-withLegacy-release.apk "dist/MeeTubeTV_${version}_with_legacy.apk"
-          # (standard under a name that never changes: releases/latest/download/MeeTubeTV.apk, the Downloader code's link)
-          cp android/app/build/outputs/apk/standard/release/app-standard-release.apk dist/MeeTubeTV.apk
-          cp legacy/app/build/outputs/apk/release/app-release.apk "dist/MeeTubeTV_${version}_legacy.apk"
-          # The app for LG TVs: apps/meetube as built, packed by LG's own tool
+          app=android/app/build/outputs/apk
+          music=android/meetune/build/outputs/apk
+          cp "$app/standard/release/app-standard-release.apk" "dist/MeeTubeTV_${VERSION}_standard.apk"
+          cp "$app/withLegacy/release/app-withLegacy-release.apk" "dist/MeeTubeTV_${VERSION}_with_legacy.apk"
+          cp legacy/app/build/outputs/apk/release/app-release.apk "dist/MeeTubeTV_${VERSION}_legacy.apk"
+          cp "$music/addon/release/meetune-addon-release.apk" "dist/MeeTune_${TUNE}.apk"
+          # (MeeTune alone: its own app, io.yash.meetune.tv, signing in itself)
+          cp "$music/standalone/release/meetune-standalone-release.apk" "dist/MeeTuneTV_${TUNE}.apk"
+          # (and under names that never change, releases/latest/download/..., the Downloader codes' links)
+          cp "dist/MeeTubeTV_${VERSION}_standard.apk" dist/MeeTubeTV.apk
+          cp "dist/MeeTuneTV_${TUNE}.apk" dist/MeeTuneTV.apk
+
+      - name: Pack for LG and Samsung TVs
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          # LG: apps/meetube as built, packed by LG's own tool
           npx --yes -p @webos-tools/cli@3 ares-package --no-minify apps/meetube -o ipk
-          cp ipk/*.ipk "dist/MeeTubeTV_${version}_webos.ipk"
-          # The app for Samsung TVs: a zip of apps/meetube with its config.xml and icon
+          cp ipk/*.ipk "dist/MeeTubeTV_${VERSION}_webos.ipk"
+          # Samsung: a zip of apps/meetube with its config.xml and icon
           cp -r apps/meetube wgt
           rm wgt/appinfo.json
-          sed "s/VERSION/$version/" tizen/config.xml > wgt/config.xml
+          sed "s/VERSION/$VERSION/" tizen/config.xml > wgt/config.xml
           cp .github/assets/meetube/icon.png wgt/icon.png
-          (cd wgt && zip -qr "../dist/MeeTubeTV_${version}_tizen.wgt" .)
-          tune=$(sed -n 's/^val meetune = "\(.*\)"$/\1/p' android/meetune/build.gradle.kts)
-          cp android/meetune/build/outputs/apk/addon/release/meetune-addon-release.apk "dist/MeeTune_${tune}.apk"
-          # (MeeTune alone: its own app, io.yash.meetune.tv, signing in itself)
-          cp android/meetune/build/outputs/apk/standalone/release/meetune-standalone-release.apk "dist/MeeTuneTV_${tune}.apk"
-          # (and under a name that never changes: releases/latest/download/MeeTuneTV.apk, its own Downloader code's link)
-          cp android/meetune/build/outputs/apk/standalone/release/meetune-standalone-release.apk dist/MeeTuneTV.apk
-          echo "tune=$tune" >> "$GITHUB_OUTPUT"
+          (cd wgt && zip -qr "../dist/MeeTubeTV_${VERSION}_tizen.wgt" .)
           ls -l dist
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
 
-      - name: Keep APK
+      - name: Write the notes
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          TUNE: ${{ steps.meta.outputs.tune }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          row() { echo "| **$1** | $2 | [$3]($base/$3) |"; }
+          {
+            # This version's CHANGELOG.md section without its heading ("## 0.0.1 Beta") and outer blank lines.
+            echo "$(awk -v h="## $VERSION" '$0 == h || index($0, h " ") == 1 {on=1; next} on && /^## / {exit} on && (NF || said) {said=1; print}' CHANGELOG.md)"
+            echo
+            echo "### Download"
+            echo
+            echo "| Build | For | File |"
+            echo "| :-- | :-- | :-- |"
+            row "Standard" "Every Android TV and Google TV. Downloader code **1355347**" "MeeTubeTV_${VERSION}_standard.apk"
+            row "With Legacy mode" "The classic app inside too, for ARM TVs" "MeeTubeTV_${VERSION}_with_legacy.apk"
+            row "Legacy only" "Older TVs with Android 4.2 to 5.0" "MeeTubeTV_${VERSION}_legacy.apk"
+            row "LG" "webOS TVs, with LG's Developer Mode" "MeeTubeTV_${VERSION}_webos.ipk"
+            row "Samsung" "Tizen TVs from 2017 on, with [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung)" "MeeTubeTV_${VERSION}_tizen.wgt"
+            row "MeeTune TV" "Only music, an app of its own. Downloader code **2411970**" "MeeTuneTV_${TUNE}.apk"
+            echo
+            echo "Already have MeeTube TV? Update in Settings, About, Update. Your sign-in and settings stay."
+            echo
+            echo "The LG and Samsung builds are new and not yet tried on a real TV. [Tell me](https://github.com/$GITHUB_REPOSITORY/issues) how they work on yours."
+          } > notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the files
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: MeeTube TV ${{ steps.meta.outputs.version }}
-          path: dist/*
+          path: |
+            dist/*
+            notes.md
           if-no-files-found: error
 
-      - name: Publish release
+      - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/tv-v')
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-          VERSION: ${{ steps.meta.outputs.version }}
-          CODE: ${{ steps.meta.outputs.code }}
-          TUNE: ${{ steps.meta.outputs.tune }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          TITLE: ${{ steps.meta.outputs.title }}
         run: |
-          tagged="${TAG#tv-v}"
-          number="${tagged%%-*}"
-          if [ "$number" != "$VERSION" ]; then echo "::error::tag $TAG does not match the version $VERSION"; exit 1; fi
-          test -f "dist/MeeTubeTV_${number}_standard.apk"
-          test -f "dist/MeeTubeTV_${number}_with_legacy.apk"
-          test -f "dist/MeeTubeTV_${number}_legacy.apk"
-          test -f "dist/MeeTubeTV_${number}_webos.ipk"
-          test -f "dist/MeeTubeTV_${number}_tizen.wgt"
-          title="MeeTube TV $number"
           prerelease=""
-          case "$tagged" in
-            *-beta*) title="$title Beta"; prerelease="--prerelease";;
-            # A stable release must be what the TVs' updater offers (meetube_tv.json, see the top).
-            *) python3 -c 'import json,sys; v,c,t=sys.argv[1:]; m=json.load(open("meetube_tv.json")); p=m["package"]; urls=[p["downloadUrl"],p["downloadUrl_with_legacy"]]+[u for k in p if k.startswith("downloadUrlList") for u in p[k]]; sys.exit(not (m[v]["versionCode"] == int(c) and all(t in u and u.endswith("_with_legacy.apk") for u in urls) and t in p["downloadUrl_standard"] and p["downloadUrl_standard"].endswith("_standard.apk") and p["downloadUrl_legacy"].endswith(t + "MeeTubeTV_" + v + "_legacy.apk")))' \
-                 "$number" "$CODE" "/$TAG/" \
-                 || { echo "::error::meetube_tv.json does not offer $TAG (versionCode $CODE)"; exit 1; };;
-          esac
-          # This version's CHANGELOG.md section without its heading ("## 0.0.1 Beta").
-          awk -v h="## $number" '$0 == h || index($0, h " ") == 1 {on=1; next} on && /^## / {exit} on' CHANGELOG.md > changes.md
-          test -s changes.md
-          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
-          {
-            echo "### Download"
-            echo
-            echo "| Build | APK |"
-            echo "| :-- | :-- |"
-            echo "| **Standard**: every Android TV and Google TV | [MeeTubeTV_${number}_standard.apk](${base}/MeeTubeTV_${number}_standard.apk) |"
-            echo "| **With Legacy mode**: the 1.x app inside too (ARM TVs) | [MeeTubeTV_${number}_with_legacy.apk](${base}/MeeTubeTV_${number}_with_legacy.apk) |"
-            echo "| **Legacy only**: the 1.x app alone, for TVs with Android 4.2 to 5.0 (ARM TVs) | [MeeTubeTV_${number}_legacy.apk](${base}/MeeTubeTV_${number}_legacy.apk) |"
-            echo "| **LG TVs** (webOS): install it with LG's Developer Mode | [MeeTubeTV_${number}_webos.ipk](${base}/MeeTubeTV_${number}_webos.ipk) |"
-            echo "| **Samsung TVs** (Tizen, 2017 and newer) (new, not yet tried on a real TV): install it with [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) | [MeeTubeTV_${number}_tizen.wgt](${base}/MeeTubeTV_${number}_tizen.wgt) |"
-            echo "| **MeeTune TV**: music only, its own app, no MeeTube needed | [MeeTuneTV_${TUNE}.apk](${base}/MeeTuneTV_${TUNE}.apk) (Downloader code 2411970) |"
-            echo
-            echo "Standard and With Legacy mode install over each other, your sign-in and settings kept. Settings › About › Update switches between them."
-            echo
-            cat changes.md
-          } > notes.md
-          gh release create "$TAG" dist/* --title "$title" --notes-file notes.md --target "$GITHUB_SHA" $prerelease
+          case "$TAG" in *-beta*) prerelease="--prerelease";; esac
+          gh release create "$TAG" dist/* --title "$TITLE" --notes-file notes.md --target "$GITHUB_SHA" $prerelease
