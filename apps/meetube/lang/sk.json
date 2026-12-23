@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "Späť v prehrávanom videu ho otvorí tiež",
   "News": "Správy",
   "Info bar text": "Text informačného panela",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Ako nepriehľadne sa v prehrávači MeeTube nad videom zobrazuje kanál, zhliadnutia a vek videa a čas pri indikátore"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Ako nepriehľadne sa v prehrávači MeeTube nad videom zobrazuje kanál, zhliadnutia a vek videa a čas pri indikátore",
+  "The ones shown under a video. Play and Settings always are": "Tie, ktoré sa zobrazujú pod videom. Prehrať a Nastavenia sa zobrazujú vždy",
+  "Views on tiles": "Zhliadnutia na dlaždiciach",
+  "With the word": "So slovom",
+  "Number only": "Len číslo",
+  "{1} view|{1} views": "{1} zhliadnutie|{1} zhliadnutia|{1} zhliadnutí"
 }

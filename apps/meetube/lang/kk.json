@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "ойнатылып жатқан бейнеде Артқа да оны ашады",
   "News": "Жаңалықтар",
   "Info bar text": "Ақпарат жолағының мәтіні",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube ойнатқышында бейне үстіндегі арна, қаралымдар мен жасы және жолақ жанындағы уақыт қаншалықты мөлдір емес болатыны"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube ойнатқышында бейне үстіндегі арна, қаралымдар мен жасы және жолақ жанындағы уақыт қаншалықты мөлдір емес болатыны",
+  "The ones shown under a video. Play and Settings always are": "Бейненің астында көрсетілетін түймелер. Ойнату және Параметрлер әрқашан көрсетіледі",
+  "Views on tiles": "Тақтайшалардағы көрулер",
+  "With the word": "Сөзімен",
+  "Number only": "Тек сан",
+  "{1} view|{1} views": "{1} рет көрілді"
 }

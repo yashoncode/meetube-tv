@@ -15,6 +15,7 @@
 # Named by hand, 2026-12-22, what listed functions always call (tests/youtube-two-scripts.test.mjs finds such): youtube/main.js#fitUnfitted (updateMenu),
 # youtube/api/streams.js#pastGuestCut, #guestCut and #firstBySabr (playableStreams, firstStreams: a tile's video loaded ahead),
 # youtube/api/kept-pages.js#Keeper.use (Keeper.entry).
+# Named by hand, 2026-12-23: what writes the view counts of the tiles (VideoTiles.items): api/dislikes.js#viewsLine and what it calls.
 youtube/api/accounts.js#keptProfiles
 youtube/api/accounts.js#seen
 youtube/api/aes.js#aesCtr
@@ -51,6 +52,9 @@ youtube/api/dearrow.js#option
 youtube/api/dearrow.js#seconds
 youtube/api/dearrow.js#trusted
 youtube/api/dearrow.js#votedFine
+youtube/api/dislikes.js#escaped
+youtube/api/dislikes.js#makeViewRules
+youtube/api/dislikes.js#viewsLine
 youtube/api/feed.js#browseText
 youtube/api/feed.js#home
 youtube/api/feed.js#more
@@ -305,10 +309,12 @@ youtube/core/i18n.js#fromTheRight
 youtube/core/i18n.js#known
 youtube/core/i18n.js#language
 youtube/core/i18n.js#markFromTheRight
+youtube/core/i18n.js#pluralForm
 youtube/core/i18n.js#readJson
 youtube/core/i18n.js#rightToLeft
 youtube/core/i18n.js#rightToLeftRules
 youtube/core/i18n.js#tr
+youtube/core/i18n.js#trn
 youtube/core/keys.js#down
 youtube/core/keys.js#initKeys
 youtube/core/keys.js#isTyping

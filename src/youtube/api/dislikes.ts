@@ -4,9 +4,10 @@
 // (api/failures.ts). Its reply also has the likes (a playlist's frame shows them from it: views/list-stage.ts).
 
 import { getJson, HttpError } from '../core/http.js';
-import { language } from '../core/i18n.js';
+import { language, tr, trn } from '../core/i18n.js';
 import { noteFailed } from './failures.js';
 import { Keeper } from './kept-pages.js';
+import { prefs } from './prefs.js';
 
 var VOTES = 'https://returnyoutubedislikeapi.com/votes?videoId=';
 
@@ -131,4 +132,79 @@ export function shortCount(n: number, code?: string): string {
     }
     var whole = String(Math.floor(n));
     return form.group && n >= (form.from || 1000) ? whole.replace(/\B(?=(\d{3})+$)/g, form.group) : whole;
+}
+
+/** A views count's text, by its plural forms */
+export var VIEWS = '{1} view|{1} views';
+/** What stands between the parts of a tile's line: YouTube's dot, or its no-break space among plain ones
+ * ("Name  \u00a0  20\u00a0tys.  \u00a0  9h ago"; the one in a count stands alone) */
+var BETWEEN = /(\s*\u2022\s*|\s{2,})/;
+/** The marks of a text's direction */
+var MARKS = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+/** A part that is a count alone, one that ends in millions or more, and a count with its word, a rule for each of the
+ * word's forms (the app's language, which YouTube is asked in, stays until the next start: made once) */
+var viewRules: { bare: RegExp; millions: RegExp; worded: RegExp[] } | null = null;
+
+function escaped(s: string): string {
+    return s.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*');
+}
+
+function makeViewRules(): { bare: RegExp; millions: RegExp; worded: RegExp[] } {
+    var form = COUNTS[language()] || COUNTS.en;
+    // (lakh and crore: English where the TV's country is India)
+    var units = ['K', 'M', 'B', 'lakh', 'crore'];
+    var large = ['M', 'B'];
+    var before: string[] = [];
+    form.steps.forEach(function (step) {
+        if (step[1]) {
+            units.push(escaped(step[1]));
+            if (step[0] >= 1e6) {
+                large.push(escaped(step[1]));
+            }
+        }
+        if (step[2]) {
+            before.push(escaped(step[2]));
+        }
+    });
+    var number = '\\d+(?:[.,\\s]\\d+)*\\s*';
+    // (four digits together only where YouTube writes a count so, as Basque, Japanese and Chinese: elsewhere they are a year)
+    var count = number + '(?:' + units.join('|') + ')|' + (before.length ? '(?:' + before.join('|') + ')\\s*' + number + '|' : '') +
+        '\\d{1,3}(?:[.,\\s]\\d{3})*' + (form.from || form.steps[form.steps.length - 1][0] === 1e4 ? '|\\d{4}' : '');
+    return { bare: new RegExp('^(?:' + count + ')$', 'i'), millions: new RegExp('\\d\\s*(?:' + large.join('|') + ')$', 'i'),
+        worded: tr(VIEWS).replace(MARKS, '').split('|').map(function (said) {
+            return new RegExp('^' + said.split('{1}').map(escaped).join('\\s*(' + count + ')\\s*') + '$', 'i');
+        }) };
+}
+
+/** A video tile's line with its view count as Settings › Screens › Views on tiles has it: with its word ("20K views"), the
+ * number alone, or gone. The count is the last part of the line that is one, with its word or without; a line with none
+ * stays as it is. named: a line that starts with the channel's name, which is no count where it stands alone */
+export function viewsLine(line: string, named?: boolean): string {
+    var way = prefs().tileViews;
+    var parts = line.split(BETWEEN);
+    if (named && parts.length < 2) {
+        return line;
+    }
+    var rules = viewRules || (viewRules = makeViewRules());
+    for (var i = parts.length - 1; i >= 0; i -= 2) {
+        var part = parts[i].replace(MARKS, '').trim();
+        var count = rules.bare.test(part) ? part : '';
+        var worded: RegExpExecArray | null = null;
+        for (var j = 0; j < rules.worded.length && !count && !worded; j++) {
+            worded = rules.worded[j].exec(part);
+        }
+        if (!count && !worded) {
+            continue;
+        }
+        if (way === 'hidden') {
+            parts.splice(Math.max(0, i - 1), 2);
+        } else if (way === 'number') {
+            parts[i] = count || worded![1] || part;
+        } else if (count) {
+            // (a shortened count takes the form of a round thousand or million)
+            parts[i] = trn(VIEWS, /^[\d.,\s]+$/.test(count) ? +count.replace(/\D/g, '') : rules.millions.test(count) ? 1e6 : 1000, count);
+        }
+        return parts.join('');
+    }
+    return line;
 }

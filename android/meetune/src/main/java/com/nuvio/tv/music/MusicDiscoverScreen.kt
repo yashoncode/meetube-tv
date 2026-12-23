@@ -50,7 +50,7 @@ internal fun MusicDiscoverScreen(
             item(key = "discover-header") {
                 Column(Modifier.padding(horizontal = 26.dp)) {
                     Text(
-                        text = stringResource(R.string.music_discover_title),
+                        text = stringResource(R.string.music_tab_discover),
                         color = MusicPalette.text,
                         fontFamily = MusicDisplay,
                         fontSize = 30.sp,

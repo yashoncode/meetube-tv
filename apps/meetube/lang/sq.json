@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "edhe Prapa në një video që luhet e hap",
   "News": "Lajme",
   "Info bar text": "Teksti i shiritit të informacionit",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Sa të patejdukshëm janë kanali, shikimet dhe mosha mbi një video në luajtësin e MeeTube, si dhe koha pranë shiritit"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Sa të patejdukshëm janë kanali, shikimet dhe mosha mbi një video në luajtësin e MeeTube, si dhe koha pranë shiritit",
+  "The ones shown under a video. Play and Settings always are": "Ata që shfaqen nën një video. Luaj dhe Cilësimet shfaqen gjithmonë",
+  "Views on tiles": "Shikimet në pllaka",
+  "With the word": "Me fjalën",
+  "Number only": "Vetëm numri",
+  "{1} view|{1} views": "{1} shikim|{1} shikime"
 }

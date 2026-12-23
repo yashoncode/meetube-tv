@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "Atrás nun vídeo en reprodución tamén o abre",
   "News": "Novas",
   "Info bar text": "Texto da barra de información",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Canto de opacos se ven a canle, as visualizacións e a antigüidade sobre un vídeo no reprodutor de MeeTube, e o tempo xunto á barra"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Canto de opacos se ven a canle, as visualizacións e a antigüidade sobre un vídeo no reprodutor de MeeTube, e o tempo xunto á barra",
+  "The ones shown under a video. Play and Settings always are": "Os que se mostran debaixo dun vídeo. Reproducir e Configuración móstranse sempre",
+  "Views on tiles": "Visualizacións nas fichas",
+  "With the word": "Coa palabra",
+  "Number only": "Só o número",
+  "{1} view|{1} views": "{1} visualización|{1} visualizacións|{1} de visualizacións"
 }

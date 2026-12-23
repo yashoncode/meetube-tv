@@ -1396,5 +1396,10 @@
   "New playlist": "Nieuwe playlist",
   "Saved to {1}": "Opgeslagen in {1}",
   "Info bar text": "Tekst van de infobalk",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Hoe dekkend het kanaal, de weergaven en de leeftijd boven een video in de MeeTube-speler zijn, en de tijd naast de balk"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Hoe dekkend het kanaal, de weergaven en de leeftijd boven een video in de MeeTube-speler zijn, en de tijd naast de balk",
+  "The ones shown under a video. Play and Settings always are": "De knoppen die onder een video staan. Afspelen en Instellingen staan er altijd",
+  "Views on tiles": "Weergaven op tegels",
+  "With the word": "Met het woord",
+  "Number only": "Alleen het getal",
+  "{1} view|{1} views": "{1} weergave|{1} weergaven"
 }

@@ -1364,5 +1364,10 @@
   "Downloading version {1}: {2}%": "ورژن {1} ڈاؤن لوڈ ہو رہا ہے: {2}%",
   "News": "خبریں",
   "Info bar text": "معلوماتی بار کا متن",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube کے پلیئر میں ویڈیو کے اوپر چینل، ویوز اور عمر، اور بار کے ساتھ والا وقت کتنا گہرا دکھائی دے"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube کے پلیئر میں ویڈیو کے اوپر چینل، ویوز اور عمر، اور بار کے ساتھ والا وقت کتنا گہرا دکھائی دے",
+  "The ones shown under a video. Play and Settings always are": "ویڈیو کے نیچے دکھائے جانے والے بٹن۔ چلائیں اور ترتیبات ہمیشہ دکھائے جاتے ہیں",
+  "Views on tiles": "ٹائلوں پر ملاحظات",
+  "With the word": "لفظ کے ساتھ",
+  "Number only": "صرف تعداد",
+  "{1} view|{1} views": "{1} ملاحظہ|{1} ملاحظات"
 }

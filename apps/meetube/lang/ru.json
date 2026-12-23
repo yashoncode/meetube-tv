@@ -1396,5 +1396,10 @@
   "New playlist": "Новый плейлист",
   "Saved to {1}": "Сохранено в «{1}»",
   "Info bar text": "Текст информационной панели",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Насколько непрозрачны канал, просмотры и давность над видео в плеере MeeTube, а также время рядом со шкалой"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Насколько непрозрачны канал, просмотры и давность над видео в плеере MeeTube, а также время рядом со шкалой",
+  "The ones shown under a video. Play and Settings always are": "Те, что показаны под видео. «Воспроизвести» и «Настройки» показаны всегда",
+  "Views on tiles": "Просмотры на плитках",
+  "With the word": "Со словом",
+  "Number only": "Только число",
+  "{1} view|{1} views": "{1} просмотр|{1} просмотра|{1} просмотров"
 }

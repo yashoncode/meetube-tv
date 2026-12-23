@@ -8,8 +8,13 @@
         <item quantity="one">"%1$d Titel"</item>
         <item quantity="other">"%1$d Titel"</item>
     </plurals>
+    <string name="action_back">Zurück</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="action_close">Schließen</string>
+    <string name="auth_email_signing_in">Anmeldung läuft\u2026</string>
+    <string name="meetune_account_in_meetube">MeeTune verwendet das Konto, mit dem du in MeeTube TV angemeldet bist.</string>
+    <string name="meetune_open_meetube">MeeTube TV öffnen</string>
+    <string name="meetune_sign_in_in_meetube">Melde dich in MeeTube TV an und öffne MeeTune dann erneut.</string>
     <string name="music_account_add">Weiteres Konto hinzufügen</string>
     <string name="music_account_close">Kontobereich schließen</string>
     <string name="music_account_current">"Aktuell"</string>
@@ -43,7 +48,6 @@
     <string name="music_discover_radar">"Radar freigeben"</string>
     <string name="music_discover_radar_sub">"Die neuesten Alben und Singles der Künstler, die Sie spielen"</string>
     <string name="music_discover_subtitle">"Für Sie neue Musik, ausgewählt aus dem, was Sie lieben"</string>
-    <string name="music_discover_title">"Entdecken"</string>
     <string name="music_discover_weekly">"Entdecken Sie Weekly"</string>
     <string name="music_discover_weekly_sub">"Ihr wöchentliches Mixtape mit frischer Musik – jede Woche neu"</string>
     <string name="music_done">"Fertig"</string>
@@ -67,8 +71,9 @@
     <string name="music_drive_signin_not_started">"Google hat die Anmeldung nicht gestartet."</string>
     <string name="music_drive_upload_failed">"%1$d Titel hochgeladen; %2$d ist fehlgeschlagen."</string>
     <string name="music_drive_uploaded">"%1$d Titel auf Google Drive hochgeladen."</string>
+    <string name="music_enter_login">Gib deinen Benutzernamen und dein Passwort ein.</string>
     <string name="music_error_category">"Diese Kategorie konnte nicht geöffnet werden."</string>
-    <string name="music_error_explore">"Explore konnte nicht geladen werden."</string>
+    <string name="music_error_explore">"Stöbern konnte nicht geladen werden."</string>
     <string name="music_error_library">"Ihre Musikbibliothek konnte nicht geladen werden."</string>
     <string name="music_error_limiting">"YouTube Music schränkt Anfragen vorübergehend ein. Warten Sie ein paar Minuten und versuchen Sie es dann erneut."</string>
     <string name="music_error_load">"Deine Musik konnte nicht geladen werden."</string>
@@ -405,21 +410,39 @@
     <string name="music_settings_detail_lyrics_speed">"Songtext und Fortschritt folgen der Geschwindigkeit."</string>
     <string name="music_settings_detail_radio">"Startet einen Radio-Mix, wenn die Warteschlange endet."</string>
     <string name="music_settings_detail_skip_silence">"Überspringt lange stille Passagen in einem Titel."</string>
+    <string name="music_settings_detail_volume_boost">Spielt Musik lauter ab, ohne Verzerrung.</string>
     <string name="music_settings_download_quality">Download-Qualität</string>
     <string name="music_settings_downloads_mobile">"Downloads können mobile Daten verwenden."</string>
     <string name="music_settings_downloads_wait">"Downloads warten auf ein ungetaktetes Netzwerk."</string>
     <string name="music_settings_equalizer">Equalizer</string>
+    <string name="music_settings_equalizer_bass">Bass</string>
+    <string name="music_settings_equalizer_flat">Neutral</string>
+    <string name="music_settings_equalizer_rock">Rock</string>
+    <string name="music_settings_equalizer_vocal">Gesang</string>
+    <string name="music_settings_fade">Überblendung %1$d s</string>
+    <string name="music_settings_gapless">Gapless</string>
     <string name="music_settings_hint">MIT LINKS / RECHTS ÄNDERN</string>
     <string name="music_settings_keep_playing">Musik weiter abspielen</string>
+    <string name="music_settings_minutes">%1$d Min.</string>
     <string name="music_settings_pauses_after">"Pausiert die Wiedergabe nach der gewählten Zeit."</string>
     <string name="music_settings_pauses_in">"Pausiert in %1$s."</string>
     <string name="music_settings_playback_speed">Wiedergabegeschwindigkeit</string>
+    <string name="music_settings_quality_high">Hoch</string>
+    <string name="music_settings_quality_high_detail">Beste verfügbare</string>
+    <string name="music_settings_quality_low">Niedrig</string>
+    <string name="music_settings_quality_low_detail">~96 kbit/s · spart Daten</string>
+    <string name="music_settings_quality_medium">Mittel</string>
+    <string name="music_settings_quality_new_downloads">%1$s · gilt für neue Downloads.</string>
     <string name="music_settings_screen_title">Musik-Einstellungen</string>
+    <string name="music_settings_section_playback">Wiedergabe</string>
+    <string name="music_settings_section_sound">Ton</string>
+    <string name="music_settings_section_timer">Timer</string>
     <string name="music_settings_skip_silence">Stille überspringen</string>
     <string name="music_settings_sleep_timer">Einschlaftimer</string>
     <string name="music_settings_subtitle">Wiedergabe, Ton, Downloads und Timer</string>
     <string name="music_settings_track_transition">Titelübergang</string>
     <string name="music_settings_unsupported">"Auf diesem Gerät nicht unterstützt; die Auswahl wird gemerkt."</string>
+    <string name="music_settings_volume_boost">Lautstärkeverstärkung</string>
     <string name="music_settings_wifi_only">Nur WLAN</string>
     <string name="music_share_choose_track">"Titel wählen"</string>
     <string name="music_share_download">"Herunterladen"</string>
@@ -460,7 +483,9 @@
     <string name="music_sources_is_off">"%1$s ist aus."</string>
     <string name="music_sources_is_on">"%1$s ist an."</string>
     <string name="music_sources_lossless_needed">"Übersprungen: Diese Quelle benötigt HDMI-, USB- oder Kabelausgabe."</string>
+    <string name="music_sources_lossless_none">Der aktuelle Ausgang kann kein verlustfreies Audio übertragen</string>
     <string name="music_sources_lossless_only">"Diese Quelle wird nur bei einer verlustfreien Ausgabe verwendet."</string>
+    <string name="music_sources_lossless_via">Verlustfrei-fähiger Ausgang: %1$s</string>
     <string name="music_sources_no_answer">"Das Addon hat nicht geantwortet."</string>
     <string name="music_sources_none_added">"Keine hinzugefügt"</string>
     <string name="music_sources_none_help">"Fügen Sie einen Katalog hinzu, der das BitChord-Addon-Protokoll unterstützt; seine Titel erscheinen zuerst in der Musiksuche."</string>
@@ -468,6 +493,9 @@
     <string name="music_sources_none_title">"Noch keine Quellen"</string>
     <string name="music_sources_off">"Aus"</string>
     <string name="music_sources_on">"An"</string>
+    <string name="music_sources_output_dock">Dock</string>
+    <string name="music_sources_output_usb">USB-Audio</string>
+    <string name="music_sources_output_wired">kabelgebundener Ausgang</string>
     <string name="music_sources_paste_url_first">"Fügen Sie zuerst die Addon-URL ein."</string>
     <string name="music_sources_prefer_help">"Wenn ein YouTube-Titel startet, sucht MeeTune in Ihren Addons nach demselben Titel, Künstler und derselben Länge. Ohne sichere Übereinstimmung wird YouTube normal abgespielt."</string>
     <string name="music_sources_prefer_off_subtitle">"YouTube wird zuerst abgespielt; Addons werden nur in Suchergebnissen verwendet."</string>
@@ -520,6 +548,7 @@
     <string name="music_spotify_sign_in">"Melden Sie sich bei Spotify an"</string>
     <string name="music_spotify_sign_in_expired">"Die Spotify-Anmeldung ist abgelaufen. Verknüpfen Sie das Konto erneut."</string>
     <string name="music_spotify_start_failed">"„Der Spotify-Link konnte nicht gestartet werden.“"</string>
+    <string name="music_spotify_sync_result">Hinzugefügt: %1$d Lieblingssongs und %2$d Playlist-Titel aus %3$d Spotify-Playlists.</string>
     <string name="music_spotify_syncing">"„Spotify wird synchronisiert…“"</string>
     <string name="music_spotify_timeout">"Zeitüberschreitung bei der Spotify-Anmeldung. Klicken Sie auf „Abbrechen“ und versuchen Sie es erneut."</string>
     <string name="music_spotify_track_progress">"%1$s: %2$d von %3$d…"</string>
@@ -527,7 +556,7 @@
     <string name="music_spotify_waiting">"„Warten auf Spotify-Anmeldung.“"</string>
     <string name="music_spotify_waiting_qr">"Warten auf Spotify…"</string>
     <string name="music_tab_discover">Entdecken</string>
-    <string name="music_tab_explore">Entdecken</string>
+    <string name="music_tab_explore">Stöbern</string>
     <string name="music_tab_home">Startseite</string>
     <string name="music_tab_library">Bibliothek</string>
     <string name="music_tab_local">Lokal</string>
@@ -547,6 +576,8 @@
     <string name="music_waiting_for_phone">"Warten auf dein Telefon."</string>
     <string name="music_webdav_connect">"Server verbinden"</string>
     <string name="music_webdav_connect_button">"Verbinden"</string>
+    <string name="music_webdav_counts">Ordner: %1$d · %2$s</string>
+    <string name="music_webdav_folder">Ordner</string>
     <string name="music_webdav_help">"Gib die URL der Sammlung und die Zugangsdaten ein. Dateien werden direkt vom Server gestreamt; nichts wird hochgeladen."</string>
     <string name="music_webdav_no_files">"Keine Musikdateien in diesem Ordner."</string>
     <string name="music_webdav_save_changes">"Änderungen speichern"</string>
@@ -556,5 +587,8 @@
     <string name="music_youtube_music_limited">"„YouTube Music schränkt Anfragen vorübergehend ein. Warten Sie ein paar Minuten und synchronisieren Sie dann erneut. Die bereits hinzugefügten Titel sind sicher.“"</string>
     <string name="nav_search">Suchen</string>
     <string name="plugin_test_btn">Test</string>
+    <string name="sentry_turn_off">Ausschalten</string>
+    <string name="sentry_turn_on">Einschalten</string>
+    <string name="tracking_status_connected">Verbunden</string>
     <string name="web_btn_remove">Remove</string>
 </resources>

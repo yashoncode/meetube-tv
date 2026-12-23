@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "i-Emuva kuvidiyo edlalayo nayo iyasivula",
   "News": "Izindaba",
   "Info bar text": "Umbhalo webha yolwazi",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Ukuthi isiteshi, ukubukwa kanye neminyaka ngaphezu kwevidiyo kusidlali se-MeeTube kuqine kangakanani, kanye nesikhathi eceleni kwebha"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Ukuthi isiteshi, ukubukwa kanye neminyaka ngaphezu kwevidiyo kusidlali se-MeeTube kuqine kangakanani, kanye nesikhathi eceleni kwebha",
+  "The ones shown under a video. Play and Settings always are": "Lezo eziboniswa ngaphansi kwevidiyo. Dlala ne-Amasethingi kuhlala kuboniswa",
+  "Views on tiles": "Ukubukwa kumathayili",
+  "With the word": "Negama",
+  "Number only": "Inombolo kuphela",
+  "{1} view|{1} views": "Ukubukwa okungu-{1}"
 }

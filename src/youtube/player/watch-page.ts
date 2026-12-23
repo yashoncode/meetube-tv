@@ -300,16 +300,17 @@ export class WatchPage {
         };
         /** The usable test of a button the viewer can take away (Settings > Screens > Player buttons: its id there) */
         var kept = function (id: string, usable?: () => boolean): () => boolean {
-            return function () { return prefs().playerButtons.indexOf(id) >= 0 && (!usable || usable()); };
+            return function () { return prefs().watchButtons.indexOf(id) >= 0 && (!usable || usable()); };
         };
         this.channelAt = this.buttons.count;
         add(left, channelButton, function () { self.actions.channel((self.info as WatchInfo).channelPage as Page); }, kept('channel', has('channelPage')));
         add(left, h('div', 'by-watch-button by-watch-pill', tr('Description')), function () { self.descriptionPanel(); }, kept('description'));
         add(left, this.subscribeButton, function () { self.subscribe(); }, kept('subscribe', has('subscribe')));
-        add(center, icon('previous', 'by-watch-button by-watch-icon'), function () { self.actions.previous(); });
+        add(center, icon('previous', 'by-watch-button by-watch-icon'), function () { self.actions.previous(); }, kept('previous'));
         this.playAt = this.buttons.count;
         add(center, this.playButton, function () { self.actions.toggle(); });
-        add(center, icon('next', 'by-watch-button by-watch-icon'), function () { self.actions.next(); }, function () { return !!self.actions.nextVideo(); });
+        add(center, icon('next', 'by-watch-button by-watch-icon'), function () { self.actions.next(); },
+            kept('next', function () { return !!self.actions.nextVideo(); }));
         add(center, icon('playlist', 'by-watch-button by-watch-icon'), function () { self.actions.playlist(); }, function () {
             return !!self.playlist && prefs().listDown === 'button';
         });

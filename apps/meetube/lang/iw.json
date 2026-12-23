@@ -1364,5 +1364,10 @@
   "Downloading version {1}: {2}%": "גרסה {1} בהורדה: {2}%",
   "News": "חדשות",
   "Info bar text": "טקסט סרגל המידע",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "עד כמה אטומים הערוץ, הצפיות והגיל מעל הסרטון בנגן של MeeTube, וגם הזמן שליד הסרגל"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "עד כמה אטומים הערוץ, הצפיות והגיל מעל הסרטון בנגן של MeeTube, וגם הזמן שליד הסרגל",
+  "The ones shown under a video. Play and Settings always are": "הלחצנים שמוצגים מתחת לסרטון. הפעלה והגדרות מוצגים תמיד",
+  "Views on tiles": "צפיות על המשבצות",
+  "With the word": "עם המילה",
+  "Number only": "המספר בלבד",
+  "{1} view|{1} views": "צפייה אחת|{1} צפיות|{1} צפיות"
 }

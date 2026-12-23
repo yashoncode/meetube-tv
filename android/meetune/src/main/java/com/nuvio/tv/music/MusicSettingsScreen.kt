@@ -44,6 +44,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -74,6 +75,8 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
     val playback by MusicPlayer.state.collectAsState()
     val firstFocus = remember { FocusRequester() }
     val windowInfo = LocalWindowInfo.current
+    val off = stringResource(R.string.music_sources_off)
+    val offOn = listOf(off, stringResource(R.string.music_sources_on))
 
     LaunchedEffect(Unit) {
         MusicSettings.init(context)
@@ -135,12 +138,12 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
                 contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                item(key = "playback-label") { SettingsSection("Playback") }
+                item(key = "playback-label") { SettingsSection(stringResource(R.string.music_settings_section_playback)) }
                 item(key = "audio-quality") {
                     SettingsSelector(
                         title = stringResource(R.string.music_settings_audio_quality),
-                        detail = audioQuality.detail,
-                        options = MusicAudioQuality.entries.map { it.label },
+                        detail = stringResource(audioQuality.detailRes),
+                        options = MusicAudioQuality.entries.map { stringResource(it.labelRes) },
                         selectedIndex = MusicAudioQuality.entries.indexOf(audioQuality),
                         onSelect = { MusicPlayer.setAudioQuality(MusicAudioQuality.entries[it]) },
                         modifier = Modifier.focusRequester(firstFocus)
@@ -150,7 +153,7 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
                     SettingsSelector(
                         title = stringResource(R.string.music_settings_autoplay),
                         detail = stringResource(R.string.music_settings_detail_radio),
-                        options = listOf("Off", "On"),
+                        options = offOn,
                         selectedIndex = if (autoplay) 1 else 0,
                         onSelect = { MusicPlayer.setAutoplay(it == 1) }
                     )
@@ -167,7 +170,11 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
                     SettingsSelector(
                         title = stringResource(R.string.music_settings_track_transition),
                         detail = stringResource(R.string.music_settings_detail_gapless),
-                        options = listOf("Gapless", "Fade 2s", "Fade 4s"),
+                        options = listOf(
+                            stringResource(R.string.music_settings_gapless),
+                            stringResource(R.string.music_settings_fade, 2),
+                            stringResource(R.string.music_settings_fade, 4)
+                        ),
                         selectedIndex = when (fadeSeconds) {
                             2 -> 1
                             4 -> 2
@@ -182,13 +189,13 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
                     SettingsSelector(
                         title = stringResource(R.string.music_settings_skip_silence),
                         detail = stringResource(R.string.music_settings_detail_skip_silence),
-                        options = listOf("Off", "On"),
+                        options = offOn,
                         selectedIndex = if (skipSilence) 1 else 0,
                         onSelect = { MusicPlayer.setSkipSilence(it == 1) }
                     )
                 }
 
-                item(key = "sound-label") { SettingsSection("Sound") }
+                item(key = "sound-label") { SettingsSection(stringResource(R.string.music_settings_section_sound)) }
                 val speeds = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
                 item(key = "playback-speed") {
                     SettingsSelector(
@@ -207,7 +214,7 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
                         } else {
                             stringResource(R.string.music_settings_unsupported)
                         },
-                        options = MusicEqualizerPreset.entries.map { it.label },
+                        options = MusicEqualizerPreset.entries.map { stringResource(it.labelRes) },
                         selectedIndex = MusicEqualizerPreset.entries.indexOf(equalizerPreset),
                         onSelect = { MusicPlayer.setEqualizerPreset(MusicEqualizerPreset.entries[it]) }
                     )
@@ -216,18 +223,21 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
                     SettingsSelector(
                         title = stringResource(R.string.music_settings_volume_boost),
                         detail = stringResource(R.string.music_settings_detail_volume_boost),
-                        options = MusicSettings.volumeBoosts.map { if (it == 100) "Off" else "$it %" },
+                        options = MusicSettings.volumeBoosts.map { if (it == 100) off else "$it %" },
                         selectedIndex = MusicSettings.volumeBoosts.indexOf(volumeBoost),
                         onSelect = { MusicSettings.setVolumeBoost(MusicSettings.volumeBoosts[it]) }
                     )
                 }
 
-                item(key = "downloads-label") { SettingsSection("Downloads") }
+                item(key = "downloads-label") { SettingsSection(stringResource(R.string.music_downloads_title)) }
                 item(key = "download-quality") {
                     SettingsSelector(
                         title = stringResource(R.string.music_settings_download_quality),
-                        detail = "${downloadQuality.detail} · applies to new downloads.",
-                        options = MusicAudioQuality.entries.map { it.label },
+                        detail = stringResource(
+                            R.string.music_settings_quality_new_downloads,
+                            stringResource(downloadQuality.detailRes)
+                        ),
+                        options = MusicAudioQuality.entries.map { stringResource(it.labelRes) },
                         selectedIndex = MusicAudioQuality.entries.indexOf(downloadQuality),
                         onSelect = { MusicSettings.setDownloadQuality(MusicAudioQuality.entries[it]) }
                     )
@@ -240,13 +250,13 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
                         } else {
                             stringResource(R.string.music_settings_downloads_mobile)
                         },
-                        options = listOf("Off", "On"),
+                        options = offOn,
                         selectedIndex = if (wifiOnlyDownloads) 1 else 0,
                         onSelect = { MusicSettings.setWifiOnlyDownloads(it == 1) }
                     )
                 }
 
-                item(key = "timer-label") { SettingsSection("Timer") }
+                item(key = "timer-label") { SettingsSection(stringResource(R.string.music_settings_section_timer)) }
                 val timerOptions = listOf<Int?>(null, 15, 30, 45, 60, 90)
                 val remaining = playback.sleepTimerRemainingMs
                 item(key = "sleep-timer") {
@@ -257,7 +267,7 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
                         } else {
                             stringResource(R.string.music_settings_pauses_after)
                         },
-                        options = timerOptions.map { if (it == null) "Off" else "${it}m" },
+                        options = timerOptions.map { if (it == null) off else stringResource(R.string.music_settings_minutes, it) },
                         selectedIndex = timerOptions.indexOf(playback.sleepTimerMinutes)
                             .coerceAtLeast(0),
                         onSelect = { MusicPlayer.setSleepTimer(timerOptions[it]) }
@@ -271,7 +281,7 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
 @Composable
 private fun SettingsSection(title: String) {
     Text(
-        text = title.uppercase(),
+        text = title.uppercase(LocalConfiguration.current.locales[0]),
         color = MusicPalette.accent,
         fontSize = 10.sp,
         letterSpacing = 1.8.sp,

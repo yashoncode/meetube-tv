@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "arī Atpakaļ atskaņotā video to atver",
   "News": "Ziņas",
   "Info bar text": "Informācijas joslas teksts",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Cik necaurspīdīgi MeeTube atskaņotājā virs videoklipa ir kanāls, skatījumi un vecums, kā arī laiks blakus joslai"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Cik necaurspīdīgi MeeTube atskaņotājā virs videoklipa ir kanāls, skatījumi un vecums, kā arī laiks blakus joslai",
+  "The ones shown under a video. Play and Settings always are": "Tās, kas redzamas zem videoklipa. Atskaņot un Iestatījumi ir redzamas vienmēr",
+  "Views on tiles": "Skatījumi uz flīzēm",
+  "With the word": "Ar vārdu",
+  "Number only": "Tikai skaitlis",
+  "{1} view|{1} views": "{1} skatījumu|{1} skatījums|{1} skatījumi"
 }

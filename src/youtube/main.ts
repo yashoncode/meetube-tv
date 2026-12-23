@@ -1267,8 +1267,9 @@ function unstand(view: Screen): void {
     }
 }
 
-/** Takes view out of sight: standing by if it can (the one longest so is let go past STANDING_MAX), else hidden */
-function setBy(view: Screen): void {
+/** Takes view out of sight: standing by if it can (the one longest so is let go past STANDING_MAX), else hidden.
+ * Whether it stands by */
+function setBy(view: Screen): boolean {
     unstand(view);
     if (!view.standBy) {
         view.hide();
@@ -1277,7 +1278,9 @@ function setBy(view: Screen): void {
         while (standing.length > STANDING_MAX) {
             (standing.shift() as Screen).hide();
         }
+        return true;
     }
+    return false;
 }
 
 /** Hides every screen standing by: now, or (ms) once that time has passed with no other call */
@@ -1319,8 +1322,9 @@ function neighboursBy(): void {
                 clearTimeout(neighboursTimer);
                 neighboursTimer = setTimeout(neighboursBy, NEIGHBOURS_MS) as unknown as number;
             } else {
-                drew = true;
-                setBy(view);
+                // (one without rows draws nothing and never stands by: counted as drawn, two of them beside the focus
+                // had this run every NEIGHBOURS_MS for as long as it rested there, issue #69)
+                drew = setBy(view);
             }
         } else if (!view && hasRows(r.id)) {
             // (one timer, whichever of the two is not built: buildNeighbour builds one and comes back here)

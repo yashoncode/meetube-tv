@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "ijro etilayotgan videoda Orqaga ham uni ochadi",
   "News": "Yangiliklar",
   "Info bar text": "Axborot chizig‘i matni",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube pleyerida video ustidagi kanal, ko‘rishlar va yosh hamda chiziq yonidagi vaqt qanchalik shaffofmas bo‘lishi"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube pleyerida video ustidagi kanal, ko‘rishlar va yosh hamda chiziq yonidagi vaqt qanchalik shaffofmas bo‘lishi",
+  "The ones shown under a video. Play and Settings always are": "Video ostida ko‘rsatiladigan tugmalar. Ijro qilish va Sozlamalar doim ko‘rsatiladi",
+  "Views on tiles": "Plitkalarda ko‘rishlar",
+  "With the word": "So‘zi bilan",
+  "Number only": "Faqat son",
+  "{1} view|{1} views": "{1} ko‘rish"
 }

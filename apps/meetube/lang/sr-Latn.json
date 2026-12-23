@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "Nazad u videu koji se reprodukuje ga takođe otvara",
   "News": "Vesti",
   "Info bar text": "Tekst informativne trake",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Koliko su neprozirni kanal, pregledi i starost iznad videa u MeeTube plejeru, kao i vreme pored trake"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Koliko su neprozirni kanal, pregledi i starost iznad videa u MeeTube plejeru, kao i vreme pored trake",
+  "The ones shown under a video. Play and Settings always are": "Ona koja se prikazuju ispod video snimka. Pusti i Podešavanja se uvek prikazuju",
+  "Views on tiles": "Pregledi na pločicama",
+  "With the word": "Sa rečju",
+  "Number only": "Samo broj",
+  "{1} view|{1} views": "{1} pregled|{1} pregleda|{1} pregleda"
 }

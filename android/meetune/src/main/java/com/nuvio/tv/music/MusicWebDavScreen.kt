@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import androidx.compose.ui.draw.clip
@@ -104,7 +105,7 @@ internal fun MusicWebDavScreen(
         error = null
         MusicWebDav.list(context, browseUrl).fold(
             onSuccess = { entries = it },
-            onFailure = { error = it.message ?: "Couldn't read that folder." }
+            onFailure = { error = it.message ?: context.getString(R.string.music_navidrome_connect_failed) }
         )
         loading = false
     }
@@ -384,7 +385,11 @@ private fun WebDavBrowser(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${entries.count { it.isDirectory }} folders · ${audio.size} tracks",
+                text = stringResource(
+                    R.string.music_webdav_counts,
+                    entries.count { it.isDirectory },
+                    pluralStringResource(R.plurals.music_track_count, audio.size, audio.size)
+                ),
                 color = MusicPalette.textMuted,
                 fontSize = 11.sp
             )
@@ -473,13 +478,13 @@ private fun WebDavRow(entry: WebDavEntry, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = if (entry.isDirectory) "Folder" else formatDownloadBytes(entry.size),
+                text = if (entry.isDirectory) stringResource(R.string.music_webdav_folder) else formatDownloadBytes(entry.size),
                 color = MusicPalette.textMuted,
                 fontSize = 10.sp
             )
         }
         Text(
-            text = if (entry.isDirectory) "Open" else "Play",
+            text = stringResource(if (entry.isDirectory) R.string.music_p2_open else R.string.music_play),
             color = MusicPalette.textSecondary,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold
@@ -574,10 +579,11 @@ private fun webDavSong(entry: WebDavEntry): Song = Song(
     localUri = entry.url
 )
 
+@Composable
 private fun folderLabel(url: String, rootUrl: String): String {
-    if (url == rootUrl) return "Music library"
+    if (url == rootUrl) return stringResource(R.string.music_tab_library)
     val decoded = runCatching { java.net.URLDecoder.decode(url, "UTF-8") }.getOrDefault(url)
-    return decoded.trimEnd('/').substringAfterLast('/').ifBlank { "Folder" }
+    return decoded.trimEnd('/').substringAfterLast('/').ifBlank { stringResource(R.string.music_webdav_folder) }
 }
 
 private fun parentUrl(url: String): String {

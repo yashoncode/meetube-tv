@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "Atgal leidžiamame vaizdo įraše jį taip pat atidaro",
   "News": "Naujienos",
   "Info bar text": "Informacijos juostos tekstas",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kiek nepermatomi MeeTube grotuve virš vaizdo įrašo rodomi kanalas, peržiūros ir amžius bei laikas šalia juostos"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kiek nepermatomi MeeTube grotuve virš vaizdo įrašo rodomi kanalas, peržiūros ir amžius bei laikas šalia juostos",
+  "The ones shown under a video. Play and Settings always are": "Tie, kurie rodomi po vaizdo įrašu. Leisti ir Nustatymai rodomi visada",
+  "Views on tiles": "Peržiūros ant plytelių",
+  "With the word": "Su žodžiu",
+  "Number only": "Tik skaičius",
+  "{1} view|{1} views": "{1} peržiūra|{1} peržiūros|{1} peržiūrų"
 }

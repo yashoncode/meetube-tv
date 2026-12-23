@@ -1396,5 +1396,10 @@
   "New playlist": "Nuova playlist",
   "Saved to {1}": "Salvato in {1}",
   "Info bar text": "Testo della barra informazioni",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Quanto sono opachi il canale, le visualizzazioni e l'età sopra un video nel player di MeeTube, e il tempo accanto alla barra"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Quanto sono opachi il canale, le visualizzazioni e l'età sopra un video nel player di MeeTube, e il tempo accanto alla barra",
+  "The ones shown under a video. Play and Settings always are": "Quelli mostrati sotto un video. Riproduci e Impostazioni sono sempre visibili",
+  "Views on tiles": "Visualizzazioni sui riquadri",
+  "With the word": "Con la parola",
+  "Number only": "Solo il numero",
+  "{1} view|{1} views": "{1} visualizzazione|{1} visualizzazioni|{1} di visualizzazioni"
 }

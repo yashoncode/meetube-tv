@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import android.util.Log
 import com.music.bitchord.data.model.Song
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.R
+import com.nuvio.tv.core.util.withAppLocale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -108,13 +110,13 @@ object MusicScrobbler {
             val secret = BuildConfig.LASTFM_SECRET.trim()
             if (apiKey.isBlank() || secret.isBlank()) {
                 return@withContext Result.failure(
-                    IllegalStateException("Last.fm login isn't configured for this build.")
+                    IllegalStateException(context.withAppLocale().getString(R.string.music_integrations_lastfm_unavailable))
                 )
             }
             val name = username.trim()
             if (name.isBlank() || password.isBlank()) {
                 return@withContext Result.failure(
-                    IllegalArgumentException("Enter your Last.fm username and password.")
+                    IllegalArgumentException(context.withAppLocale().getString(R.string.music_enter_login))
                 )
             }
             runCatching {

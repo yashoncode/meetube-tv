@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "Tilbake i en video som spilles, åpner den også",
   "News": "Nyheter",
   "Info bar text": "Tekst i infolinjen",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Hvor ugjennomsiktige kanalen, visningene og alderen over en video i MeeTubes avspiller er, og tiden ved linjen"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Hvor ugjennomsiktige kanalen, visningene og alderen over en video i MeeTubes avspiller er, og tiden ved linjen",
+  "The ones shown under a video. Play and Settings always are": "De som vises under en video. Spill av og Innstillinger vises alltid",
+  "Views on tiles": "Visninger på fliser",
+  "With the word": "Med ordet",
+  "Number only": "Bare tallet",
+  "{1} view|{1} views": "{1} visning|{1} visninger"
 }

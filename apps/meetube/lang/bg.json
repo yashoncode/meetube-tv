@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "Назад във видео, което се възпроизвежда, също го отваря",
   "News": "Новини",
   "Info bar text": "Текст на информационната лента",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Колко плътни са каналът, гледанията и възрастта над видеоклипа в плейъра на MeeTube, както и времето до лентата"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Колко плътни са каналът, гледанията и възрастта над видеоклипа в плейъра на MeeTube, както и времето до лентата",
+  "The ones shown under a video. Play and Settings always are": "Тези, които се показват под видеоклипа. „Пускане“ и „Настройки“ се показват винаги",
+  "Views on tiles": "Гледания на плочките",
+  "With the word": "С думата",
+  "Number only": "Само числото",
+  "{1} view|{1} views": "{1} гледане|{1} гледания"
 }

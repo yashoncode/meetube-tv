@@ -424,8 +424,10 @@ object MusicSpotifyWebSync {
                 onSuccess = { totals ->
                     _state.value = SpotifyWebSyncState(
                         busy = false,
-                        result = "Added ${totals.liked} liked songs and ${totals.added} playlist " +
-                            "tracks from ${totals.playlists} Spotify playlists."
+                        result = app.withAppLocale().getString(
+                            R.string.music_spotify_sync_result,
+                            totals.liked, totals.added, totals.playlists
+                        )
                     )
                 },
                 onFailure = { error ->

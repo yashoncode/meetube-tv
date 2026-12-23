@@ -175,11 +175,8 @@ class TooltipPopup {
                 outParams.y = yBelow;
             }
         } else {
-            if (yBelow + tooltipHeight <= mTmpDisplayFrame.height()) {
-                outParams.y = yBelow;
-            } else {
-                outParams.y = yAbove;
-            }
+            // MEETUBE: always below, up against the screen's end where it is short: above, it covered the seek bar
+            outParams.y = Math.min(yBelow, mTmpDisplayFrame.height() - tooltipHeight);
         }
     }
 

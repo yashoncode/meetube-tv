@@ -1499,5 +1499,10 @@
   "Voice search": "Wyszukiwanie głosowe",
   "Search listens at once, for a remote whose microphone button does nothing here. From a video, the video closes first.": "Wyszukiwanie od razu słucha, dla pilota, którego przycisk mikrofonu tu nie działa. Z filmu najpierw zamyka film.",
   "Info bar text": "Tekst paska informacji",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Krycie nazwy kanału, wyświetleń i daty nad filmem w odtwarzaczu MeeTube oraz czasu przy pasku"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Krycie nazwy kanału, wyświetleń i daty nad filmem w odtwarzaczu MeeTube oraz czasu przy pasku",
+  "The ones shown under a video. Play and Settings always are": "Te, które widać pod filmem. Odtwórz i Ustawienia są zawsze widoczne",
+  "Views on tiles": "Wyświetlenia na kafelkach",
+  "With the word": "Ze słowem",
+  "Number only": "Tylko liczba",
+  "{1} view|{1} views": "{1} wyświetlenie|{1} wyświetlenia|{1} wyświetleń"
 }

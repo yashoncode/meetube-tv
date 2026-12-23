@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "bideo bat erreproduzitzen ari denean Atzera-k ere irekitzen du",
   "News": "Albisteak",
   "Info bar text": "Informazio-barraren testua",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Zenbaterainoko opakuak diren MeeTube-ren erreproduzigailuan bideoaren gaineko kanala, ikustaldiak eta adina, eta barraren ondoko denbora"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Zenbaterainoko opakuak diren MeeTube-ren erreproduzigailuan bideoaren gaineko kanala, ikustaldiak eta adina, eta barraren ondoko denbora",
+  "The ones shown under a video. Play and Settings always are": "Bideo baten azpian agertzen direnak. Erreproduzitu eta Ezarpenak beti agertzen dira",
+  "Views on tiles": "Ikustaldiak lauzetan",
+  "With the word": "Hitzarekin",
+  "Number only": "Zenbakia soilik",
+  "{1} view|{1} views": "ikustaldi {1}|{1} ikustaldi"
 }

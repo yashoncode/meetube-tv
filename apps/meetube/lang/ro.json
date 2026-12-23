@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "Înapoi într-un videoclip redat îl deschide și el",
   "News": "Știri",
   "Info bar text": "Textul barei de informații",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Cât de opace sunt canalul, vizionările și vechimea deasupra unui videoclip în playerul MeeTube, precum și timpul de lângă bară"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Cât de opace sunt canalul, vizionările și vechimea deasupra unui videoclip în playerul MeeTube, precum și timpul de lângă bară",
+  "The ones shown under a video. Play and Settings always are": "Cele afișate sub un videoclip. Redă și Setări sunt afișate mereu",
+  "Views on tiles": "Vizionări pe plăci",
+  "With the word": "Cu cuvântul",
+  "Number only": "Doar numărul",
+  "{1} view|{1} views": "{1} vizionare|{1} vizionări|{1} de vizionări"
 }

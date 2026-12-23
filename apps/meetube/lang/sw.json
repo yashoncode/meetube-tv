@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "Nyuma kwenye video inayocheza pia hukifungua",
   "News": "Habari",
   "Info bar text": "Maandishi ya upau wa taarifa",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Jinsi chaneli, idadi ya kutazamwa na umri vilivyo juu ya video kwenye kichezaji cha MeeTube vinavyoonekana bila uwazi, pamoja na muda ulio kando ya upau"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Jinsi chaneli, idadi ya kutazamwa na umri vilivyo juu ya video kwenye kichezaji cha MeeTube vinavyoonekana bila uwazi, pamoja na muda ulio kando ya upau",
+  "The ones shown under a video. Play and Settings always are": "Vile vinavyoonyeshwa chini ya video. Cheza na Mipangilio huonyeshwa kila wakati",
+  "Views on tiles": "Mara za kutazamwa kwenye vigae",
+  "With the word": "Pamoja na neno",
+  "Number only": "Nambari pekee",
+  "{1} view|{1} views": "Imetazamwa mara {1}"
 }

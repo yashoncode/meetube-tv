@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "Til baka í myndskeiði í spilun opnar hann líka",
   "News": "Fréttir",
   "Info bar text": "Texti upplýsingastiku",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Hversu ógegnsæ rásin, áhorfin og aldurinn yfir vídeói í spilara MeeTube eru, og tíminn við stikuna"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Hversu ógegnsæ rásin, áhorfin og aldurinn yfir vídeói í spilara MeeTube eru, og tíminn við stikuna",
+  "The ones shown under a video. Play and Settings always are": "Þeir sem birtast undir myndskeiði. Spila og Stillingar birtast alltaf",
+  "Views on tiles": "Áhorf á reitum",
+  "With the word": "Með orðinu",
+  "Number only": "Aðeins talan",
+  "{1} view|{1} views": "{1} áhorf"
 }

@@ -155,10 +155,10 @@ object MusicPhoneSetup {
             MusicPhoneTarget.SPOTIFY -> {
                 val playlist = fields.optString("playlist").trim()
                 if (playlist.isBlank()) {
-                    Result.failure(IllegalArgumentException("Paste a Spotify playlist link."))
+                    Result.failure(IllegalArgumentException(app.withAppLocale().getString(R.string.music_integrations_paste_spotify_link)))
                 } else {
                     _state.update {
-                        it.copy(progress = "Reading playlist…", error = null, result = null)
+                        it.copy(progress = app.withAppLocale().getString(R.string.music_integrations_reading_playlist), error = null, result = null)
                     }
                     scope.launch {
                         MusicSpotifyImport.import(
@@ -166,7 +166,7 @@ object MusicPhoneSetup {
                             playlist,
                             onProgress = { done, total ->
                                 _state.update {
-                                    it.copy(progress = "Matched $done of $total tracks…")
+                                    it.copy(progress = app.withAppLocale().getString(R.string.music_integrations_matched_tracks, done, total))
                                 }
                             }
                         ).fold(
@@ -175,8 +175,10 @@ object MusicPhoneSetup {
                                     it.copy(
                                         connected = true,
                                         progress = null,
-                                        result = "Imported ${result.imported} of " +
-                                            "${result.total} tracks into “${result.playlistName}”."
+                                        result = app.withAppLocale().getString(
+                                            R.string.music_integrations_imported_tracks,
+                                            result.imported, result.total, result.playlistName
+                                        )
                                     )
                                 }
                                 handler.postDelayed({ closeServer() }, 15_000L)
@@ -185,7 +187,7 @@ object MusicPhoneSetup {
                                 _state.update {
                                     it.copy(
                                         progress = null,
-                                        error = error.message ?: "The playlist couldn't be imported."
+                                        error = error.message ?: app.withAppLocale().getString(R.string.music_integrations_import_failed)
                                     )
                                 }
                             }

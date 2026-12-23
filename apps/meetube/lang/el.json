@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "και το Πίσω σε βίντεο που παίζει το ανοίγει",
   "News": "Ειδήσεις",
   "Info bar text": "Κείμενο γραμμής πληροφοριών",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Πόσο αδιαφανή είναι το κανάλι, οι προβολές και η ηλικία πάνω από ένα βίντεο στο πρόγραμμα αναπαραγωγής του MeeTube, καθώς και ο χρόνος δίπλα στη γραμμή"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Πόσο αδιαφανή είναι το κανάλι, οι προβολές και η ηλικία πάνω από ένα βίντεο στο πρόγραμμα αναπαραγωγής του MeeTube, καθώς και ο χρόνος δίπλα στη γραμμή",
+  "The ones shown under a video. Play and Settings always are": "Αυτά που εμφανίζονται κάτω από ένα βίντεο. Τα κουμπιά «Αναπαραγωγή» και «Ρυθμίσεις» εμφανίζονται πάντα",
+  "Views on tiles": "Προβολές στα πλακίδια",
+  "With the word": "Με τη λέξη",
+  "Number only": "Μόνο ο αριθμός",
+  "{1} view|{1} views": "{1} προβολή|{1} προβολές"
 }

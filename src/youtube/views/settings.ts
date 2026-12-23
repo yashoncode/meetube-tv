@@ -19,8 +19,8 @@
 // for new versions, in a build that checks). Clearing a history asks first, with YouTube's question.
 
 import { Centring, fitImg, h, keepCentredIn, measureCentring, setShown, setSrc, setText, toggleClass, translate } from '../core/dom.js';
-import { language, LANGUAGES, setLanguage, tr } from '../core/i18n.js';
-import { KEY } from '../core/keys.js';
+import { language, LANGUAGES, setLanguage, tr, trn } from '../core/i18n.js';
+import { KEY, restMs } from '../core/keys.js';
 import { holding, takesPointer } from '../core/pointer.js';
 import { android, foundOnNetwork } from '../core/platform.js';
 import { cardsShown, hasHomeCards } from '../api/home-cards.js';
@@ -33,7 +33,7 @@ import { noted } from '../core/problems.js';
 import { storageRefused } from '../core/store.js';
 import { dayMonth, localClock } from '../core/time.js';
 import { aiDue, hiddenTotal, listMeta, reportName } from '../api/aislist.js';
-import { shortCount } from '../api/dislikes.js';
+import { shortCount, VIEWS } from '../api/dislikes.js';
 import { View } from '../core/view.js';
 import { AccountGroup, AccountSetting, historySettings } from '../api/account-settings.js';
 import { Ask } from '../api/feed.js';
@@ -656,9 +656,12 @@ function audioLanguage(more: (pref: LanguagePref) => void): Setting {
 /** The value of a list's Off (several: none of its choices set) */
 var NONE = '';
 
+/** A held Up or Down draws the right side once it rested this long (ms; repeats come ~50-100 apart) */
+var PANEL_REST_MS = 150;
+
 /** The prefs that are lists of choices, each set by itself (several) */
 type ListPref = 'skip' | 'dearrowOptions' | 'listButtons' | 'hideHome' | 'hideSubs' | 'hideSearch' | 'hideChannel' | 'hideLater' | 'hideRelated' |
-    'homeRows' | 'keywordsIn' | 'autoHide' | 'playerButtons';
+    'homeRows' | 'keywordsIn' | 'autoHide' | 'watchButtons';
 
 /** An app pref listing several choices, each turned on and off by itself; offNote: an Off first (with that note) that sets
  * none of them (set while none is; chosen again then, the default ones are set again); then: called after a choice */
@@ -1756,11 +1759,13 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                     { value: 60, name: '60 %', note: tr('as YouTube\'s TV app') }
                 ]),
             // (issue #58; the watch page takes it as it shows next)
-            several(tr('Player buttons'), tr('The ones shown under a video. Previous, Play, Next and Settings always are'), pic('clear_watch_history'), 'playerButtons', function () {
+            several(tr('Player buttons'), tr('The ones shown under a video. Play and Settings always are'), pic('clear_watch_history'), 'watchButtons', function () {
                 return [
                     { value: 'channel', name: tr('Channel'), note: '' },
                     { value: 'description', name: tr('Description'), note: '' },
                     { value: 'subscribe', name: tr('Subscribe'), note: '' },
+                    { value: 'previous', name: tr('Previous video'), note: '' },
+                    { value: 'next', name: tr('Next video'), note: '' },
                     { value: 'volume', name: tr('Sound'), note: '' },
                     { value: 'like', name: tr('Like'), note: '' },
                     { value: 'dislike', name: tr('Dislike'), note: '' },
@@ -1822,6 +1827,12 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 { value: '', name: tr('Off'), note: tr('it ends in dots') },
                 { value: 'unfold', name: tr('Unfold'), note: tr('all of it shows at once, on more lines') },
                 { value: 'scroll', name: tr('Scroll'), note: tr('it glides to its end and back') }
+            ]),
+            // (the screens draw their rows again as they show next: api/filters.ts stampedOn; the player's with its next video)
+            pref(tr('Views on tiles'), tr('The channel, views and age under a tile'), pic('send_feedback'), 'tileViews', [
+                { value: 'word', name: tr('With the word'), note: trn(VIEWS, 20000, shortCount(20000)) },
+                { value: 'number', name: tr('Number only'), note: shortCount(20000) },
+                { value: 'hidden', name: tr('Hidden'), note: '' }
             ]),
             tr('Playlist page')
         ] as (Setting | string)[]).concat(listPage(), homeScreen()) },
@@ -2228,6 +2239,7 @@ export class SettingsView implements View {
     /** The right side's drawing waiting for the next frame (a step through the categories: the left and the middle show
      * first; on the TV that halved a step's time) */
     private panelFrame = 0;
+    private panelTimer = 0;
     /** Subtitles' "More languages" picker (built on first open); takes the keys while open */
     private languages: LanguagePicker | null = null;
     /** The page a custom logo's address, the home screen name or a colour's code is typed on (built on first open);
@@ -3018,6 +3030,9 @@ export class SettingsView implements View {
         });
         if (this.setting() === this.drawn) {
             this.drawButtons();
+        } else if (this.place !== 'choices' && restMs(PANEL_REST_MS)) {
+            // (a key held or tapped fast: drawn at every step, the right side held the list up, issue #69)
+            this.panelSoon(restMs(PANEL_REST_MS));
         } else if (this.place === 'categories') {
             this.panelSoon();
         } else {
@@ -3089,9 +3104,16 @@ export class SettingsView implements View {
         }
     }
 
-    /** Draws the right side in the next frame, for the setting focused then */
-    private panelSoon(): void {
+    /** Draws the right side in the next frame (ms: once that long passed with no other call), for the setting focused
+     * then */
+    private panelSoon(ms?: number): void {
         var self = this;
+        clearTimeout(this.panelTimer);
+        this.panelTimer = 0;
+        if (ms) {
+            this.panelTimer = setTimeout(function () { self.panelSoon(); }, ms) as unknown as number;
+            return;
+        }
         if (!this.panelFrame) {
             this.panelFrame = requestAnimationFrame(function () {
                 self.panelFrame = 0;
@@ -3104,7 +3126,9 @@ export class SettingsView implements View {
 
     /** Draws the right side now if it waits for a frame */
     private panelNow(): void {
-        if (this.panelFrame) {
+        if (this.panelFrame || this.panelTimer) {
+            clearTimeout(this.panelTimer);
+            this.panelTimer = 0;
             cancelAnimationFrame(this.panelFrame);
             this.panelFrame = 0;
             if (this.setting() !== this.drawn) {

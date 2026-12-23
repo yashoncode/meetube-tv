@@ -26,6 +26,21 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
 
+## Unreleased
+
+### New
+
+- **Player buttons** can hide the previous video and next video buttons too. The remote's own keys and autoplay still work.
+- **Views on tiles**: the number under a video now says what it counts, "20K views" and not just "20K". Settings, Screens can go back to the number only or hide it.
+
+### Fixed
+
+- **MeeTune's settings in your language**: values such as High, On, Off and Gapless are translated too, not only the names beside them.
+- **MeeTune's tabs**: Discover and Explore had the same name in Polish, German, Dutch, Turkish and Arabic. Each has its own now.
+- Settings no longer stutters while you hold Up or Down on slower TVs, and the sidebar no longer keeps the TV busy while the focus rests on it (#69).
+- Legacy: a player button's name shows below the button, it covered the seek bar.
+- Legacy: the row of topics on Home always ends in a round edge, with no topic cut in half.
+
 ## 2.1.1
 
 > **Church live streams play, and the clock is back**<br>

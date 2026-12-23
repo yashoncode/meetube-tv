@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "재생 중인 동영상에서 뒤로를 눌러도 열립니다",
   "News": "뉴스",
   "Info bar text": "정보 표시줄 텍스트",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube 플레이어에서 동영상 위의 채널, 조회수, 게시 시기와 표시줄 옆 시간의 불투명도"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube 플레이어에서 동영상 위의 채널, 조회수, 게시 시기와 표시줄 옆 시간의 불투명도",
+  "The ones shown under a video. Play and Settings always are": "동영상 아래에 표시되는 버튼입니다. 재생 및 설정 버튼은 항상 표시됩니다",
+  "Views on tiles": "타일의 조회수",
+  "With the word": "단어와 함께",
+  "Number only": "숫자만",
+  "{1} view|{1} views": "조회수 {1}회"
 }

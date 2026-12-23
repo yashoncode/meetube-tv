@@ -1364,5 +1364,10 @@
   "Downloading version {1}: {2}%": "กำลังดาวน์โหลดเวอร์ชัน {1}: {2}%",
   "News": "ข่าว",
   "Info bar text": "ข้อความในแถบข้อมูล",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "ความทึบของชื่อช่อง ยอดดู และระยะเวลาที่โพสต์บนวิดีโอในเพลเยอร์ของ MeeTube รวมถึงเวลาข้างแถบ"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "ความทึบของชื่อช่อง ยอดดู และระยะเวลาที่โพสต์บนวิดีโอในเพลเยอร์ของ MeeTube รวมถึงเวลาข้างแถบ",
+  "The ones shown under a video. Play and Settings always are": "ปุ่มที่แสดงใต้วิดีโอ เล่นและการตั้งค่าจะแสดงเสมอ",
+  "Views on tiles": "ยอดดูบนไทล์",
+  "With the word": "พร้อมคำกำกับ",
+  "Number only": "เฉพาะตัวเลข",
+  "{1} view|{1} views": "การดู {1} ครั้ง"
 }

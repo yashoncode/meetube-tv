@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "«Назад» падчас прайгравання відэа таксама адкрывае яго",
   "News": "Навіны",
   "Info bar text": "Тэкст інфапанэлі",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Наколькі непразрыстыя канал, прагляды і даўнасць над відэа ў прайгравальніку MeeTube, а таксама час побач са шкалой"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Наколькі непразрыстыя канал, прагляды і даўнасць над відэа ў прайгравальніку MeeTube, а таксама час побач са шкалой",
+  "The ones shown under a video. Play and Settings always are": "Тыя, што паказваюцца пад відэа. «Прайграць» і «Налады» паказваюцца заўсёды",
+  "Views on tiles": "Прагляды на плітках",
+  "With the word": "Са словам",
+  "Number only": "Толькі лічба",
+  "{1} view|{1} views": "{1} прагляд|{1} прагляды|{1} праглядаў"
 }

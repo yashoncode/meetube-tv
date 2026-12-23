@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "binubuksan din ito ng Bumalik sa video na nagpe-play",
   "News": "Balita",
   "Info bar text": "Text ng info bar",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Gaano kalinaw ang channel, views at edad sa ibabaw ng video sa player ng MeeTube, at ang oras sa tabi ng bar"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Gaano kalinaw ang channel, views at edad sa ibabaw ng video sa player ng MeeTube, at ang oras sa tabi ng bar",
+  "The ones shown under a video. Play and Settings always are": "Ang mga ipinapakita sa ilalim ng video. Palaging ipinapakita ang I-play at Mga Setting",
+  "Views on tiles": "Mga view sa mga tile",
+  "With the word": "Kasama ang salita",
+  "Number only": "Numero lang",
+  "{1} view|{1} views": "{1} view|{1} na view"
 }

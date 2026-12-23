@@ -37,6 +37,7 @@
 // a slow device draws in one frame (ui/theme.ts applySlides); on by default.
 // longTitles: a title too long for its tile, on the tile the focus rests on (issue #31; ui/long-title.ts): 'unfold' (on
 // more lines), 'scroll' (it glides to its end and back) or '' (it ends in dots); off by default.
+// tileViews: a tile's view count: 'word' ("20K views"), 'number' ("20K", as YouTube's TV app) or 'hidden' (api/dislikes.ts viewsLine).
 // chaptersPause: the video pauses while its chapters are picked from (Up in the app's player); off by default (it plays on).
 // quickJumps: a jump in a video lands in a window of its own, as a start does (player/dash.ts narrow).
 // keyboard: the keyboard Search and Settings' text boxes open with: 'app' (MeeTube's) or 'tv' (the TV's own, or Android's:
@@ -76,8 +77,8 @@
 // barTime: the time beside the player's bar for a video (Settings › Screens › Time in the bar, player/osd.ts timeText):
 // 'length' (where it is and its length), 'remaining' (and its time still to play, with a minus), 'left' (and how long
 // it plays on at its speed) or 'ends' (and the time of day it ends at that speed).
-// playerButtons: the watch page's buttons that show (Settings > Screens > Player buttons, issue #58: PLAYER_BUTTONS); Previous,
-// play-pause, Next and Settings always do.
+// watchButtons: the watch page's buttons that show (Settings > Screens > Player buttons, issue #58: PLAYER_BUTTONS);
+// play-pause and Settings always do.
 // backTwice: Back on the picture asks for a second Back before it closes the video (issue #52); off by default.
 // frameRate: the screen's refresh rate follows the video's (Android; issue #56): 'tv' as the TV's own setting says
 // (Android 12 on), 'on' always, 'off' never.
@@ -163,7 +164,7 @@ export interface Prefs {
     bufferSize: number;
     frameRate: 'tv' | 'on' | 'off';
     backTwice: boolean;
-    playerButtons: string[];
+    watchButtons: string[];
     /** The look Home is shown in (one of the looks' ids; '': the look the app has: ui/theme.ts homeScreen) */
     homeLook: string;
     /** Home in a video on the whole screen keeps it playing in a small window (the Android app, where the device has one) */
@@ -338,6 +339,8 @@ export interface Prefs {
     slides: boolean;
     /** A title too long for its tile, shown whole once the focus rests on it: 'unfold', 'scroll', or '' not (ui/long-title.ts) */
     longTitles: string;
+    /** The view count on a tile: 'word', 'number' or 'hidden' (api/dislikes.ts viewsLine) */
+    tileViews: string;
     /** The video pauses while its chapter row is open (player/own-player.ts openChapters) */
     chaptersPause: boolean;
     /** The keyboard Search and Settings' text boxes open with: 'app' (MeeTube's) or 'tv' (the device's own, where it brings
@@ -663,17 +666,17 @@ var OSD_TEXTS = [100, 85, 60];
 /** volumeBoost's choices (%): 150 from the start (the owner's wish, 2026-12-20: louder by default) */
 export var BOOSTS = [100, 150, 200, 300];
 /** The watch page's buttons that can be taken away, in its order (player/watch-page.ts) */
-export var PLAYER_BUTTONS = ['channel', 'description', 'subscribe', 'volume', 'like', 'dislike', 'comments', 'save', 'chat', 'subtitles', 'mini'];
+export var PLAYER_BUTTONS = ['channel', 'description', 'subscribe', 'previous', 'next', 'volume', 'like', 'dislike', 'comments', 'save', 'chat', 'subtitles', 'mini'];
 
 /** The name AiSList's reports go under while the viewer typed none (Settings › Add-ons › AiSList): no one's, saying
  * MeeTube sent it (AiSList's extension sends what its user types there, "Anonymous" by its anonymous setting). Written
  * here alone: api/aislist.ts reportName falls back to it, Settings shows it from there */
 export var AI_NAME = 'anonymous-meetube-user';
 
-var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, volumeBoost: 150, bufferSize: 1, frameRate: 'tv', backTwice: false, playerButtons: PLAYER_BUTTONS, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionText: '', captionBack: '', captionLine: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
+var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, volumeBoost: 150, bufferSize: 1, frameRate: 'tv', backTwice: false, watchButtons: PLAYER_BUTTONS, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionText: '', captionBack: '', captionLine: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
     listLayout: 'stage', listPreview: 'sound', listAutoplay: true, listNumbers: 'charts', listDetails: true, listButtons: ['play', 'shuffle', 'repeat', 'save', 'shortcut'],
     listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'right', videoClockBar: true, videoClockEnds: false, barTime: 'length', osdText: 100, homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
-    homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], cleanPicture: false, slides: true, longTitles: '', chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
+    homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], cleanPicture: false, slides: true, longTitles: '', tileViews: 'word', chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
     progressBar: '', progressLoaded: '', signColour: '', signColour2: '', signColour3: '', playerPanels: '', whoLook: 'dark', subsLayout: '', tileSizes: '', subsRelevant: true, videoFit: '', logo: 'default', lookLogo: '', lookSign: '', homeIcon: 'default', homeName: '', homeColor: '', dearrow: '', aiList: '', aiMaybe: '', aiLabel: '', aiInSubs: false, aiChannels: [], aiNever: [], aiName: '', aiReport: false,
     dearrowOptions: ['thumbnails', 'frames', 'tidy'], keyboardRecent: [], colourRecent: [], shortcuts: SHORTCUTS,
     screenOff: 'iris', castWakes: false, screenWake: 'any', dimAfter: 1, dimLevel: 70, versionCheck: 'notify',
@@ -828,8 +831,13 @@ export function prefs(): Prefs {
     if (['tv', 'on', 'off'].indexOf(stored.frameRate as string) < 0) {
         delete stored.frameRate;
     }
-    if (!(stored.playerButtons instanceof Array)) {
-        delete stored.playerButtons;
+    // The watch page's buttons were kept as playerButtons while Previous and Next always showed: both stay in a list from then
+    if (stored.watchButtons === undefined && stored.playerButtons instanceof Array) {
+        stored.watchButtons = stored.playerButtons.concat(['previous', 'next']);
+    }
+    delete stored.playerButtons;
+    if (!(stored.watchButtons instanceof Array)) {
+        delete stored.watchButtons;
     }
     // (a margin not offered: the default)
     if (MARGINS.indexOf(stored.autoHideLeft as number) < 0) {

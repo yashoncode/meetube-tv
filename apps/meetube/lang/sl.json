@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "tudi Nazaj v predvajanem videu ga odpre",
   "News": "Novice",
   "Info bar text": "Besedilo informacijske vrstice",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kako prekrivni so kanal, ogledi in starost nad videoposnetkom v MeeTubejevem predvajalniku ter čas ob vrstici"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kako prekrivni so kanal, ogledi in starost nad videoposnetkom v MeeTubejevem predvajalniku ter čas ob vrstici",
+  "The ones shown under a video. Play and Settings always are": "Tisti, ki so prikazani pod videoposnetkom. Predvajaj in Nastavitve sta vedno prikazana",
+  "Views on tiles": "Ogledi na ploščicah",
+  "With the word": "Z besedo",
+  "Number only": "Samo število",
+  "{1} view|{1} views": "{1} ogled|{1} ogleda|{1} ogledi|{1} ogledov"
 }

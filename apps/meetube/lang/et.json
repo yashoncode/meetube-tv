@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "ka Tagasi mängivas videos avab selle",
   "News": "Uudised",
   "Info bar text": "Teaberiba tekst",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kui läbipaistmatult on MeeTube pleieris video kohal näha kanal, vaatamised ja vanus ning aeg riba kõrval"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kui läbipaistmatult on MeeTube pleieris video kohal näha kanal, vaatamised ja vanus ning aeg riba kõrval",
+  "The ones shown under a video. Play and Settings always are": "Need, mida video all näidatakse. Esita ja Seaded on alati näha",
+  "Views on tiles": "Vaatamised paanidel",
+  "With the word": "Koos sõnaga",
+  "Number only": "Ainult arv",
+  "{1} view|{1} views": "{1} vaatamine|{1} vaatamist"
 }

@@ -1390,5 +1390,10 @@
   "Back in a playing video opens it too": "播放影片時按返回鍵也會開啟",
   "News": "新聞",
   "Info bar text": "資訊列文字",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube 播放器中影片上方的頻道、觀看次數和發佈時間，以及進度列旁時間的不透明度"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube 播放器中影片上方的頻道、觀看次數和發佈時間，以及進度列旁時間的不透明度",
+  "The ones shown under a video. Play and Settings always are": "影片下方顯示的按鈕。「播放」和「設定」一律顯示",
+  "Views on tiles": "圖塊上的收看次數",
+  "With the word": "連文字",
+  "Number only": "只顯示數字",
+  "{1} view|{1} views": "收看次數：{1} 次"
 }

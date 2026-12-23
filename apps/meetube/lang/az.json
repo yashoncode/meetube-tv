@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "oynayan videoda Geri də onu açır",
   "News": "Xəbərlər",
   "Info bar text": "Məlumat zolağının mətni",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube pleyerində videonun üzərindəki kanal, baxış sayı və yaşın, həmçinin zolağın yanındakı vaxtın nə qədər qeyri-şəffaf görünməsi"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube pleyerində videonun üzərindəki kanal, baxış sayı və yaşın, həmçinin zolağın yanındakı vaxtın nə qədər qeyri-şəffaf görünməsi",
+  "The ones shown under a video. Play and Settings always are": "Videonun altında göstərilənlər. Oxut və Ayarlar həmişə göstərilir",
+  "Views on tiles": "Kafellərdə baxış sayı",
+  "With the word": "Sözlə birlikdə",
+  "Number only": "Yalnız rəqəm",
+  "{1} view|{1} views": "{1} baxış"
 }

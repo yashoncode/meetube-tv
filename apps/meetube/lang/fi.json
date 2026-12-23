@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "myös Takaisin toistuvassa videossa avaa sen",
   "News": "Uutiset",
   "Info bar text": "Tietopalkin teksti",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kuinka peittävinä kanava, katselukerrat ja ikä näkyvät videon päällä MeeTuben soittimessa, sekä aika palkin vieressä"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kuinka peittävinä kanava, katselukerrat ja ikä näkyvät videon päällä MeeTuben soittimessa, sekä aika palkin vieressä",
+  "The ones shown under a video. Play and Settings always are": "Videon alla näkyvät painikkeet. Toista ja Asetukset näkyvät aina",
+  "Views on tiles": "Katselut ruuduissa",
+  "With the word": "Sanan kanssa",
+  "Number only": "Vain luku",
+  "{1} view|{1} views": "{1} katselukerta|{1} katselukertaa"
 }

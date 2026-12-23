@@ -105,7 +105,8 @@ function stampedOn(screen: FilterScreen | ''): (keyof Prefs)[] {
     var names = STAMPED[screen];
     if (!names) {
         // (AiSList's settings on every screen: those that hide nothing still mark, aiMark)
-        names = STAMPED[screen] = ['shorts', 'shortsOn', 'aiList', 'aiMaybe', 'aiLabel', 'aiChannels', 'aiNever'];
+        // (nor does tileViews hide any: the tiles' lines are written with it, api/dislikes.ts viewsLine)
+        names = STAMPED[screen] = ['shorts', 'shortsOn', 'aiList', 'aiMaybe', 'aiLabel', 'aiChannels', 'aiNever', 'tileViews'];
         if (!screen) {
             return names;
         }

@@ -48,9 +48,7 @@ public final class HomeChipPresenter extends Presenter {
                 grid.setRowHeight(Math.round((segment ? 46 : 38) * density));
                 grid.setClipToPadding(true); // MEETUBE: chips past the clock pill are cut at the row's end padding
                 grid.setClipChildren(true);
-                if (segment) {
-                    grid.addItemDecoration(new SegmentTrack(density));
-                }
+                grid.addItemDecoration(new SegmentTrack(density, segment));
                 applyChipPadding(holder);
             }
 
@@ -106,15 +104,18 @@ public final class HomeChipPresenter extends Presenter {
         return !MainUIData.instance(view.getContext()).isHomeChipPillsEnabled();
     }
 
-    /** MEETUBE: one glass track behind the chips, rounded at the first and last chip. */
+    /** MEETUBE: keeps chips cut by the row's ends out of sight, so none shows half a label or a square edge, and draws
+     * one glass track behind the rest (segment), rounded at the first and last chip in sight. */
     private static final class SegmentTrack extends RecyclerView.ItemDecoration {
         private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF mRect = new RectF();
         private final int mPad;
+        private final boolean mSegment;
 
-        SegmentTrack(float density) {
-            mPad = Math.round(4 * density);
+        SegmentTrack(float density, boolean segment) {
+            mSegment = segment;
+            mPad = segment ? Math.round(4 * density) : 0;
             mFill.setColor(0x1AFFFFFF);
             mStroke.setColor(0x33FFFFFF);
             mStroke.setStyle(Paint.Style.STROKE);
@@ -134,21 +135,31 @@ public final class HomeChipPresenter extends Presenter {
                 return;
             }
             RecyclerView.LayoutManager lm = parent.getLayoutManager();
+            int start = parent.getPaddingLeft(), end = parent.getWidth() - parent.getPaddingRight();
             float left = Float.MAX_VALUE, right = -Float.MAX_VALUE, top = 0, bottom = 0;
             for (int i = 0; i < parent.getChildCount(); i++) {
                 View child = parent.getChildAt(i);
+                float x = child.getTranslationX();
+                // the focused one stays: it is being scrolled into sight (1px: rounding)
+                boolean whole = child.getLeft() + x >= start - 1 && child.getRight() + x <= end + 1 || child.hasFocus();
+                child.setAlpha(whole ? 1 : 0);
+                if (!whole) {
+                    continue;
+                }
                 left = Math.min(left, lm.getDecoratedLeft(child) + child.getTranslationX());
                 right = Math.max(right, lm.getDecoratedRight(child) + child.getTranslationX());
                 top = child.getTop();
                 bottom = child.getBottom();
             }
+            left = Math.max(left, start);
+            right = Math.min(right, end);
+            if (!mSegment || left >= right) {
+                return;
+            }
             float radius = (bottom - top) / 2f;
             mRect.set(left + 0.5f, top + 0.5f, right - 0.5f, bottom - 0.5f);
-            canvas.save();
-            canvas.clipRect(parent.getPaddingLeft(), 0, parent.getWidth() - parent.getPaddingRight(), parent.getHeight());
             canvas.drawRoundRect(mRect, radius, radius, mFill);
             canvas.drawRoundRect(mRect, radius, radius, mStroke);
-            canvas.restore();
         }
     }
 

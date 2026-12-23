@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "тоглож буй видеонд Буцах ч мөн нээнэ",
   "News": "Мэдээ",
   "Info bar text": "Мэдээллийн зурвасын бичвэр",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube-ийн тоглуулагчид видео дээрх суваг, үзэлт, хугацаа болон зурвасын хажуудах цаг хэр тод харагдах"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube-ийн тоглуулагчид видео дээрх суваг, үзэлт, хугацаа болон зурвасын хажуудах цаг хэр тод харагдах",
+  "The ones shown under a video. Play and Settings always are": "Видеоны доор харагдах товчнууд. Тоглуулах болон Тохиргоо үргэлж харагдана",
+  "Views on tiles": "Хавтан дээрх үзэлт",
+  "With the word": "Үгтэй нь",
+  "Number only": "Зөвхөн тоо",
+  "{1} view|{1} views": "{1} үзэлт"
 }

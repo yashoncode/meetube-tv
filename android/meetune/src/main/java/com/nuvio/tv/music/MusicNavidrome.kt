@@ -3,6 +3,8 @@ package com.nuvio.tv.music
 import android.content.Context
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.durationMillis
+import com.nuvio.tv.R
+import com.nuvio.tv.core.util.withAppLocale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -94,11 +96,14 @@ object MusicNavidrome {
     /** Tests the server, then stores only the derived token and salt. */
     fun connect(context: Context, url: String, username: String, password: String): Result<Unit> {
         val app = context.applicationContext
-        val base = normalizeUrl(url)
+        val base = normalizeUrl(app, url)
             .getOrElse { return Result.failure(it) }
         val user = username.trim()
-        if (user.isBlank()) return Result.failure(IllegalArgumentException("Enter a username."))
-        if (password.isBlank()) return Result.failure(IllegalArgumentException("Enter a password."))
+        if (user.isBlank() || password.isBlank()) {
+            return Result.failure(
+                IllegalArgumentException(app.withAppLocale().getString(R.string.music_enter_login))
+            )
+        }
         val salt = newSalt()
         val token = md5(password + salt)
         val candidate = NavidromeConfig(base, user, token, salt)
@@ -308,11 +313,11 @@ object MusicNavidrome {
         return songs
     }
 
-    private fun normalizeUrl(raw: String): Result<String> {
+    private fun normalizeUrl(context: Context, raw: String): Result<String> {
         val trimmed = raw.trim().trimEnd('/')
         if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
             return Result.failure(
-                IllegalArgumentException("The server URL must start with http:// or https://.")
+                IllegalArgumentException(context.withAppLocale().getString(R.string.music_webdav_url_error))
             )
         }
         return Result.success(trimmed)

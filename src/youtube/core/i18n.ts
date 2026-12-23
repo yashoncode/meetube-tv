@@ -143,16 +143,17 @@ export function tr(text: string, a?: string | number, b?: string | number, c?: s
 
 /** text for a count n (a whole number) in the chosen language, {1} replaced by n: its table's forms, separated by |,
  * in the order of Unicode CLDR's plural categories the language has (pluralForm), the one n takes; English and a
- * language with one form, as written */
-export function trn(text: string, n: number): string {
+ * language with one form, as written. shown: the count as it is written, where that is not n ("20K") */
+export function trn(text: string, n: number, shown?: string): string {
     var forms = (table[text] || text).split('|');
-    return (table[text] ? MARK : '') + forms[forms.length > 1 ? Math.min(forms.length - 1, pluralForm(code, n, forms.length)) : 0].replace(/\{1\}/g, String(n));
+    return (table[text] ? MARK : '') + forms[forms.length > 1 ? Math.min(forms.length - 1, pluralForm(code, n, forms.length)) : 0].replace(/\{1\}/g, shown || String(n));
 }
 
 /** Which of count forms a whole number n takes in language c, by Unicode CLDR's plural rules (cardinal), its forms in
  * the order of its categories: one, two, few, many, other where it has them; Latvian zero, one, other; Arabic all six
  * (zero, one, two, few for …03 to …10, many for …11 to …99, other); Hebrew one, two, other; Persian, Hindi and Bengali
- * count 0 with one, as French; Thai has one form */
+ * count 0 with one, as French; Thai has one form. A third form in Spanish, Catalan, Galician, French, Italian and
+ * Portuguese: the millions' ("1,2 M de vues") */
 export function pluralForm(c: string, n: number, count: number): number {
     var ten = n % 10;
     var hundred = n % 100;
@@ -166,6 +167,11 @@ export function pluralForm(c: string, n: number, count: number): number {
     }
     if (count >= 3) {
         switch (c) {
+            case 'es': case 'ca': case 'gl': case 'fr': case 'it': case 'pt': case 'pt-PT':
+                if (n >= 1e6) {
+                    return 2;
+                }
+                break;
             case 'iw':
                 return n === 1 ? 0 : n === 2 ? 1 : 2;
             case 'ru': case 'uk': case 'be': case 'sr': case 'sr-Latn': case 'hr': case 'bs':

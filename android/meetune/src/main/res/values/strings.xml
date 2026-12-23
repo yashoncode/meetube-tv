@@ -45,7 +45,6 @@
     <string name="music_discover_radar">"Release Radar"</string>
     <string name="music_discover_radar_sub">"The latest albums and singles from artists you play"</string>
     <string name="music_discover_subtitle">"Music that's new to you, picked from what you love"</string>
-    <string name="music_discover_title">"Discover"</string>
     <string name="music_discover_weekly">"Discover Weekly"</string>
     <string name="music_discover_weekly_sub">"Your weekly mixtape of fresh music — new every week"</string>
     <string name="music_done">"Done"</string>
@@ -69,6 +68,7 @@
     <string name="music_drive_signin_not_started">"Google didn't start the sign-in."</string>
     <string name="music_drive_upload_failed">"Uploaded %1$d tracks; %2$d failed."</string>
     <string name="music_drive_uploaded">"Uploaded %1$d tracks to Google Drive."</string>
+    <string name="music_enter_login">Enter your username and password.</string>
     <string name="music_error_category">"Couldn't open this category."</string>
     <string name="music_error_explore">"Couldn't load Explore."</string>
     <string name="music_error_library">"Couldn't load your music library."</string>
@@ -412,12 +412,29 @@
     <string name="music_settings_downloads_mobile">"Downloads can use mobile data."</string>
     <string name="music_settings_downloads_wait">"Downloads wait for an unmetered network."</string>
     <string name="music_settings_equalizer">Equalizer</string>
+    <string name="music_settings_equalizer_bass">Bass</string>
+    <string name="music_settings_equalizer_flat">Flat</string>
+    <string name="music_settings_equalizer_rock">Rock</string>
+    <string name="music_settings_equalizer_vocal">Vocal</string>
+    <string name="music_settings_fade">Fade %1$ds</string>
+    <string name="music_settings_gapless">Gapless</string>
     <string name="music_settings_hint">LEFT / RIGHT TO CHANGE</string>
     <string name="music_settings_keep_playing">Keep music playing</string>
+    <string name="music_settings_minutes">%1$dm</string>
     <string name="music_settings_pauses_after">"Pauses playback after the chosen time."</string>
     <string name="music_settings_pauses_in">"Pauses in %1$s."</string>
     <string name="music_settings_playback_speed">Playback speed</string>
+    <string name="music_settings_quality_high">High</string>
+    <string name="music_settings_quality_high_detail">Best available</string>
+    <string name="music_settings_quality_low">Low</string>
+    <string name="music_settings_quality_low_detail">~96 kbps · saves data</string>
+    <string name="music_settings_quality_medium">Medium</string>
+    <string name="music_settings_quality_medium_detail" translatable="false">~192 kbps</string>
+    <string name="music_settings_quality_new_downloads">%1$s · applies to new downloads.</string>
     <string name="music_settings_screen_title">Music settings</string>
+    <string name="music_settings_section_playback">Playback</string>
+    <string name="music_settings_section_sound">Sound</string>
+    <string name="music_settings_section_timer">Timer</string>
     <string name="music_settings_skip_silence">Skip silence</string>
     <string name="music_settings_sleep_timer">Sleep timer</string>
     <string name="music_settings_subtitle">Playback, sound, downloads and timers</string>
@@ -464,7 +481,9 @@
     <string name="music_sources_is_off">"%1$s is off."</string>
     <string name="music_sources_is_on">"%1$s is on."</string>
     <string name="music_sources_lossless_needed">"Skipped: this source needs HDMI, USB or wired output."</string>
+    <string name="music_sources_lossless_none">"Current output can't carry lossless audio"</string>
     <string name="music_sources_lossless_only">"This source is only used on a lossless-capable output."</string>
+    <string name="music_sources_lossless_via">Lossless-capable output: %1$s</string>
     <string name="music_sources_no_answer">"The addon didn't answer."</string>
     <string name="music_sources_none_added">"None added"</string>
     <string name="music_sources_none_help">"Add a catalogue that speaks the BitChord addon protocol and its tracks will appear first in Music search."</string>
@@ -472,6 +491,9 @@
     <string name="music_sources_none_title">"No sources yet"</string>
     <string name="music_sources_off">"Off"</string>
     <string name="music_sources_on">"On"</string>
+    <string name="music_sources_output_dock">dock</string>
+    <string name="music_sources_output_usb">USB audio</string>
+    <string name="music_sources_output_wired">wired output</string>
     <string name="music_sources_paste_url_first">"Paste the addon URL first."</string>
     <string name="music_sources_prefer_help">"When a YouTube track starts, MeeTune looks for the same title, artist and length in your addons. If there is no confident match, YouTube plays normally."</string>
     <string name="music_sources_prefer_off_subtitle">"YouTube plays first; addons are only used in search results."</string>
@@ -524,6 +546,7 @@
     <string name="music_spotify_sign_in">"Sign in to Spotify"</string>
     <string name="music_spotify_sign_in_expired">"Spotify sign-in expired. Link the account again."</string>
     <string name="music_spotify_start_failed">"Couldn't start the Spotify link."</string>
+    <string name="music_spotify_sync_result">Added %1$d liked songs and %2$d playlist tracks from %3$d Spotify playlists.</string>
     <string name="music_spotify_syncing">"Syncing Spotify…"</string>
     <string name="music_spotify_timeout">"Spotify sign-in timed out. Press Cancel and try again."</string>
     <string name="music_spotify_track_progress">"%1$s: %2$d of %3$d?"</string>
@@ -551,6 +574,8 @@
     <string name="music_waiting_for_phone">"Waiting for your phone."</string>
     <string name="music_webdav_connect">"Connect your server"</string>
     <string name="music_webdav_connect_button">"Connect"</string>
+    <string name="music_webdav_counts">Folders: %1$d · %2$s</string>
+    <string name="music_webdav_folder">Folder</string>
     <string name="music_webdav_help">"Enter the collection URL and credentials. Files stream directly from the server; nothing is uploaded."</string>
     <string name="music_webdav_no_files">"No music files in this folder."</string>
     <string name="music_webdav_save_changes">"Save changes"</string>

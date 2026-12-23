@@ -1391,5 +1391,10 @@
   "Back in a playing video opens it too": "«Назад» під час перегляду відео теж відкриває його",
   "News": "Новини",
   "Info bar text": "Текст інформаційної панелі",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Наскільки непрозорі канал, перегляди й давність над відео в плеєрі MeeTube, а також час поруч зі шкалою"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Наскільки непрозорі канал, перегляди й давність над відео в плеєрі MeeTube, а також час поруч зі шкалою",
+  "The ones shown under a video. Play and Settings always are": "Ті, що показані під відео. «Відтворити» і «Налаштування» показані завжди",
+  "Views on tiles": "Перегляди на плитках",
+  "With the word": "Зі словом",
+  "Number only": "Лише число",
+  "{1} view|{1} views": "{1} перегляд|{1} перегляди|{1} переглядів"
 }

@@ -153,12 +153,14 @@ private class NavidromeSetupServer(
                 json(JSONObject().put("ok", true).put("status", "connected"))
             },
             onFailure = { error ->
-                MusicNavidromeSetup.onPageError(error.message ?: "Couldn't connect.")
+                val message = error.message
+                    ?: context.withAppLocale().getString(R.string.music_navidrome_connect_failed)
+                MusicNavidromeSetup.onPageError(message)
                 json(
                     JSONObject()
                         .put("ok", false)
                         .put("status", "error")
-                        .put("message", error.message ?: "Couldn't connect.")
+                        .put("message", message)
                 )
             }
         )

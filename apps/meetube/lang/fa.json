@@ -1364,5 +1364,10 @@
   "Downloading version {1}: {2}%": "در حال بارگیری نسخه {1}: {2}%",
   "News": "اخبار",
   "Info bar text": "متن نوار اطلاعات",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "میزان کدر بودن نام کانال، بازدیدها و قدمت روی ویدیو در پخش‌کننده MeeTube، و زمان کنار نوار"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "میزان کدر بودن نام کانال، بازدیدها و قدمت روی ویدیو در پخش‌کننده MeeTube، و زمان کنار نوار",
+  "The ones shown under a video. Play and Settings always are": "دکمه‌هایی که زیر ویدیو نشان داده می‌شوند. «پخش» و «تنظیمات» همیشه نشان داده می‌شوند",
+  "Views on tiles": "بازدیدها روی کاشی‌ها",
+  "With the word": "همراه با واژه",
+  "Number only": "فقط عدد",
+  "{1} view|{1} views": "{1} بازدید"
 }

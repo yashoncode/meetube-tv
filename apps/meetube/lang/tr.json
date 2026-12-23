@@ -1396,5 +1396,10 @@
   "New playlist": "Yeni oynatma listesi",
   "Saved to {1}": "{1} listesine kaydedildi",
   "Info bar text": "Bilgi çubuğu yazısı",
-  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube oynatıcısında videonun üzerindeki kanal, görüntülenme ve yaş ile çubuğun yanındaki zamanın ne kadar opak görüneceği"
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube oynatıcısında videonun üzerindeki kanal, görüntülenme ve yaş ile çubuğun yanındaki zamanın ne kadar opak görüneceği",
+  "The ones shown under a video. Play and Settings always are": "Videonun altında gösterilenler. Oynat ve Ayarlar her zaman gösterilir",
+  "Views on tiles": "Kutucuklarda görüntülenme sayısı",
+  "With the word": "Kelimeyle birlikte",
+  "Number only": "Yalnızca sayı",
+  "{1} view|{1} views": "{1} görüntüleme"
 }
