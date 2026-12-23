@@ -84,3 +84,4 @@ apps/meetube/app.js
 apps/meetube/parse.js
 apps/meetube/app-start.js
 apps/meetube/app-rest.js
+apps/meetube/app-more.js

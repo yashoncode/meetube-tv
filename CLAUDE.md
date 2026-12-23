@@ -12,7 +12,7 @@ folder and CLAUDE.md). Never change it from here.
 - `legacy` = yashoncode/meetube branch `tv`, where the TV app lived until 2026-11-14 (releases tv-v0.0.1-beta
   to tv-v1.1.0 are there). The 1.x app (Java) is Legacy mode now (below).
 - `web` (local remote, the web app credited in the README): its new commits are synced in by hand. Last synced:
-  `38f712de` (its 0.1.404), on 2026-12-20. Method: `.git/web-sync/maptree.py` maps each new commit's tree to our
+  `adadf96b` (its 0.1.406), on 2026-12-23. Method: `.git/web-sync/maptree.py` maps each new commit's tree to our
   package and names, the mapped commits are chained on the last one, and each is cherry-picked with `--no-commit`.
   Ours always wins for the updater (`api/update.ts`, `Updater.java`), logos, banner, theme and version; the
   web app's own updater, Homebrew and GitHub texts never come in. No commit, changelog or comment names it.
@@ -24,8 +24,8 @@ folder and CLAUDE.md). Never change it from here.
   the shell's `kind()`; About > Update offers the other build, and Standard's logo menu has Get Legacy mode.
 - `legacy/` is the 1.x app (1.1.7 and the fixes after it) as libraries: its own Gradle build (7.5, JDK 17) publishes
   them into `legacy/build/repo`, where `android/` picks them up. Its notice is `legacy/LICENSE`: keep it.
-  Upstream fixes come in as patches of the changed files. Last synced on 2026-12-20: SmartTube `03e17e30` (33.01),
-  MediaServiceCore `8532d684`, SharedModules `4307bd0c`.
+  Upstream fixes come in as patches of the changed files. Last synced on 2026-12-23: SmartTube `004262a1` (33.02),
+  MediaServiceCore `4e0f0f40`, SharedModules `4307bd0c`.
 - It runs in its own process (`:legacy`) and keeps the 1.x app's own accounts and settings. Only one mode is alive:
   `Mode.java` switches (the file `legacy_mode` in the app's files folder says which one starts), `App.java` starts the
   right code for the process, MainActivity forwards launches, links and shares. Its exported activities are off
@@ -34,6 +34,17 @@ folder and CLAUDE.md). Never change it from here.
   picture > Normal mode (`NormalMode.java`).
 - Code that is found by reflection needs a keep rule in `android/app/proguard-legacy.pro`: test Home, playback,
   search and a live chat in a release build after touching it.
+
+- Alone: `-Pstandalone` makes `legacy/app` an app of its own (`MeeTubeTV_X.Y.Z_legacy.apk`, same id and key) for TVs with
+  Android 4.2 to 5.0, which the 2.x app cannot run on. Its updater reads `downloadUrl_legacy` (`AppVersionChecker`).
+
+## MeeTune
+- `android/meetune`: the music section credited in the README, last synced with its `1.2.0-beta.7` on 2026-12-23. Only the
+  player, stream, matching and sync fixes were taken: its new interface is dark only, so our screens stay (MeeTube's themes).
+
+## LG TVs
+- `apps/meetube` is a webOS app as it is: `npx -p @webos-tools/cli ares-package --no-minify apps/meetube` after
+  `npm run build` (release-tv.yml does it: `MeeTubeTV_X.Y.Z_webos.ipk`). No updater there; `android()` is null.
 
 ## Build
 ```
@@ -52,7 +63,7 @@ cd android && ./gradlew :app:assembleStandardRelease :app:assembleWithLegacyRele
 - Bump `version` in apps/meetube/appinfo.json and package.json, put `## X.Y.Z` on top of CHANGELOG.md and,
   for a stable release, bump meetube_tv.json (version, versionCode x*10000+y*100+z, tv-vX.Y.Z APK links):
   `downloadUrl_standard` the standard APK; `downloadUrl_with_legacy`, `downloadUrl` and every `downloadUrlList_`
-  the with_legacy one (versions before 2.0.7 read the old keys and all had Legacy mode).
+  the with_legacy one, `downloadUrl_legacy` the legacy one (versions before 2.0.7 read the old keys and all had Legacy mode).
 - Release commit subject is exactly `MeeTube TV X.Y.Z` (`MeeTube TV X.Y.Z Beta` for a beta).
 - Tag `tv-vX.Y.Z` (or `-beta`) on main: release-tv.yml builds the signed APK and publishes the release with
   `MeeTubeTV_X.Y.Z_standard.apk`, `MeeTubeTV_X.Y.Z_with_legacy.apk` and `MeeTubeTV.apk` (standard, under the fixed

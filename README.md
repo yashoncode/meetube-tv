@@ -5,7 +5,7 @@
 # MeeTube TV
 
 **YouTube, made for the couch.**<br>
-A free YouTube app for Android TV, Google TV and Fire TV.<br>
+A free YouTube app for Android TV, Google TV, Fire TV and LG TVs.<br>
 Clear glass, no ads, and videos that start the moment you press OK.
 
 [![Latest release](https://img.shields.io/github/v/release/yashoncode/meetube-tv?label=download&color=0e75b6)](https://github.com/yashoncode/meetube-tv/releases/latest)
@@ -35,14 +35,18 @@ On Google TV and Android TV, with the free Downloader app:
 3. When the download ends, press **Install**. The first time, Android asks you to allow installs from Downloader: turn it on, go back and press **Install** again.
 4. Open MeeTube TV. Sign in with a code to see your subscriptions, or skip that.
 
-No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser on the TV, or download an APK from the [latest release](https://github.com/yashoncode/meetube-tv/releases/latest). Each version comes in two builds:
+No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser on the TV, or download an APK from the [latest release](https://github.com/yashoncode/meetube-tv/releases/latest). Each version comes in these builds:
 
 | Build | APK |
 |:--|:--|
 | Standard: every Android TV and Google TV | `MeeTubeTV_<version>_standard.apk` |
 | With Legacy mode: the 1.x app inside too, a bigger download (ARM TVs) | `MeeTubeTV_<version>_with_legacy.apk` |
+| Legacy only: the 1.x app alone, for older TVs with Android 4.2 to 5.0 (ARM TVs) | `MeeTubeTV_<version>_legacy.apk` |
+| LG TVs (webOS) | `MeeTubeTV_<version>_webos.ipk` |
 
-Either one installs over the other and keeps your sign-in and settings. Settings, About, Update switches between them.
+Standard and With Legacy mode install over each other and keep your sign-in and settings. Settings, About, Update switches between them.
+
+On an LG TV: turn on LG's **Developer Mode** app on the TV, then install the `.ipk` from a computer with [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop). Get new versions the same way.
 
 Only want music? Enter the code **2411970** in Downloader (or open [aftv.news/2411970](http://aftv.news/2411970)) for MeeTune TV, the music app on its own, no MeeTube TV needed (`MeeTuneTV_<version>.apk` on the releases page).
 
@@ -132,7 +136,7 @@ Miss the 1.x app? It is inside the With Legacy mode build, kept up to date (on S
 | **AV1** | On TVs that support it, videos are about 30% smaller for the same picture, so they start sooner and stall less. |
 | **Light on your TV** | Built for 1 GB boxes, and quick to open after every update. |
 | **No account needed** | Watch without signing in, or sign in with a code and Subscriptions shows every channel as a round avatar. |
-| **Remote, mouse or keyboard** | Made for the D-pad, and the mouse wheel scrolls too. |
+| **Remote, mouse or keyboard** | Made for the D-pad, and a mouse or air mouse points, clicks and scrolls too. |
 
 Every release is built and signed in public by [GitHub Actions](https://github.com/yashoncode/meetube-tv/actions/workflows/release-tv.yml) from this repo's source, so you can see how each APK was made.
 
@@ -172,6 +176,8 @@ npm ci && npm run build
 cd android && ./gradlew assembleStandardRelease   # signed with keystore.properties if present
 # APK: android/app/build/outputs/apk/standard/release/app-standard-release.apk
 # With Legacy mode: (cd legacy && ./gradlew publish) first, then assembleWithLegacyRelease
+# Legacy only: cd legacy && ./gradlew :app:assembleRelease -Pstandalone
+# LG TVs: npx -p @webos-tools/cli ares-package --no-minify apps/meetube
 ```
 
 Releases are made by pushing a `tv-vX.Y.Z` tag (`tv-vX.Y.Z-beta` for a beta) on `main`: [release-tv.yml](.github/workflows/release-tv.yml) builds both signed APKs and publishes the release. A stable release commit also bumps [meetube_tv.json](meetube_tv.json), which the in-app updater reads. Developer notes are in [CLAUDE.md](CLAUDE.md).
