@@ -15,7 +15,7 @@ Clear glass, no ads, and videos that start the moment you press OK.
 
 ### [⬇ Download MeeTube TV](#install)
 
-[What's new](https://github.com/yashoncode/meetube-tv/releases/latest) · [All changes](CHANGELOG.md) · [On a phone? Get MeeTube](#meetube-for-your-phone)
+[What's new](https://github.com/yashoncode/meetube-tv/releases/latest) · [All changes](CHANGELOG.md) · [On a phone? Get MeeTube](#meetube-for-your-phone) · [On a computer? Get MeeTube Desktop](#meetube-for-your-computer)
 
 <img src=".github/assets/meetube/tv_showcase.webp" width="100%" alt="MeeTube TV in five cards: Watch (no ads, real dislikes, press OK and it plays), Shorts (full screen, up and down), Search (type it or say it), Themes (your look, your way), Legacy mode (the 1.x app, still inside)">
 
@@ -155,6 +155,12 @@ Get the APK from [MeeTube's Releases](https://github.com/yashoncode/meetube/rele
 | Not sure | `MeeTube_<version>_universal.apk` |
 
 Android 5.1 or later. More on the phone app in [MeeTube's README](https://github.com/yashoncode/meetube#readme).
+
+## MeeTube for your computer
+
+<p align="center"><a href="https://github.com/yashoncode/meetube-desktop"><img src="https://raw.githubusercontent.com/yashoncode/meetube-desktop/main/.github/assets/hero.webp" width="100%" alt="MeeTube Desktop. Just press play. Now on your PC. Windows, Linux and Mac. No ads."></a></p>
+
+MeeTube Desktop is in beta for Windows, Linux and Mac. Get it from [its Releases](https://github.com/yashoncode/meetube-desktop/releases/latest), and see [its README](https://github.com/yashoncode/meetube-desktop#readme) for which file to pick.
 
 ## Build
 
