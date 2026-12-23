@@ -398,7 +398,8 @@ export interface FeedOptions {
     /** Rows this old are refreshed behind the ones shown (default REFRESH_MS) */
     refreshMs?: number;
     /** Asked anew each time it shows or a video stops covering it, the fresh rows drawn at once unless a key comes first:
-     * History and Liked videos, which each video watched or liked changes (issues #40, #41) */
+     * History, Liked videos and Watch later, which each video watched, liked or saved, here or on another device, changes
+     * (issues #40, #41, #712) */
     anew?: boolean;
     /** Fresh rows that differ from the ones shown replace them at once while the focus is not in the rows (a channel's
      * page, the focus on its header: a copy kept from hours ago would else hide a new video for the whole visit);

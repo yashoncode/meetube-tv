@@ -1040,11 +1040,12 @@ function tileFillRules(color: string, follows: boolean): string {
  * topic of the screen shown a pale pill with dark words, the focused one white with a ring. The capsule, the clock
  * (themes/youtube.css) and the sidebar's logo share one middle line (y 60). The capsule starts at the screen's margin, --cap (104: the rail's
  * pad; bareRules sets the margin Settings › Screens › Auto-hide gives). It is the bar's, the microphone's and the pills'
- * parent that is marked (views/videos.ts SearchBar: by-search--capsule, by-search--voice). In every look: on a light
- * page its glass is a dark one's mirror, its words the page's text. The clock's pill is of the same glass */
-function capsuleRules(light: boolean, text: string): string {
-    var fill = light ? LIGHT_GLASS_FILL : GLASS_FILL;
-    var edge = light ? LIGHT_GLASS_EDGE : GLASS_EDGE;
+ * parent that is marked (views/videos.ts SearchBar: by-search--capsule, by-search--voice). Glass only in the MeeTube
+ * look (glassy); in every other a plain pill a step from the page's colour, no line round it, as YouTube's (issue #712).
+ * The clock's pill is the same */
+function capsuleRules(glassy: boolean, light: boolean, text: string): string {
+    var fill = glassy ? GLASS_FILL : 'background-color: ' + (light ? 'rgba(0, 0, 0, .06)' : 'rgba(255, 255, 255, .1)') + '; ';
+    var edge = glassy ? GLASS_EDGE : 'none';
     var bare = 'background-color: rgba(0, 0, 0, 0); background-image: none; box-shadow: none; color: ' + text + '; }\n';
     var lit = 'box-shadow: 0 0 0 3px ' + (light ? 'rgba(0, 0, 0, .25)' : 'rgba(255, 255, 255, .5)') + ', 0 6px 18px rgba(0, 0, 0, ' + (light ? '.2' : '.4') + '); -webkit-transform: scale(1.06); }\n';
     var cap = '.by-section.by-search--capsule ';
@@ -1082,10 +1083,6 @@ function capsuleRules(light: boolean, text: string): string {
 /** The glass of the MeeTube look's pills, as the fill and the edge of one (glassRules, capsuleRules) */
 var GLASS_FILL = 'background-color: rgba(255, 255, 255, .06); background-image: -webkit-linear-gradient(top, rgba(255, 255, 255, .26) 0, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .14) 100%); ';
 var GLASS_EDGE = 'inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .5), 0 6px 18px rgba(0, 0, 0, .28)';
-
-/** The same glass on a light page (capsuleRules) */
-var LIGHT_GLASS_FILL = 'background-color: rgba(0, 0, 0, .05); background-image: -webkit-linear-gradient(top, rgba(255, 255, 255, .7) 0, rgba(255, 255, 255, .2) 50%, rgba(255, 255, 255, .45) 100%); ';
-var LIGHT_GLASS_EDGE = 'inset 0 0 0 1px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .8), 0 4px 14px rgba(0, 0, 0, .1)';
 
 /** The MeeTube look's pills (the topic pills, the search bar and its microphone, the tabs) as glass: a see-through white
  * fill lit from above, a fine light line round the edge, a bright line along the top and a soft shadow under. No blur
@@ -1519,7 +1516,7 @@ export function applyLook(): void {
         return (sideOwn ? sidebarRules(sideColor, sideStyle, floats, floats && glassy) : '') + (sideText ? sidebarText(sideText, sideBack) : '');
     });
     setRules(14, (glassy ? 'glass ' : '') + (light ? 'light ' : '') + text, function () {
-        return (glassy ? glassRules() : '') + capsuleRules(light, text) + SPIN_RULES;
+        return (glassy ? glassRules() : '') + capsuleRules(glassy, light, text) + SPIN_RULES;
     });
     setRules(3, focus ? focus + ' ' + color : '', function () { return highlightRules(focus, color); });
     // (the inputs, and the buttons: their own colour, else the inputs'; each its own style, on the sheet's grey where

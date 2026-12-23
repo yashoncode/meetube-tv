@@ -23,10 +23,23 @@ var SCHEDULED_S = [10, 20, 30];
 var EVERY_S = 40;
 /** The played time is reported in parts of at most this long (s) */
 var PART_S = 5;
-/** Delay after playback starts before the report URLs are requested, and before they are asked once more if the
- * request failed (e.g. Onesie's config or the player script not there just then) */
+/** Delay after playback starts before the report URLs are requested, and before they are asked again if the request
+ * failed (e.g. Onesie's config or the player script not there just then): ASKS times in all */
 var ASK_AFTER_MS = 4000;
 var ASK_AGAIN_MS = 30000;
+var ASKS = 3;
+/** A report that failed is sent again after each of these (ms), and a stopped video's URLs asked again after the first:
+ * one lost request left the video out of History for good (issue #712) */
+var AGAIN_MS = [5000, 30000];
+
+function post(path: string, tries?: number): void {
+    var n = tries || 0;
+    report(path).then(null, function () {
+        if (n < AGAIN_MS.length) {
+            setTimeout(function () { post(path, n + 1); }, AGAIN_MS[n]);
+        }
+    });
+}
 
 export class WatchReport {
     /** The report URLs ('' until known) */
@@ -52,7 +65,7 @@ export class WatchReport {
     private moved = false;
     /** Stopped: no report but the last (final), sent now or once the URLs are in */
     private stopped = false;
-    /** No URLs came (no sign-in, or no answer twice): nothing is kept to report, only the time */
+    /** No URLs came (no sign-in, or no answer to any of ASKS): nothing is kept to report, only the time */
     private none = false;
     private askTimer = 0;
     private asks = 0;
@@ -68,8 +81,7 @@ export class WatchReport {
         this.askTimer = setTimeout(function () { self.ask(); }, ASK_AFTER_MS) as unknown as number;
     }
 
-    /** Fetches the report URLs (none for a guest; a failed request is asked once more ASK_AGAIN_MS later, or at the
-     * stop) */
+    /** Fetches the report URLs (none for a guest; a failed request is asked again ASK_AGAIN_MS later, or at the stop) */
     private ask(): void {
         var self = this;
         var id = this.id;
@@ -80,12 +92,10 @@ export class WatchReport {
             self.parts = [];
         };
         var failed = function (): void {
-            if (self.asks > 1) {
+            if (self.asks >= ASKS) {
                 none();
-            } else if (!self.stopped) {
-                self.askTimer = setTimeout(function () { self.ask(); }, ASK_AGAIN_MS) as unknown as number;
             } else {
-                self.ask();
+                self.askTimer = setTimeout(function () { self.ask(); }, self.stopped ? AGAIN_MS[0] : ASK_AGAIN_MS) as unknown as number;
             }
         };
         freshSignIn().then(function (sign) {
@@ -236,7 +246,7 @@ export class WatchReport {
         }
         if (!this.played) {
             this.played = true;
-            report(this.playback + '&' + this.query({ mos: '0' })).then(null, function () { return undefined; });
+            post(this.playback + '&' + this.query({ mos: '0' }));
         }
         // The current part is reported too, and continues from here
         this.cut();
@@ -251,7 +261,7 @@ export class WatchReport {
             return;
         }
         var each = function (value: string): string { return parts.map(function () { return value; }).join(','); };
-        report(this.watchtime + '&' + this.query({
+        post(this.watchtime + '&' + this.query({
             state: state,
             idpj: String(this.idpj),
             ldpj: String(this.ldpj),
@@ -260,7 +270,7 @@ export class WatchReport {
             volume: each('100'),
             muted: each('0'),
             final: this.stopped ? '1' : undefined
-        })).then(null, function () { return undefined; });
+        }));
     }
 
     /** The query fields YouTube's TV app adds to a report URL (device, player, times: rti the time the last report was
