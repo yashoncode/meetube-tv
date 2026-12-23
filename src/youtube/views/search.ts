@@ -22,7 +22,7 @@ import { RowStack } from '../ui/row-stack.js';
 import { FilterScreen, filterShelves, FilterStamp, filterStamp, stampHolds } from '../api/filters.js';
 import { Rows, search, Video } from '../api/feed.js';
 import { prefs, setPref } from '../api/prefs.js';
-import { keepSearch, recentSearches, Suggestion, suggestions } from '../api/suggest.js';
+import { accountSearches, keepSearch, recentSearches, Suggestion, suggestions } from '../api/suggest.js';
 import { icon, setIcon } from '../ui/icons.js';
 import { KEYBOARD_LANGUAGES, keyboardFor, KeyboardLanguage, keyboardLanguage, recentWith } from '../ui/keyboard-languages.js';
 import { PanelLine, SidePanel } from '../ui/side-panel.js';
@@ -284,6 +284,14 @@ export class SearchView implements View {
         if (!this.keyboard.text) {
             this.showSuggestions(this.recent());
             this.showRecommended();
+            // (the account's searches from its other devices, once they are in)
+            var self = this;
+            var asked = this.suggestAsked;
+            accountSearches().then(function (any) {
+                if (any && asked === self.suggestAsked && !self.keyboard.text) {
+                    self.showSuggestions(self.recent());
+                }
+            }, function () { return undefined; });
         }
     }
 

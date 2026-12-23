@@ -1150,6 +1150,13 @@ export function get(w: Window, url: string): Promise<string> {
     return send(w, 'GET', url, null, {});
 }
 
+/** A GET as the signed-in account ('' for a guest: nothing is sent) */
+export function getSigned(url: string): Promise<string> {
+    return Promise.all<any>([youtubePage(), tvClient(), freshSignIn()]).then(function (got) {
+        return got[2] ? send(got[0], 'GET', url, null, authHeaders(got[1], got[2])) : '';
+    });
+}
+
 /** A JSON POST to YouTube's API, its reply's text: core/http.ts's postText, but on webOS TV 2.x's engine from the
  * youtube.com page (fromPage) */
 export function postYouTubeText(url: string, body: unknown, headers: { [name: string]: string }): Promise<string> {
