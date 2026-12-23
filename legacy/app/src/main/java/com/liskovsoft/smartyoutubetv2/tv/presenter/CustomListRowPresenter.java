@@ -8,7 +8,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class CustomListRowPresenter extends ListRowPresenter {
     public CustomListRowPresenter() {
-        super(ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED);
+        super(ViewUtil.focusZoomFactor(), ViewUtil.FOCUS_DIMMER_ENABLED);
         setSelectEffectEnabled(ViewUtil.ROW_SELECT_EFFECT_ENABLED);
     }
 
@@ -55,7 +55,7 @@ public class CustomListRowPresenter extends ListRowPresenter {
     }
 
     private static void addZoomRoom(HorizontalGridView grid) {
-        float extraScale = grid.getResources().getFraction(
+        float extraScale = ViewUtil.sPerformanceMode ? 0 : grid.getResources().getFraction(
                 androidx.leanback.R.fraction.lb_focus_zoom_factor_large, 1, 1) - 1f;
         int top = grid.getPaddingTop();
         int bottom = grid.getPaddingBottom();

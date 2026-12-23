@@ -119,7 +119,8 @@ public class VideoCardPresenter extends LongClickPresenter {
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
         int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
         // MEETUBE: glass captions stay white on focus (the selected color is dark, for a light card)
-        int textColor = selected && !mBrowseGlass ? mSelectedTextColor : mDefaultTextColor;
+        // (in Performance mode the focused caption is plain white, the only mark of the focus on Android 4)
+        int textColor = selected && (!mBrowseGlass || ViewUtil.sPerformanceMode) ? mSelectedTextColor : mDefaultTextColor;
 
         // Both background colors should be set because the view's
         // background is temporarily visible during animations.

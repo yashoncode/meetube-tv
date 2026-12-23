@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import android.graphics.Outline;
 import android.os.Build;
@@ -83,7 +84,7 @@ public final class BrowseGlassStyle {
     public static void setCardSelected(ComplexImageCardView card, boolean selected) {
         View info = card.findViewById(R.id.info_field);
         if (info != null) {
-            info.setBackgroundResource(selected ? R.drawable.browse_glass_caption_selected : R.drawable.browse_glass_caption);
+            info.setBackgroundResource(selected && ViewUtil.sPerformanceMode ? R.drawable.browse_flat_caption_selected : selected ? R.drawable.browse_glass_caption_selected : R.drawable.browse_glass_caption);
         }
         if (Build.VERSION.SDK_INT >= 23) {
             android.graphics.drawable.Drawable ring = null;
@@ -185,6 +186,11 @@ public final class BrowseGlassStyle {
             @Override
             protected void initializeRowViewHolder(RowPresenter.ViewHolder holder) {
                 super.initializeRowViewHolder(holder);
+                if (ViewUtil.sPerformanceMode) {
+                    // The fades draw every row through a layer of its own: a plain cut where the cards start
+                    ((ListRowPresenter.ViewHolder) holder).getGridView().setClipToPadding(true);
+                    return;
+                }
                 HorizontalGridView grid = ((ListRowPresenter.ViewHolder) holder).getGridView();
                 // Leanback fades [paddingLeft - offset - length, paddingLeft - offset] and draws nothing left
                 // of it: the fade starts on the line the cards start on and is gone 20dp left of it. The right

@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 import android.animation.ValueAnimator;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
@@ -106,6 +107,7 @@ final class BrowseGlassDecoration {
     }
 
     void setSidebarShown(boolean shown, boolean animate) {
+        animate &= !ViewUtil.sPerformanceMode;
         mSidebarShown = shown;
         shiftOrbs(animate);
         animateRail(shown ? 1f : 0f, animate);

@@ -771,4 +771,6 @@
         <item quantity="many">%s ثانية</item>
         <item quantity="other">%s ثانية</item>
     </plurals>
+    <string name="performance_mode">وضع الأداء</string>
+    <string name="performance_mode_desc">لأجهزة التلفاز البطيئة: بلا توهج أو تكبير أو ضبابية أو حركة</string>
 </resources>

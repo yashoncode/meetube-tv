@@ -21,4 +21,6 @@
     <string name="spatial_sound">Spatial sound</string>
     <string name="spatial_light">Light</string>
     <string name="spatial_wide">Wide</string>
+    <string name="performance_mode">Performance mode</string>
+    <string name="performance_mode_desc">For a slow TV: no glow, zoom, blur or motion</string>
 </resources>

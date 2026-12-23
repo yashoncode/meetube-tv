@@ -72,7 +72,7 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
     private void setupAdapter() {
         boolean browseGlass = BrowseGlassStyle.isBrowse(this);
         // MEETUBE: settings retain the smaller zoom independently of video cards.
-        VerticalGridPresenter presenter = new VerticalGridPresenter(ViewUtil.SETTINGS_FOCUS_ZOOM_FACTOR,
+        VerticalGridPresenter presenter = new VerticalGridPresenter(ViewUtil.settingsFocusZoomFactor(),
                 !browseGlass && ViewUtil.FOCUS_DIMMER_ENABLED) {
             @Override
             protected void initializeGridViewHolder(ViewHolder vh) {

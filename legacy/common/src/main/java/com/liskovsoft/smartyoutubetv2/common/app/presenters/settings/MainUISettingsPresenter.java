@@ -302,6 +302,14 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private void appendMiscCategory(AppDialogPresenter settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.performance_mode),
+                getContext().getString(R.string.performance_mode_desc),
+                option -> {
+                    mMainUIData.setPerformanceModeEnabled(option.isSelected());
+                    mRestartApp = true;
+                },
+                mMainUIData.isPerformanceModeEnabled()));
+
         // MEETUBE: a live browse-title switch, enabled by default.
         options.add(UiOptionItem.from(getContext().getString(R.string.title_greeting),
                 option -> mMainUIData.setTitleGreetingEnabled(option.isSelected()),

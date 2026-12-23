@@ -167,7 +167,20 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     // MEETUBE: issue #11. Off: no colored backdrop behind the rows, a white ring on the focused card, no edge or
     // typing glow in Search, no glow on the sidebar icon or the seek bar thumb, no color backdrop in Shorts.
     public boolean isGlowEnabled() {
-        return mPrefs.getBoolean("meetube_glow", true);
+        return !isPerformanceModeEnabled() && mPrefs.getBoolean("meetube_glow", true);
+    }
+
+    /**
+     * MEETUBE: for a slow TV. No glows, no backdrop from the focused video, no zoom, no scrolling titles, no edge fades,
+     * no sidebar motion. On from the start on Android 4, whose TVs are the slowest.
+     */
+    public boolean isPerformanceModeEnabled() {
+        return mPrefs.getBoolean("meetube_performance_mode", android.os.Build.VERSION.SDK_INT < 21);
+    }
+
+    public void setPerformanceModeEnabled(boolean enabled) {
+        mPrefs.putBoolean("meetube_performance_mode", enabled);
+        onDataChange();
     }
 
     public void setGlowEnabled(boolean enabled) {
@@ -245,7 +258,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     public boolean isCardTextAutoScrollEnabled() {
-        return mIsCardTextAutoScrollEnabled;
+        return mIsCardTextAutoScrollEnabled && !isPerformanceModeEnabled();
     }
 
     public void setCardTextAutoScrollEnabled(boolean enable) {

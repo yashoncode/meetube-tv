@@ -11,10 +11,12 @@ import com.liskovsoft.smartyoutubetv2.common.misc.GlobalKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.keyhandler.DoubleBackManager2;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity;
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 /**
  * This parent class contains common methods that run in every activity such as search.
@@ -29,6 +31,7 @@ public abstract class LeanbackActivity extends MotherActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ViewUtil.sPerformanceMode = MainUIData.instance(this).isPerformanceModeEnabled(); // MEETUBE: before any row is made
         super.onCreate(savedInstanceState);
         Loader.applyTo(this); // MEETUBE: after the theme is set, before any view inflates
         mBackgroundManager = new UriBackgroundManager(this);

@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -148,7 +149,7 @@ public final class BrowseHeaderItemPresenter extends IconHeaderItemPresenter {
      * then a glint crosses the glass. Losing focus settles everything back quickly.
      */
     private void animateFocus(View pill, boolean focused) {
-        if (!mGlassEnabled) {
+        if (!mGlassEnabled || ViewUtil.sPerformanceMode) {
             resetFocusMotion(pill);
             return;
         }
@@ -180,7 +181,7 @@ public final class BrowseHeaderItemPresenter extends IconHeaderItemPresenter {
     private void resetFocusMotion(View pill) {
         View icon = pill.findViewById(R.id.header_icon);
         View label = pill.findViewById(R.id.header_label);
-        boolean popped = mGlassEnabled && pill.hasFocus();
+        boolean popped = mGlassEnabled && !ViewUtil.sPerformanceMode && pill.hasFocus();
         pill.animate().cancel();
         icon.animate().cancel();
         label.animate().cancel();
