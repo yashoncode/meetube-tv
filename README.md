@@ -57,7 +57,7 @@ On a Samsung TV (new, and not yet tried on a real one: [tell us](https://github.
 
 Only want music? Enter the code **2411970** in Downloader (or open [aftv.news/2411970](http://aftv.news/2411970)) for MeeTune TV, the music app on its own, no MeeTube TV needed (`MeeTuneTV_<version>.apk` on the releases page).
 
-Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.1.5 by itself, and your account comes over without a new code.
+Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.1.6 by itself, and your account comes over without a new code.
 
 ## New in 2.0.0
 

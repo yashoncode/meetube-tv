@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.1.6**](#216) | 2026-12-24 | Downloads to watch with no internet, Trending back in Legacy, smoother live streams |
 | [**2.1.5**](#215) | 2026-12-23 | New videos right away, your quality stays, builds for older, LG and Samsung TVs |
 | [**2.1.1**](#211) | 2026-12-20 | Church live streams play, the clock is back in the player, louder videos |
 | [**2.1.0**](#210) | 2026-12-19 | MeeTune, music in its own player, and MeeTune TV on its own |
@@ -27,12 +28,15 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
 
-## Next
+## 2.1.6
+
+> **Downloads: watch with no internet**<br>
+> 📅 2026-12-24 · closes #70
 
 ### New
 
 - **Downloads**: keep a video on your Android TV and watch it with no internet (#70). Hold OK on a video and choose Download, then find it under Downloads in the sidebar. Pick the quality in Settings, Playback, Download quality. Live streams, members only and age restricted videos can't be downloaded, and downloads have no subtitles yet.
-- Legacy: Trending works again, with YouTube's charts for your country, the same as in Standard. YouTube closed the page it used before. If you don't see it, turn it on in Legacy's Settings, General, Tabs and sections.
+- **Trending in Legacy** works again, with YouTube's charts for your country, the same as in Standard. YouTube closed the page it used before. If you don't see it, turn it on in Legacy's Settings, General, Tabs and sections.
 
 ### Fixed
 
@@ -40,7 +44,6 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 - A jump made just as a video starts again after an error lands where you chose.
 - The time a video ends sits inside the clock's pill, keeps moving while paused and no longer covers the volume. The clock is easier to read over bright videos.
 - LG TVs with webOS 1 and 2: videos no longer go black or stop near the end or after a jump back, silent previews no longer restart the app, and leaving a video with Back no longer hangs the TV.
-
 
 ## 2.1.5
 
