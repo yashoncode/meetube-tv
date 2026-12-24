@@ -12,6 +12,7 @@ import { PROBLEM, toast } from './toast.js';
 import { tr } from '../core/i18n.js';
 import { dearrowTitle } from '../api/dearrow.js';
 import { Ask, ASKED_FIRST, askIn, commandsOf, MenuItem, Page, pageOf, toastOf, Video } from '../api/feed.js';
+import { download, downloadOf, hasDownloads, removeDownload } from '../api/downloads.js';
 import { tileMenu } from '../api/menu.js';
 import { run } from '../api/watch.js';
 import { openSaveTo } from './account.js';
@@ -57,6 +58,9 @@ export function openTileMenu(panel: SidePanel, video: Video, actions: TileMenuAc
         if (!video.page && !signedIn()) {
             lines.push({ label: tr('Save to playlist'), stay: true, action: function () { openSaveTo(panel, video, true); } });
         }
+        if (hasDownloads() && !video.page && !video.movie && !video.live && !video.upcoming) {
+            lines = lines.concat(downloadLines(video));
+        }
         var pin = actions.pin ? actions.pin(channelIn(items)) : null;
         if (pin) {
             lines.push(pin);
@@ -72,6 +76,21 @@ export function openTileMenu(panel: SidePanel, video: Video, actions: TileMenuAc
         }
         return lines;
     }, tr('the menu'));
+}
+
+/** Download, or what is to be done with the one there is */
+function downloadLines(video: Video): PanelLine[] {
+    var d = downloadOf(video.id);
+    var start: PanelLine = { label: tr('Download'), action: function () {
+        download(video).then(function (said) {
+            toast(said || tr('Downloading: see Downloads in the sidebar'), said ? undefined : 'download', said ? PROBLEM : undefined);
+        });
+    } };
+    if (!d) {
+        return [start];
+    }
+    var away: PanelLine = { label: d.state === 'done' || d.state === 'failed' ? tr('Remove download') : tr('Cancel download'), action: function () { removeDownload(video.id); } };
+    return d.state === 'failed' ? [start, away] : [away];
 }
 
 /** The channel's page an item of the menu opens (Go to channel; null: none) */

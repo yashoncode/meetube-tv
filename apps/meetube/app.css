@@ -44,16 +44,20 @@
 .by-player-poster--round { border-radius: 12px; }
 .by-player-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-repeat: no-repeat; }
 .by-player-cover--out { opacity: 0; -webkit-transition: opacity .3s ease; }
-/* The clock in a top corner while a video plays (Settings › Clock in videos), under the side panels */
-.by-video-clock { position: absolute; z-index: 1; display: none; white-space: nowrap; }
-.by-player--clock-left .by-video-clock, .by-player--clock-right .by-video-clock { display: block; }
+/* The clock in a top corner while a video plays (Settings › Clock in videos), under the side panels; when the video ends
+   under it (End time under the clock) */
+.by-video-corner { position: absolute; z-index: 1; display: none; white-space: nowrap; }
+.by-player--clock-left .by-video-corner, .by-player--clock-right .by-video-corner { display: block; }
+.by-video-clock { position: relative; display: inline-block; vertical-align: top; }
+.by-video-ends { display: table; margin: 0 auto; }
+.by-video-ends--none { display: none; }
+.by-video-end { position: relative; display: inline-block; vertical-align: middle; }
+.by-video-word { vertical-align: middle; }
+.by-video-sign { display: none; width: 1.15em; height: 1.15em; -webkit-margin-start: -1px; -webkit-margin-end: 5px; vertical-align: middle; }
+.by-video-ends--sign .by-video-sign { display: inline-block; }
+.by-video-ends--sign .by-video-word { display: none; }
 /* Shown only with the controls: a layer of its own, put away by by-standby with them as theirs is (nothing drawn anew) */
-.by-player--clock-bar .by-video-clock { will-change: transform; }
-/* The end time under it (own-player.ts showEnds), at its corner's edge: a pill of its own, the clock's styles differ in size */
-.by-video-ends { position: absolute; top: 100%; margin-top: 6px; padding: 3px 8px; border-radius: 8px; background: rgba(0, 0, 0, .6);
-                 color: #fff; font-size: 16px; line-height: 1.3; white-space: nowrap; }
-.by-player--clock-right .by-video-ends { right: 0; }
-.by-player--clock-left .by-video-ends { left: 0; }
+.by-player--clock-bar .by-video-corner { will-change: transform; }
 
 /* Toasts (ui/toast.ts), over everything (YouTube's TV app too): they fade in and out */
 .by-toast { position: absolute; z-index: 60; white-space: nowrap; visibility: hidden; opacity: 0;
@@ -559,7 +563,7 @@
 .by-player.by-player--shorts .osd-head, .by-player.by-player--shorts .osd-now, .by-player.by-player--shorts .osd-meta,
 .by-player.by-player--shorts .osd-text, .by-player.by-player--shorts .osd-next, .by-player.by-player--shorts .osd-message { display: none; }
 .by-player.by-player--shorts .osd-bar { width: auto; }
-.by-player.by-player--shorts .by-video-clock, .by-player.by-player--shorts .by-paid-row,
+.by-player.by-player--shorts .by-video-corner, .by-player.by-player--shorts .by-paid-row,
 .by-player.by-player--shorts > .by-loader { display: none; }
 .by-player.by-player--shorts .vod-subtitles { left: 394px; right: 481px; bottom: 72px; }
 /* (their size or colours being chosen: beside the page, 540 px) */

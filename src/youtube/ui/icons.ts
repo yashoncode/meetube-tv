@@ -36,6 +36,8 @@ var ICONS: { [name: string]: string } = {
     play: 'M8 5v14l11-7z',
     pin: 'M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z',
     flag: 'M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z',
+    // An arrow to a bar: when the video ends (player/video-clock.ts)
+    ends: 'M12.6 6.4L11.2 7.8 14.4 11H3v2h11.4l-3.2 3.2 1.4 1.4L18.2 12zM19 5v14h2V5z',
     volume: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z',
     volumeoff: 'M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z',
     // A bulleted list (Subscriptions' "All")
@@ -58,6 +60,7 @@ var ICONS: { [name: string]: string } = {
     // An outlined i in a circle (a notice: why something happens)
     info: 'M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
     add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+    download: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
     person: 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
     like: 'M21 8h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2c0-1.1-.9-2-2-2zm0 4l-3 7H9V9l4.34-4.34L12.23 10H21v2zM1 9h4v12H1z',
     liked: 'M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z',
@@ -192,7 +195,7 @@ var GROUPS: { [colour: string]: string[] } = {
     '#e53935': ['play', 'pause', 'previous', 'next', 'loop', 'shuffle', 'playlist', 'list', 'pausecircle', 'playcircle', 'home'],
     '#3949ab': ['volume', 'volumeoff', 'subtitles', 'comments', 'language', 'keyboard', 'mic', 'movies'],
     '#fb8c00': ['like', 'liked', 'dislike', 'disliked', 'save', 'saved', 'bell', 'pin', 'flag', 'subscriptions', 'heart', 'hearted', 'remix'],
-    '#546e7a': ['search', 'history', 'back', 'backspace', 'eye', 'eyeoff', 'reorder', 'more', 'expand'],
+    '#546e7a': ['search', 'history', 'back', 'backspace', 'eye', 'eyeoff', 'reorder', 'more', 'expand', 'ends'],
     '#f4511e': ['shorts'],
     '#8e24aa': ['library', 'bookmark', 'album'],
     '#43a047': ['gaming'],

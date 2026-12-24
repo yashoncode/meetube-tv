@@ -1152,7 +1152,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         /** A tile rests whose video plays from url: the connection opened (Net.near) */
         @JavascriptInterface
         public void near(String url, String k) {
-            if (key.equals(k)) {
+            // (one kept on the device has no connection to open: Downloads)
+            if (key.equals(k) && !url.startsWith(Downloads.SCHEME)) {
                 new Thread(() -> Net.near(url, agent), "meetube-near").start();
             }
         }

@@ -25,6 +25,7 @@ import { android, AndroidShell, nativeLayer } from '../core/platform.js';
 import { problem, quiet, rawOf, wasTold } from '../core/problems.js';
 import { forget, load, save } from '../core/store.js';
 import { clock24, dayMonth } from '../core/time.js';
+import { savedStreams } from './downloads.js';
 import { Ended, first, paramBytes, picture, text } from './feed.js';
 import { chineseScript, languageOrder, subtitleLanguages, trackName } from './languages.js';
 import { accountInUse, prefs } from './prefs.js';
@@ -1518,6 +1519,11 @@ function keep(id: string, sabr: boolean, asking: () => Promise<Streams>, fresh?:
     var faked = fakedStreams();
     if (faked) {
         return faked;
+    }
+    // (a video downloaded to the TV, whoever asks and whichever way: from there, nothing asked of YouTube)
+    var saved = savedStreams(id);
+    if (saved) {
+        return Promise.resolve(saved);
     }
     var now = Date.now();
     var had = keptOf(id, sabr, now);

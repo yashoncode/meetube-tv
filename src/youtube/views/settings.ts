@@ -34,6 +34,7 @@ import { storageRefused } from '../core/store.js';
 import { dayMonth, localClock } from '../core/time.js';
 import { aiDue, hiddenTotal, listMeta, reportName } from '../api/aislist.js';
 import { shortCount, VIEWS } from '../api/dislikes.js';
+import { hasDownloads } from '../api/downloads.js';
 import { View } from '../core/view.js';
 import { AccountGroup, AccountSetting, historySettings } from '../api/account-settings.js';
 import { Ask } from '../api/feed.js';
@@ -1603,6 +1604,16 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 { value: 240, name: '240p', note: tr('or the closest below it') },
                 { value: 144, name: '144p', note: tr('or the closest below it') }
             ]),
+        ] as (Setting | string)[]).concat(hasDownloads() ? [
+            pref(tr('Download quality'), tr('The quality videos are downloaded in. A higher one takes more space on the TV.'), pic('clear_search_history'), 'downloadQuality', [
+                { value: 0, name: tr('Highest available'), note: '' },
+                { value: 2160, name: '4K (2160p)', note: tr('or the closest below it') },
+                { value: 1440, name: '1440p (2K)', note: tr('or the closest below it') },
+                { value: 1080, name: '1080p (HD)', note: tr('or the closest below it') },
+                { value: 720, name: '720p', note: tr('or the closest below it') },
+                { value: 480, name: '480p', note: tr('or the closest below it') }
+            ])
+        ] : [], [
             pref(tr('Video codec'), tr('The codec videos start in, chosen before the quality'), pic('clear_search_history'), 'codec', codecChoices),
             pref('HDR', tr('Brighter highlights and more colours, where a video has them'), pic('clear_search_history'), 'hdr', hdrChoices),
             pref(tr('Super resolution'), tr('YouTube\'s sharper copies of videos uploaded in low resolution'), pic('clear_search_history'), 'upscaled',
@@ -1758,12 +1769,9 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                     { value: false, name: tr('Always'), note: tr('always there, also when the controls are hidden') },
                     { value: true, name: tr('With the controls'), note: tr('only while the player\'s controls show') }
                 ]),
-            // (a viewer's wish, issue #42: as SmartTube shows it; the player takes it at its next time)
-            pref(tr('End time under the clock'), tr('The time of day the video ends, at the speed it plays at, under the clock over a video'), 'clock.png',
-                'videoClockEnds', [
-                    { value: false, name: tr('Off'), note: '' },
-                    { value: true, name: tr('On'), note: tr('where Clock in videos is on') }
-                ]),
+            // (a viewer's wish, issue #42; the player takes it as it shows next)
+            pref(tr('End time under the clock'), tr('When the video ends, under the clock in videos'), 'clock.png',
+                'videoClockEnds', onOff(tr('the time of day it ends, at the speed it plays at'), '')),
             // (a viewer's wish, 2026-12-09: the time still to play; the bar takes it at its next time)
             pref(tr('Time in the bar'), tr('What the time beside the progress bar in MeeTube\'s player shows, after where the video is'), 'clock.png',
                 'barTime', [

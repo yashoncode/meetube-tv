@@ -33,6 +33,7 @@ import { screenIsOff, screenKey, screenLayer, screenOff, screenWake } from './ui
 import { googleOf, keptProfiles, ownChannel, Profile, profiles, signOut } from './api/accounts.js';
 import { saveAvatars } from './api/avatars.js';
 import { Channel, channelAhead, channelHandle, isChannel, isShortsTab, keptChannel } from './api/channel.js';
+import { downloadRows, hasDownloads, hearDownloads } from './api/downloads.js';
 import { localChannels, localLater, localLibrary } from './api/local-lists.js';
 import { dearrowFetch, dearrowOn, saveDearrow, Wanted } from './api/dearrow.js';
 import { allVideos, first, get, home, keepable, keptPage, listNext, OLD_MS, page, Page, pageAhead as fetchPageAhead, pagePicture, PageButton, PlaylistInfo, Rows, searchAhead as fetchSearchAhead, sized, SubChannel, subscriptions, tabAhead, tapAhead, text, thumbnail, toastOf, Video } from './api/feed.js';
@@ -150,6 +151,7 @@ var RAIL: RailItem[] = [
     { id: 'history', label: YOURS.history.label, icon: 'history' },
     { id: 'later', label: YOURS.later.label, icon: 'bookmark' },
     { id: 'playlists', label: YOURS.playlists.label, icon: 'playlist' },
+    { id: 'downloads', label: tr('Downloads'), icon: 'download' },
     { id: 'gaming', label: BROWSE.gaming.label, icon: 'gaming', divider: true, later: true },
     { id: 'trending', label: tr('Trending'), icon: 'trending' },
     { id: 'podcasts', label: BROWSE.podcasts.label, icon: 'podcasts' },
@@ -157,7 +159,7 @@ var RAIL: RailItem[] = [
     { id: 'movies', label: BROWSE.movies.label, icon: 'movies' },
     { id: 'sports', label: BROWSE.sports.label, icon: 'sports', later: true },
     { id: 'settings', label: tr('Settings'), icon: 'settings', bottom: true }
-];
+].filter(function (r) { return r.id !== 'downloads' || hasDownloads(); });
 // A section shown by resting on its entry waits a moment before asking YouTube (the focus may move on); Right or OK: at once
 var menu = new Rail(RAIL, switchSection, leaveMenu, logoEntries, standsReady);
 // (one's own entry deleted in Edit sidebar)
@@ -731,6 +733,10 @@ function section(id: string): Screen {
                 feedTexts(tr('your library'), tr('Nothing in your library yet.')), openTile, feedOptions(id, { tiles: 'other' })) :
             // YouTube's charts, as Trending is no more (api/charts.ts)
             id === 'trending' ? feedSection(id, trending, tr('Trending'), tr('Nothing in {1} yet.', tr('Trending')), { tiles: 'topics' }) :
+            // (what the TV itself holds: no account and no line needed)
+            id === 'downloads' ? new FeedView(function () { return Promise.resolve(downloadRows()); },
+                feedTexts(tr('Downloads'), tr('Nothing downloaded yet. Hold OK on a video and choose Download.')), openTile,
+                { tiles: 'other', anew: true, onDrawn: followSoon, logo: id === startPage(), pad: sideHidden() ? sidePad() : undefined, sideHidden: sideHidden() }) :
             YOURS[id] ? new FeedView(yourFeed(id, function () { return page({ browseId: YOURS[id].browseId }); }, false,
                 id === 'later' ? function () { return Promise.resolve(shelved(localLater())); } :
                     id === 'playlists' ? function () { return Promise.resolve(shelved(localLibrary())); } : undefined),
@@ -2483,6 +2489,11 @@ function followSoon(): void {
     followLater(TINT_TRIES);
 }
 onTinting(followSoon);
+hearDownloads(function () {
+    if (screen() === sections.downloads) {
+        (sections.downloads as FeedView).refresh();
+    }
+});
 
 /** Preloads the focused tile's video for a faster start, and shows its preview */
 function preloadFocused(): void {
@@ -3909,7 +3920,7 @@ own.onClosed = function () {
 var miniAsked = false;
 own.onMini = function () {
     miniAsked = true;
-    own.leave();
+    own.leave(true);
     miniAsked = false;
 };
 

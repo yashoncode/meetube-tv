@@ -101,6 +101,12 @@ export interface AndroidShell {
     backup?(text: string, token: string): void;
     findBackup?(token: string): void;
     seeFiles?(token: string): void;
+    /** Videos kept on the device (api/downloads.ts), each call with the page's key, as keep: one fetched (its formats and
+     * their addresses, in JSON; '' taken, 'space', 'failed'), all of them as JSON, and one let go. Every change to
+     * window.meetubeDownloads(all). Missing in shells built before it */
+    download?(video: string, token: string): string;
+    downloads?(token: string): string;
+    removeDownload?(id: string, token: string): void;
     /** The buttons the remote's codes and the web view's do not name that reach the page: while asking (a shortcut's
      * button is asked for: Settings › Shortcuts) every one but the system's own, else those of codes (those with a
      * shortcut, commas between), as api/shortcuts.ts ANDROID_KEY + its Android key code, or SCAN_KEY + its scan code

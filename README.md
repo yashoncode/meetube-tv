@@ -142,6 +142,7 @@ Miss the 1.x app? It is inside the With Legacy mode build, kept up to date (on S
 | **Real dislikes** | Return YouTube Dislike shows the real count, and DeArrow swaps clickbait titles and thumbnails. |
 | **AV1** | On TVs that support it, videos are about 30% smaller for the same picture, so they start sooner and stall less. |
 | **Light on your TV** | Built for 1 GB boxes, and quick to open after every update. |
+| **Downloads** | Keep videos on your Android TV and watch them with no internet. |
 | **No account needed** | Watch without signing in, or sign in with a code and Subscriptions shows every channel as a round avatar. |
 | **Remote, mouse or keyboard** | Made for the D-pad, and a mouse or air mouse points, clicks and scrolls too. |
 

@@ -66,7 +66,7 @@ export function preloadVideo(id: string, t: number, channel: string, kept?: bool
         // ready): the first data 81 ms after it is asked for in place of 166 (Android 14 emulator, 2026-12-23, medians of
         // six related videos each way). Not for a live stream: its tile's preview starts in the same moment
         if (nativePlays(s)) {
-            if (!s.live && !loads) {
+            if (!s.live && !loads && (s.sabr || /^https/.test(f.video.url))) {
                 nativeHook()!.near(s.sabr ? s.sabr.url : f.video.url);
             }
             return;

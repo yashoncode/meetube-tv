@@ -27,6 +27,21 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
 
+## Next
+
+### New
+
+- **Downloads**: keep a video on your Android TV and watch it with no internet (#70). Hold OK on a video and choose Download, then find it under Downloads in the sidebar. Pick the quality in Settings, Playback, Download quality. Live streams, members only and age restricted videos can't be downloaded, and downloads have no subtitles yet.
+- Legacy: Trending works again, with YouTube's charts for your country, the same as in Standard. YouTube closed the page it used before. If you don't see it, turn it on in Legacy's Settings, General, Tabs and sections.
+
+### Fixed
+
+- Live streams no longer freeze after you jump back.
+- A jump made just as a video starts again after an error lands where you chose.
+- The time a video ends sits inside the clock's pill, keeps moving while paused and no longer covers the volume. The clock is easier to read over bright videos.
+- LG TVs with webOS 1 and 2: videos no longer go black or stop near the end or after a jump back, silent previews no longer restart the app, and leaving a video with Back no longer hangs the TV.
+
+
 ## 2.1.5
 
 > **New videos right away, on more TVs**<br>

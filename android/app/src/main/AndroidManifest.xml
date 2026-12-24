@@ -35,6 +35,9 @@
          it plays -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Videos loaded to the device with the app off the screen (Downloads), and its notice of how far it is -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- The settings in a file in Documents (Backup), asked for only as the viewer saves or restores them: up to Android
          10 the storage permission; from 11 writing takes none, and all files are asked for only to find a backup an
          earlier installation wrote -->
@@ -320,6 +323,10 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback"
             android:stopWithTask="true" />
+        <service
+            android:name=".Downloads"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- Legacy mode's WorkManager starts when it first asks for it, in its own process, never with the app -->
         <provider

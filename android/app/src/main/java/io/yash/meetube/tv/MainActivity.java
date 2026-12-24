@@ -154,6 +154,12 @@ public class MainActivity extends Activity {
      * the bridge is in every frame of the web view, YouTube's own and other sites' too, and those cannot read the
      * page's address */
     private final String copyKey = UUID.randomUUID().toString();
+    /** The videos kept on the device, told to the page at each change (Downloads) */
+    private final Downloads.Page downloads = list -> runOnUiThread(() -> {
+        if (!isDestroyed()) {
+            web.evaluateJavascript("window.meetubeDownloads&&meetubeDownloads(" + list + ")", null);
+        }
+    });
 
     /** A part only one app's build has (BuildConfig.EXTRA names its class): given the web view before the page loads,
      * told when the app is off the screen and when it goes */
@@ -333,6 +339,7 @@ public class MainActivity extends Activity {
         leaving = false;
         letOff();
         web.onResume();
+        Downloads.open(this, downloads);
     }
 
     @Override
@@ -439,6 +446,7 @@ public class MainActivity extends Activity {
             return;
         }
         letOff();
+        Downloads.close(downloads);
         updater.unregister();
         if (extra != null) {
             extra.destroy();
@@ -1441,6 +1449,26 @@ public class MainActivity extends Activity {
                     backedUp("none", "");
                 }
             });
+        }
+
+        /** The videos kept on the device (Downloads), for the page that has the copy's key alone: one handed over ('' taken,
+         * 'space' not enough room, 'failed'), all of them as JSON (window.meetubeDownloads hears each change), and one
+         * taken away */
+        @JavascriptInterface
+        public String download(String json, String token) {
+            return copyKey.equals(token) && json != null ? Downloads.download(MainActivity.this, json) : "failed";
+        }
+
+        @JavascriptInterface
+        public String downloads(String token) {
+            return copyKey.equals(token) ? Downloads.list(MainActivity.this) : "[]";
+        }
+
+        @JavascriptInterface
+        public void removeDownload(String id, String token) {
+            if (copyKey.equals(token)) {
+                Downloads.remove(MainActivity.this, id);
+            }
         }
 
         /** The YouTube link the app was opened with, once ("" when none or given already) */
