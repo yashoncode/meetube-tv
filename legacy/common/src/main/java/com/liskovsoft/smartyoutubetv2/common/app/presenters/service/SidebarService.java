@@ -262,7 +262,6 @@ public class SidebarService implements ProfileChangeListener {
             enableSection(sectionId, !Helpers.equalsAny(sectionId, new int[] {
                     MediaGroup.TYPE_NOTIFICATIONS,
                     MediaGroup.TYPE_PLAYBACK_QUEUE,
-                    MediaGroup.TYPE_TRENDING,
                     MediaGroup.TYPE_BLOCKED_CHANNELS
             }));
         }

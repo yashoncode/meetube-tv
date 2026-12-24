@@ -33,6 +33,8 @@ internal object BrowseApiHelper {
     private const val WHAT_TO_WATCH = "\"browseId\":\"FEwhat_to_watch\""
     private const val HOME_TV = "\"browseId\":\"default\""
     private const val TRENDING = "\"browseId\":\"FEtrending\",\"params\":\"6gQJRkVleHBsb3Jl\""
+    private const val CHARTS = "\"browseId\":\"FEmusic_charts\""
+    private const val CHARTS_COUNTRY = "\"browseId\":\"FEmusic_charts\",\"formData\":{\"selectedValues\":[\"%s\"]}"
     private const val HYPE = "\"browseId\":\"FEhype_leaderboard\""
     private const val SUBSCRIPTIONS = "\"browseId\":\"FEsubscriptions\""
     private const val SPORTS = "\"browseId\":\"FEtopics_sports\""
@@ -62,6 +64,13 @@ internal object BrowseApiHelper {
 
     fun getTrendingQuery(client: AppClient): String {
         return PostDataHelper.createQuery(client.browseTemplate, TRENDING)
+    }
+
+    /**
+     * country: the one picked in settings (none: YouTube uses the connection's)
+     */
+    fun getChartsQuery(country: String?): String {
+        return PostDataHelper.createQueryRemix(if (country.isNullOrEmpty()) CHARTS else String.format(CHARTS_COUNTRY, country))
     }
 
     fun getHypeQuery(client: AppClient): String {

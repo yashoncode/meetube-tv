@@ -6,6 +6,7 @@ import com.liskovsoft.youtubeapi.browse.v2.gen.*
 import com.liskovsoft.youtubeapi.common.helpers.AppClient
 import com.liskovsoft.youtubeapi.common.models.impl.mediagroup.*
 import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper
+import com.liskovsoft.sharedutils.prefs.GlobalPreferences
 import com.liskovsoft.youtubeapi.common.helpers.PostDataHelper
 import com.liskovsoft.youtubeapi.common.models.gen.ItemWrapper
 import com.liskovsoft.youtubeapi.common.models.gen.getPlaylistId
@@ -33,8 +34,21 @@ internal open class BrowseService2 {
         return getBrowseRowsTV(BrowseApiHelper::getHomeQuery, MediaGroup.TYPE_HOME)
     }
 
-    fun getTrending(): List<MediaGroup?>? {
-        return getBrowseRowsWeb(BrowseApiHelper.getTrendingQuery(AppClient.WEB), MediaGroup.TYPE_TRENDING)
+    // MEETUBE: YouTube ended its Trending page in 2025 (FEtrending answers 400). Its charts took its place
+    /**
+     * The charts' playlists: browse id and title, in the Charts page's order
+     */
+    fun getCharts(): List<Pair<String, String?>> {
+        val result = mBrowseApi.getChartsResult(BrowseApiHelper.getChartsQuery(GlobalPreferences.sInstance?.preferredCountry))
+
+        return RetrofitHelper.get(result, false)?.getCharts() ?: emptyList()
+    }
+
+    fun getChart(chart: Pair<String, String?>): MediaGroup? {
+        val options = MediaGroupOptions.create(MediaGroup.TYPE_TRENDING)
+        val result = mBrowseApi.getBrowseResultTV(BrowseApiHelper.getChannelQuery(options.clientTV, chart.first))
+
+        return RetrofitHelper.get(result)?.let { BrowseMediaGroupTV(it, options).apply { title = chart.second } }
     }
 
     fun getSports(): Pair<List<MediaGroup?>?, String?>? {

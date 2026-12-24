@@ -21,6 +21,14 @@ internal interface BrowseApi {
 
     @Headers(
         "Content-Type: application/json",
+        "User-Agent: " + DefaultHeaders.USER_AGENT_WEB,
+        "Referer: https://www.youtube.com/"
+    )
+    @POST("https://www.youtube.com/youtubei/v1/browse")
+    fun getChartsResult(@Body browseQuery: String?): Call<ChartsResult?>
+
+    @Headers(
+        "Content-Type: application/json",
         "User-Agent: " + DefaultHeaders.USER_AGENT_MOBILE_WEB,
         "Referer: https://m.youtube.com/"
     )

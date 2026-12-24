@@ -276,7 +276,20 @@ class YouTubeContentService implements ContentService {
         return RxHelper.create(emitter -> {
             checkSigned();
 
-            emitGroups(emitter, getBrowseService2().getTrending());
+            // MEETUBE: a row per chart, each shown as it arrives
+            for (kotlin.Pair<String, String> chart : getBrowseService2().getCharts()) {
+                if (emitter.isDisposed()) {
+                    return;
+                }
+
+                MediaGroup group = getBrowseService2().getChart(chart);
+
+                if (group != null && !group.isEmpty()) {
+                    emitGroupsPartial(emitter, Collections.singletonList(group));
+                }
+            }
+
+            emitter.onComplete();
         });
     }
 
