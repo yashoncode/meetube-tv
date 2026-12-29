@@ -24,7 +24,7 @@ import { aloneOf, Around, fillAll, listed } from './api/cast-list.js';
 import { queueAround, videoAlone, watchFrom, watchInfo, WatchInfo } from './api/watch.js';
 import { newCpn } from './api/youtube.js';
 import { PlaylistInfo } from './api/feed.js';
-import { ListQueue } from './player/list-queue.js';
+import { ListQueue, ownMix } from './player/list-queue.js';
 import { OwnPlayer, Playing } from './player/own-player.js';
 
 /** LG's DIAL server endpoint for the YouTube app's additional data (also given at launch) */
@@ -214,7 +214,9 @@ export class Cast {
                 // (the phone's list grown, or one begun with the video playing: shown as the player's playlist, the
                 // watch page's row too, from now on)
                 var q = this.phoneQueue();
-                if (q && f.videoId) {
+                // (a song cast alone goes on in its own mix: the phone's list begins with the one playing, not after
+                // the mix's songs)
+                if (q && !q.own && f.videoId) {
                     q.ids.push(f.videoId);
                     this.name(q, f.listId || this.extra.listId, q.playlist);
                     this.player.queueChanged();
@@ -335,11 +337,18 @@ export class Cast {
         var now = this.player.now;
         // (the list shown before: the phone sending its queue again, another video tapped in it, keeps its titles)
         var had = this.queue && this.queue.playlist;
-        var queue = this.queue = new ListQueue(list.length ? list : [id], id);
-        queue.at = list.length ? at : 0;
+        var queue = this.queue = list.length > 1 ? new ListQueue(list, id) : this.single(id);
         this.extra = extraOf(f);
+        if (list.length > 1) {
+            queue.at = at;
+        }
         // (before the video is asked for: its request names the queue)
-        this.name(queue, f.listId, had);
+        if (queue.own) {
+            watchFrom([], '');
+            this.stopFilling();
+        } else {
+            this.name(queue, f.listId, had);
+        }
         if (now && now.id === id) {
             this.install(queue);
             if (Math.abs(now.t - t) > JUMP_S) {
@@ -352,6 +361,30 @@ export class Cast {
             this.play(id, t, queue);
         }
         this.fill(id);
+    }
+
+    /** The queue of a video cast alone: its own mix (a song's), the one it plays from already where the phone sends it
+     * again. Already playing without one (its details were asked for): the video alone */
+    private single(id: string): ListQueue {
+        var now = this.player.now;
+        var playing = this.player.queue;
+        if (now && now.id === id) {
+            return playing && playing.own && playing.ids[playing.at] === id ? playing : new ListQueue([id], id);
+        }
+        var self = this;
+        var queue = ownMix(id);
+        var grow = queue.onInfo!;
+        queue.onInfo = function (found): void {
+            grow(found);
+            if (queue.ids.length < 2) {
+                // (YouTube has no mix of it: the phone's list of one video, kept whatever plays next)
+                queue.own = false;
+                queue.playlist = queue.onInfo = null;
+            } else {
+                self.tellList();
+            }
+        };
+        return queue;
     }
 
     /** The phone's list as the player's playlist (its videos at the side, the watch page's row), where the phone sends
@@ -524,9 +557,10 @@ export class Cast {
 
     private nowPlaying(): void {
         var f = this.fields();
-        // The index in the phone's list, while one of its videos plays
+        // The index in the phone's list, while one of its videos plays (cast alone, it is the first: the mix's songs
+        // after it are not the phone's)
         var q = this.phoneQueue();
-        if (f.videoId && q && q.ids[q.at] === f.videoId) {
+        if (f.videoId && q && q.ids[q.at] === f.videoId && !(q.own && q.at)) {
             f.currentIndex = String(q.at);
             for (var name in this.extra) {
                 f[name] = this.extra[name];

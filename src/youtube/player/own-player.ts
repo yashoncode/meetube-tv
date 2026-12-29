@@ -3033,10 +3033,10 @@ export class OwnPlayer {
     }
 
     /** The playlist the video plays from: its queue's, while the video is the queue's (not a related one played after
-     * it); null: none */
+     * it); null: none, as for a song's own mix whose songs have not come (or that YouTube does not have) */
     private get listNow(): PlaylistInfo | null {
         var q = this.queue;
-        return q && q.playlist && this.want && q.ids[q.at] === this.want.id ? q.playlist : null;
+        return q && q.playlist && this.want && q.ids[q.at] === this.want.id && !(q.own && q.ids.length < 2) ? q.playlist : null;
     }
 
     /** The picture narrower beside the playlist at the side (width: its width), or as before (0: the live chat places it
@@ -6375,8 +6375,10 @@ export class OwnPlayer {
         watchInfo(want.id).then(function (info) {
             // (what this video's details brought of its queue's list: a mix's songs from this one on, list-queue.ts)
             var q = self.queue;
-            if (self.want === want && want && q && q.onInfo && info.queue && q.ids[q.at] === want.id) {
+            if (self.want === want && want && q && q.onInfo && q.ids[q.at] === want.id) {
                 q.onInfo(info.queue);
+                // (a song's own mix is the playlist only from here on: listNow)
+                self.queueChanged();
             }
             // (a casting phone is told what Autoplay plays next)
             if (self.want === want && self.showInfo(info)) {

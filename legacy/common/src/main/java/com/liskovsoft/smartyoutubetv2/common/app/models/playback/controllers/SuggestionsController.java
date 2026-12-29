@@ -266,7 +266,14 @@ public class SuggestionsController extends BasePlayerController {
 
         // NOTE: Load suggestions from mediaItem isn't robust. Because playlistId may be initialized from RemoteControlManager.
         // Video might be loaded from Channels section (has playlistParams)
-        observable = mMediaItemService.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams);
+        // MEETUBE(songs): a video opened without a list (a link, a cast) is asked for with its own mix named. YouTube has one
+        // for songs only: its songs are the first row and the next video then. Any other video is answered as without it
+        String playlistId = video.getPlaylistId();
+        if (TextUtils.isEmpty(playlistId) && video.playlistParams == null && video.videoId != null && !video.isShorts) {
+            playlistId = "RD" + video.videoId;
+        }
+
+        observable = mMediaItemService.getMetadataObserve(video.videoId, playlistId, video.playlistIndex, video.playlistParams);
 
         Disposable metadataAction = observable
                 .subscribe(

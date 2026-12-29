@@ -23,8 +23,8 @@ export class ListQueue {
     /** Called as it nears its end (a playlist's page loads more: add) */
     onNear: (() => void) | null = null;
     /** Called with what the details of the video playing, its own, brought of its list (WatchInfo.queue: a mix grows
-     * by it, mixQueue) */
-    onInfo: ((found: { title: string; videos: Video[] }) => void) | null = null;
+     * by it, mixQueue; undefined: none) */
+    onInfo: ((found?: { title: string; videos: Video[] }) => void) | null = null;
 
     /** ids in order, starting at id (if absent: before the first); wrap: back to the first after the last */
     constructor(public ids: string[], id: string, private wrap?: boolean) {
@@ -116,6 +116,9 @@ export function mixQueue(video: Video, mix: string): ListQueue {
     };
     q.playlist = list;
     q.onInfo = function (found): void {
+        if (!found) {
+            return;
+        }
         // (the tile stands for its first song until the song's own entry comes: its title and picture, not the mix's)
         var first = list.videos[0] === video ? found.videos.filter(function (v) { return v.id === video.id; })[0] : undefined;
         // (each song once: one queued already, or twice in the answer, is left out)
@@ -139,4 +142,11 @@ export function mixQueue(video: Video, mix: string): ListQueue {
     };
     watchIn([video.id], mix, true);
     return q;
+}
+
+/** The queue of a video known by its id alone (a link, a phone's cast, a card of the TV's home screen): no tile says
+ * whether it is a song, so its own mix is asked for in any case. YouTube answers with one for songs only; for any other
+ * video the answer is as without it, and the queue stays the video alone */
+export function ownMix(id: string): ListQueue {
+    return mixQueue(videoOf(id), 'RD' + id);
 }

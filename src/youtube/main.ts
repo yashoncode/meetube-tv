@@ -57,7 +57,7 @@ import { account, guestChosen, identities, Identity, identityKey, isBrand, lastA
 import { forgetHistorySettings } from './api/account-settings.js';
 import { aiDue, aiWhy, keepCount, reportAi, setAiChannel, watchList } from './api/aislist.js';
 import { channelOf, FilterScreen, hidesChannels, manyChannels, toggleFilters, toggleShorts } from './api/filters.js';
-import { ListQueue, mixQueue } from './player/list-queue.js';
+import { ListQueue, mixQueue, ownMix } from './player/list-queue.js';
 import { OwnPlayer } from './player/own-player.js';
 import { cardOf, cardsLeft, cardsShown, hasHomeCards } from './api/home-cards.js';
 import { addRow, hasHomeRows, homeFrom, isRow, LATER, removeRow, rowPage, rowsAnew, rowsDue } from './api/home-rows.js';
@@ -3263,7 +3263,7 @@ function playHomeCard(link: string[]): void {
     screenWake();
     fromOutside();
     tv.stop();
-    own.play(link[1], card ? card.title : '', card ? card.channel : '', +link[2] || 0);
+    own.play(link[1], card ? card.title : '', card ? card.channel : '', +link[2] || 0, ownMix(link[1]));
 }
 
 /** The section a row of the TV's home screen is, by its key ('': a page's row) */
@@ -3848,7 +3848,7 @@ function openLink(): void {
         return;
     }
     if (target.video) {
-        castPlay(target.video, target.t, null);
+        castPlay(target.video, target.t, ownMix(target.video));
     } else {
         tileMenu.close();
         question.close();
