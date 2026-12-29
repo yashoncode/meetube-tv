@@ -276,8 +276,9 @@ export class Rail implements KeyHandler {
 
     /** The entries in the viewer's order (ids, 'divider' the line; empty: the app's; one no longer known left out, one
      * missing put back after the entry it follows in the app's order) with those hidden (all of the order's hidden:
-     * all shown) */
-    arrange(order: string[], hidden: string[]): void {
+     * all shown). barGone: no search bar on the screens, so Search shows here */
+    arrange(order: string[], hidden: string[], barGone?: boolean): void {
+        this.barGone = !!barGone;
         // (another account's: edit mode left, its changes dropped)
         this.editing = null;
         var all = this.defaultOrder();
@@ -310,10 +311,17 @@ export class Rail implements KeyHandler {
         this.fitSoon();
     }
 
+    private barGone = false;
+
+    /** The entry starts hidden (RailItem.later): Search not where the screens have no search bar */
+    private startsHidden(n: number): boolean {
+        return !!this.items[n].later && !(this.barGone && this.items[n].id === 'search');
+    }
+
     /** The entries that start hidden (RailItem.later) hidden, but those in order (the viewer's: shown there once) */
     private hideLater(order: string[]): void {
         for (var i = 0; i < this.items.length; i++) {
-            if (this.items[i].later && order.indexOf(this.items[i].id) < 0) {
+            if (this.startsHidden(i) && order.indexOf(this.items[i].id) < 0) {
                 this.hidden[i] = true;
             }
         }
@@ -1030,9 +1038,9 @@ export class Rail implements KeyHandler {
         this.editing = null;
         // (an entry that starts hidden and is still hidden is written in neither: it stays as it comes, hidden; shown, it
         // is in the order stored, which says so)
-        var written = function (n: number): boolean { return n < 0 || !self.items[n].later || !self.hidden[n]; };
+        var written = function (n: number): boolean { return n < 0 || !self.startsHidden(n) || !self.hidden[n]; };
         var kept = this.order.filter(written);
-        var plain = kept.join() === this.defaultOrder().filter(written).join() && this.items.every(function (item, i) { return !item.later || !!self.hidden[i]; });
+        var plain = kept.join() === this.defaultOrder().filter(written).join() && this.items.every(function (item, i) { return !item.later || !!self.hidden[i] === self.startsHidden(i); });
         var order = plain ? [] : kept.map(function (n) { return self.idOf(n); });
         var hidden = kept.concat(this.bottoms).filter(function (n) { return self.hidden[n]; }).map(function (n) { return self.idOf(n); });
         this.place();

@@ -7,6 +7,7 @@
 
 import { setText } from '../core/dom.js';
 import { language, tr } from '../core/i18n.js';
+import { canListen } from '../core/platform.js';
 import { Keyboard, KeyboardLabels } from './keyboard.js';
 import { icon } from './icons.js';
 import { composed, erased, GAP, KeyboardLanguage, keyboardLanguage, SYMBOLS } from './keyboard-languages.js';
@@ -18,7 +19,7 @@ var LETTERS = 'ABC';
 var LANGUAGE = 'Language';
 /** The key that brings the TV's own keyboard (shown as a keyboard) */
 var TV = 'TV keyboard';
-/** Voice search's key (shown as a microphone), at the end of the last row */
+/** Voice search's key (shown as a microphone), at the end of the last row where the device can listen */
 var MIC = 'Voice search';
 
 /** A keyboard with lines of keys (each a string) after a to g */
@@ -126,6 +127,9 @@ export class SearchKeyboard {
         });
         // (Space 2 wide, Clear, Search 2 wide, then gaps to put the microphone under the side keys)
         var last = this.words.slice(0, 3);
+        if (!canListen()) {
+            return lines.concat([last]);
+        }
         var width = Math.max.apply(null, lines.map(function (l) { return l.length; }));
         for (var units = 5; units < width - 1; units++) {
             last.push('');

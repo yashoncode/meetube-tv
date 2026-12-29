@@ -1592,5 +1592,8 @@
   "Sort by": "Сортування",
   "Relevance": "За релевантністю",
   "Popularity": "За популярністю",
-  "Search this channel": "Пошук на цьому каналі"
+  "Search this channel": "Пошук на цьому каналі",
+  "Never show the search bar": "Ніколи не показувати рядок пошуку",
+  "going up does not bring it back; Search is in the sidebar": "під час переходу вгору він не з'являється; пошук є на бічній панелі",
+  "The videos of this topic, as a row of their own": "Відео на цю тему окремим рядом"
 }

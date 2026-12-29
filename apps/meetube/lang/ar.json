@@ -1536,5 +1536,8 @@
   "Sort by": "الترتيب حسب",
   "Relevance": "مدى الصلة",
   "Popularity": "الرواج",
-  "Search this channel": "البحث في هذه القناة"
+  "Search this channel": "البحث في هذه القناة",
+  "Never show the search bar": "عدم إظهار شريط البحث أبدًا",
+  "going up does not bring it back; Search is in the sidebar": "لا يعود عند الصعود؛ البحث موجود في الشريط الجانبي",
+  "The videos of this topic, as a row of their own": "فيديوهات هذا الموضوع في صف خاص بها"
 }

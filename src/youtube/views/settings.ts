@@ -22,9 +22,9 @@ import { Centring, fitImg, h, keepCentredIn, measureCentring, setShown, setSrc, 
 import { language, LANGUAGES, setLanguage, tr, trn } from '../core/i18n.js';
 import { KEY, restMs } from '../core/keys.js';
 import { holding, takesPointer } from '../core/pointer.js';
-import { android, foundOnNetwork } from '../core/platform.js';
+import { android, foundOnNetwork, tizen } from '../core/platform.js';
 import { cardsShown, hasHomeCards } from '../api/home-cards.js';
-import { hasHomeRows, removeRow, rowChanges, rowsShown } from '../api/home-rows.js';
+import { addRow, fillRow, hasHomeRows, isRow, isTopic, removeRow, rowChanges, rowsShown, topicRows } from '../api/home-rows.js';
 import { nativeHook } from '../player/engine.js';
 import { applyBuffer, applyEffects, applyPip, effectsWork, EQ_BASS_BOOST, EQ_OFF, equalizerPresets, pipWorks } from '../android/effects.js';
 import { lineDown } from '../player/networks.js';
@@ -200,12 +200,24 @@ function homeRows(): Setting {
         row(tr('Subscriptions'), tr('The newest videos of your subscriptions, as a row of their own'), 'homeRowSubs'),
         row(tr('Home'), tr('The videos Home shows you, as a row of their own'), 'homeRowHome'),
         row(tr('Watch later'), tr('Your Watch later list, as a row of its own'), 'homeRowLater')
-    ];
+    ].concat(topicRows().map(topicRow));
     return { label: tr('Rows'), summary: tr('MeeTube\'s own rows on the TV\'s home screen; each keeps itself fresh, also while MeeTube is closed'),
         picture: pic('location'), group: built, made: -1, remake: { stamp: rowChanges, settings: function () {
-            var own = prefs().tvRows;
+            var own = prefs().tvRows.filter(function (r) { return !isTopic(r.browseId); });
             return built.concat(own.length ? own.map(ownRow) : [noOwnRows()]);
         } } };
+}
+
+/** One of YouTube's topics as a row on the TV's home screen, on or off (kept among the viewer's own rows) */
+function topicRow(r: HomeRow): Setting {
+    return pick(r.title, tr('The videos of this topic, as a row of their own'), pic('location'), onOff('', tr('not on the home screen')),
+        function () { return isRow(r.browseId); }, function (on) {
+            if (on && !isRow(r.browseId)) {
+                addRow(r, fillRow);
+            } else if (!on) {
+                removeRow(r.browseId);
+            }
+        });
 }
 
 /** A row of the viewer's own: kept, or taken away */
@@ -251,10 +263,22 @@ function pref<K extends keyof Prefs>(label: string, summary: string, picture: st
     });
 }
 
+/** How far ahead videos load (prefs readAhead). Small is the Android app's only: elsewhere it is Medium */
+function bufferSize(): Setting {
+    var sizes: Choice[] = [
+        { value: 0, name: tr('Small'), note: tr('about {1} seconds ahead, the least memory', 20) },
+        { value: 1, name: tr('Medium'), note: tr('about {1} seconds ahead', 30) },
+        { value: 2, name: tr('Large'), note: tr('up to {1} seconds ahead, as the TV\'s memory allows', 60) },
+        { value: 3, name: tr('Extra large'), note: tr('up to {1} seconds ahead, as the TV\'s memory allows', 120) }
+    ];
+    return pref(tr('Buffer size'), tr('How much of a video is loaded ahead. A larger one helps where 4K videos stop to load'), pic('clear_search_history'), 'bufferSize',
+        effectsWork() ? sizes : sizes.slice(1), applyBuffer);
+}
+
 /** The Android app's sound effects (android/effects.ts), none where the page has no video layer of the app's */
 function soundEffects(): Setting[] {
     if (!effectsWork()) {
-        return [];
+        return tizen() ? [bufferSize()] : [];
     }
     return [
         pref(tr('Equalizer'), tr('Shapes the sound of videos in MeeTube\'s player'), pic('clear_search_history'), 'equalizer', function () {
@@ -281,12 +305,7 @@ function soundEffects(): Setting[] {
             { value: 2, name: tr('Medium'), note: tr('quiet sounds clearly louder') },
             { value: 3, name: tr('High'), note: tr('quiet sounds much louder') }
         ], applyEffects),
-        pref(tr('Buffer size'), tr('How much of a video is loaded ahead. A larger one helps where 4K videos stop to load'), pic('clear_search_history'), 'bufferSize', [
-            { value: 0, name: tr('Small'), note: tr('about {1} seconds ahead, the least memory', 20) },
-            { value: 1, name: tr('Medium'), note: tr('about {1} seconds ahead', 30) },
-            { value: 2, name: tr('Large'), note: tr('up to {1} seconds ahead, as the TV\'s memory allows', 60) },
-            { value: 3, name: tr('Extra large'), note: tr('up to {1} seconds ahead, as the TV\'s memory allows', 120) }
-        ], applyBuffer)
+        bufferSize()
     ].concat(pipWorks() ? [
         pref(tr('Picture in picture'), tr('What Home does in a video on the whole screen'), pic('clear_search_history'), 'pip',
             onOff(tr('the video goes on in a small window'), tr('the video stops, as the app goes off the screen')), applyPip)
@@ -401,6 +420,9 @@ function autoHideSetting(apply: () => void, tryIt: (side: string, px: number | n
                 { value: 'top', name: tr('Search bar and clock'), note: tr('they show as you go up to the search bar or open the sidebar') });
             if (channels && !side) {
                 list.push(channels);
+            }
+            if (on.indexOf('top') >= 0) {
+                list.push({ value: 'bar', name: tr('Never show the search bar'), note: tr('going up does not bring it back; Search is in the sidebar') });
             }
             list.push(margin('margin-top', prefs().autoHideTop, on.indexOf('top') >= 0));
             return list;
@@ -667,6 +689,9 @@ var NONE = '';
 
 /** A held Up or Down draws the right side once it rested this long (ms; repeats come ~50-100 apart) */
 var PANEL_REST_MS = 150;
+/** The choices laid out at first, and past the focus: more than the panel shows. App language has some 60, each in its
+ * own script: laid out all at once, they held a slow TV's list up for a third of a second */
+var CHOICES_VIEW = 14;
 
 /** The prefs that are lists of choices, each set by itself (several) */
 type ListPref = 'skip' | 'dearrowOptions' | 'listButtons' | 'hideHome' | 'hideSubs' | 'hideSearch' | 'hideChannel' | 'hideLater' | 'hideRelated' |
@@ -2302,6 +2327,8 @@ export class SettingsView implements View {
     private choices: Choice[] = [];
     private buttons: { el: HTMLElement; check: HTMLElement }[] = [];
     private button = 0;
+    /** How many of the choices' buttons are laid out: a screenful, then as far past the focus as one (drawButtons) */
+    private laidOut = 0;
     /** The setting whose choices are shown over the app (Setting.preview; null: none) */
     private previewing: Setting | null = null;
     /** The screen behind is shown (true) or let be (false) while a setting's choices are shown on the app */
@@ -3276,8 +3303,12 @@ export class SettingsView implements View {
             this.tilesOf = tiles;
             this.buttonsBox.innerHTML = '';
             this.buttonsBox.className = 'by-settings-buttons' + (s.grid ? ' by-settings-buttons--grid by-settings-buttons--grid' + s.grid : '');
-            this.buttons = this.choices.map(function (c) {
+            this.laidOut = s.grid ? this.choices.length : CHOICES_VIEW;
+            this.buttons = this.choices.map(function (c, i) {
                 var button = s.grid ? choiceTile(c) : choiceButton(c);
+                if (i >= self.laidOut) {
+                    button.el.style.display = 'none';
+                }
                 self.buttonsBox.appendChild(button.el);
                 return button;
             });
@@ -3338,6 +3369,9 @@ export class SettingsView implements View {
         var c = s.choices;
         var inChoices = this.place === 'choices';
         var noted = -1;
+        for (; inChoices && this.laidOut < Math.min(this.buttons.length, this.button + CHOICES_VIEW); this.laidOut++) {
+            this.buttons[this.laidOut].el.style.display = '';
+        }
         for (var i = 0; i < this.buttons.length; i++) {
             var isSet = !!c && c.isSet(this.choices[i].value);
             setShown(this.buttons[i].check, isSet);

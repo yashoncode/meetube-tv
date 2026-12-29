@@ -3,8 +3,8 @@
 
 import { h } from '../core/dom.js';
 
-/** The glow's run (app.css by-glow: 1.4 s) and a little more, then it is taken away */
-var GLOW_MS = 1500;
+/** The glow's run (app.css by-glow: 2.5 s) and a little more, then it is taken away */
+var GLOW_MS = 2600;
 var shown: HTMLElement | null = null;
 
 export function glow(): void {

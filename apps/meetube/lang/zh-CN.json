@@ -1531,5 +1531,8 @@
   "Sort by": "排序方式",
   "Relevance": "相关性",
   "Popularity": "热度",
-  "Search this channel": "搜索此频道"
+  "Search this channel": "搜索此频道",
+  "Never show the search bar": "从不显示搜索栏",
+  "going up does not bring it back; Search is in the sidebar": "向上移动时不再出现；搜索在侧边栏中",
+  "The videos of this topic, as a row of their own": "此主题的视频单独成一行"
 }

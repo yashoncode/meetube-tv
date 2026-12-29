@@ -1555,5 +1555,8 @@
   "Sort by": "Sortuj według",
   "Relevance": "Trafność",
   "Popularity": "Popularność",
-  "Search this channel": "Szukaj na tym kanale"
+  "Search this channel": "Szukaj na tym kanale",
+  "Never show the search bar": "Nigdy nie pokazuj paska wyszukiwania",
+  "going up does not bring it back; Search is in the sidebar": "przejście w górę go nie przywraca; wyszukiwanie jest na pasku bocznym",
+  "The videos of this topic, as a row of their own": "Filmy z tego tematu jako osobny rząd"
 }

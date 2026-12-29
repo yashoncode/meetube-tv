@@ -814,10 +814,10 @@
 .by-glow { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 100; overflow: hidden; pointer-events: none; opacity: 0;
     -webkit-mask: linear-gradient(to right, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to left, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to bottom, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to top, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px);
     mask: linear-gradient(to right, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to left, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to bottom, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px), linear-gradient(to top, #000 4px, rgba(0, 0, 0, .55) 7px, rgba(0, 0, 0, 0) 40px);
-    -webkit-animation: by-glow-fade 1.4s linear forwards; animation: by-glow-fade 1.4s linear forwards; }
+    -webkit-animation: by-glow-fade 2.5s linear forwards; animation: by-glow-fade 2.5s linear forwards; }
 .by-glow-turn { position: absolute; left: -100px; top: -380px; width: 1480px; height: 1480px; will-change: transform;
     background: conic-gradient(#ff6a88, #ffb86b, #b45cff, #5e9bff, #4fd8ff, #ff6a88);
-    -webkit-animation: by-glow-turn 1.4s linear forwards; animation: by-glow-turn 1.4s linear forwards; }
+    -webkit-animation: by-glow-turn 2.5s linear forwards; animation: by-glow-turn 2.5s linear forwards; }
 @-webkit-keyframes by-glow-fade { 0% { opacity: 0; } 15%, 55% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes by-glow-fade { 0% { opacity: 0; } 15%, 55% { opacity: 1; } 100% { opacity: 0; } }
 @-webkit-keyframes by-glow-turn { to { -webkit-transform: rotate(360deg); } }

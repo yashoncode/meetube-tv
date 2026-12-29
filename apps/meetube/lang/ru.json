@@ -1658,5 +1658,8 @@
   "Sort by": "Сортировка",
   "Relevance": "По релевантности",
   "Popularity": "По популярности",
-  "Search this channel": "Поиск по каналу"
+  "Search this channel": "Поиск по каналу",
+  "Never show the search bar": "Никогда не показывать строку поиска",
+  "going up does not bring it back; Search is in the sidebar": "при переходе вверх она не появляется; поиск есть на боковой панели",
+  "The videos of this topic, as a row of their own": "Видео по этой теме отдельным рядом"
 }

@@ -36,6 +36,8 @@ interface Row {
 var KEY = 'youtube.homeRows';
 /** Watch later's page: its row's key */
 export var LATER = 'VLWL';
+/** A topic's page id begins so */
+var TOPIC = 'FEtopics_';
 /** A row's videos at most */
 var MOST = 12;
 /** A row older than this is asked for anew as the app goes to the background */
@@ -152,6 +154,23 @@ export function rowsDue(fill: (key: string) => Promise<unknown>, older?: number)
             ask(r.key, fill);
         }
     });
+}
+
+/** YouTube's topics the viewer can have as rows of the home screen (Settings › Screens › The TV's home screen), by their
+ * pages as the sidebar and the top pills open them; one that is on is a row in tvRows as the viewer's own are */
+export function topicRows(): HomeRow[] {
+    return [['music', tr('Music')], ['movies', tr('Movies')], ['gaming', tr('Gaming')], ['sports', tr('Sports')], ['news', tr('News')], ['live', tr('Live')],
+        ['podcasts', tr('Podcasts')]].map(function (t) { return { id: t[0], title: t[1], browseId: TOPIC + t[0] }; });
+}
+
+/** Whether a row's page is a topic's (topicRows) */
+export function isTopic(browseId: string): boolean {
+    return browseId.indexOf(TOPIC) === 0;
+}
+
+/** Fills a row from its page (addRow's fill where main.ts homeAsk is not at hand) */
+export function fillRow(key: string): Promise<void> {
+    return rowPage(key).then(function (rows) { homeFrom(key, rows); });
 }
 
 /** Whether the account in use has a row of its own of this page */

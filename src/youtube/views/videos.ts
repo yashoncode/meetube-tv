@@ -637,8 +637,8 @@ export class FeedView implements View {
         };
         this.el = h('div', 'bd-page');
         setShown(this.el, false);
-        // (before the stack, whose reach it sets: rowsTop; only with the bar there is to hide)
-        this.barHides = !!opts.barHides && !!opts.onSearch;
+        // (before the stack, whose reach it sets: rowsTop; also where the bar is never shown: main.ts feedOptions)
+        this.barHides = !!opts.barHides;
         this.barRides = this.barHides && !!opts.barScrolls;
         this.stack = this.newStack(false);
         this.heading = h('div', 'by-heading');

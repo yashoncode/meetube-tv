@@ -69,7 +69,7 @@ import { apply, askToClear, flipSubscription } from './ui/account.js';
 import { Question } from './ui/question.js';
 import { PanelLine, SidePanel } from './ui/side-panel.js';
 import { restTitle, stopTitle } from './ui/long-title.js';
-import { applySlides, applyTheme, hideKey, homeScreen, isTinting, onTinting, layBehindSoon, marginTried, screenTiles, lookOf, meetuneLook, metrics, MINE, onTextSize, onTrying, plainLook, prepareSheets, setAutoHide,
+import { applySlides, applyTheme, barGone, hideKey, homeScreen, isTinting, onTinting, layBehindSoon, marginTried, screenTiles, lookOf, meetuneLook, metrics, MINE, onTextSize, onTrying, plainLook, prepareSheets, setAutoHide,
     setSpaceKey, showHides, sideCompact, sideHidden, sidePad, sizesTrying, spaceKey, tilesTrying, topHidden, TOPICS, tryMargin, useWhoDark } from './ui/theme.js';
 import { TileScreen } from './ui/tile-sizes.js';
 import { shownStyle } from './ui/clock.js';
@@ -182,7 +182,7 @@ if (oldPins.length) {
     setPref('railPins', prefs().railPins.concat(oldPins));
 }
 menu.setPins(pinItems());
-menu.arrange(prefs().railOrder, prefs().railHidden);
+menu.arrange(prefs().railOrder, prefs().railHidden, barGone());
 root.appendChild(stage);
 root.appendChild(menu.el);
 // A click on the rail's items moves the keys there (what it is on takes the focus inside: core/pointer.ts); the open
@@ -410,6 +410,10 @@ function feedOptions(id: string, opts?: FeedOptions): FeedOptions {
     // Auto-hide's Search bar and clock not chosen: down on the first row too, up with the clock as the rows scroll on)
     if (o.onSearch) {
         o.barHides = true;
+        if (barGone()) {
+            o.onSearch = o.pills = undefined;
+            return o;
+        }
         if (topHidden()) {
             o.onBar = clockWith;
         } else {
@@ -441,6 +445,8 @@ function autoHide(): void {
         return;
     }
     hidesTaken();
+    // (the search bar never shown, or again: Search in the sidebar, or not)
+    menu.arrange(prefs().railOrder, prefs().railHidden, barGone());
     fitBehind();
     layOutAnew();
 }
@@ -1959,7 +1965,7 @@ function ownSettings(account: string): boolean {
     applyTheme(prefs().theme);
     menu.setPins(pinItems());
     applySlides();
-    menu.arrange(prefs().railOrder, prefs().railHidden);
+    menu.arrange(prefs().railOrder, prefs().railHidden, barGone());
     // (the screens' clock in their style, or off as theirs: not at the next minute)
     tickClock();
     // (the screens laid out anew where Auto-hide differs: none left where the look did it already)

@@ -339,6 +339,8 @@ export function tilesTrying(): boolean {
  * start at with the sidebar hidden (barePad) and their rows' top with the search bar hidden (bareTop) */
 var hideSide = false;
 var hideTop = false;
+/** The search bar never shown, not even as the focus goes up (with hideTop) */
+var noBar = false;
 var hideChannels = false;
 var padNow = 16;
 var topNow = 16;
@@ -351,6 +353,7 @@ var nowWidth = 160;
  * hidden, Auto-hide's choice or not, so that it is seen */
 var setSide = false;
 var setTop = false;
+var setNoBar = false;
 var setChannels = false;
 var padSet = 16;
 var topSet = 16;
@@ -364,6 +367,7 @@ export function setAutoHide(list: string[], left?: number, top?: number, compact
     setCompact = !!compact;
     setSide = setCompact || list.indexOf('sidebar') >= 0;
     setTop = list.indexOf('top') >= 0;
+    setNoBar = setTop && list.indexOf('bar') >= 0;
     setChannels = list.indexOf('channels') >= 0;
     padSet = left || prefDefault('autoHideLeft');
     topSet = top || prefDefault('autoHideTop');
@@ -393,12 +397,13 @@ export function showHides(): boolean {
     var top = setTop || topTried !== null;
     var pad = side ? padTried !== null ? padTried : padSet : padNow;
     var bare = top ? topTried !== null ? topTried : topSet : topNow;
-    if (setCompact === compactNow && side === hideSide && top === hideTop && setChannels === hideChannels && pad === padNow && bare === topNow) {
+    if (setCompact === compactNow && side === hideSide && top === hideTop && setNoBar === noBar && setChannels === hideChannels && pad === padNow && bare === topNow) {
         return false;
     }
     compactNow = setCompact;
     hideSide = side;
     hideTop = top;
+    noBar = setNoBar;
     hideChannels = setChannels;
     padNow = pad;
     topNow = bare;
@@ -504,6 +509,12 @@ export function topHidden(): boolean {
     return hideTop;
 }
 
+/** Home and the topic screens have no search bar at all; the sidebar then shows Search
+ * (Settings › Screens › Auto-hide › Never show the search bar) */
+export function barGone(): boolean {
+    return noBar;
+}
+
 /** Subscriptions' channels slide out of sight while its videos have the focus: ticked, and the box of the layout in
  * force with it (the column at the side goes with the sidebar, the row at the top with the search bar: what stands
  * beside or above it) */
@@ -525,7 +536,7 @@ export function sidePad(): number {
 export function hideKey(bar: boolean, subs: boolean): string {
     var top = hideTop && (bar || subs && subsLayout() === 'top');
     // (with the margins they are laid out at: laid out anew once as one changes, or is tried behind Settings)
-    return (hideSide ? 's' + padNow : '') + (top ? 't' + topNow : '') + (subs && channelsHidden() ? 'c' : '');
+    return (hideSide ? 's' + padNow : '') + (top ? 't' + topNow + (bar && noBar ? 'n' : '') : '') + (subs && channelsHidden() ? 'c' : '');
 }
 
 /** Where Subscriptions shows its channels: a column at the side (YouTube's TV app) or a row at the top (its phone
