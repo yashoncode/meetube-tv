@@ -81,15 +81,19 @@ final class Vot {
         }
     }
 
-    private final OkHttpClient client;
+    /** Made at the first request, off the app's thread (a start of the app loads nothing of it) */
+    private OkHttpClient client;
     private String uuid;
     private String secret;
     /** When the session ends (ms, the device's clock) */
     private long sessionEnds;
 
-    Vot() {
-        client = Net.client().newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
-                .writeTimeout(60, TimeUnit.SECONDS).build();
+    private synchronized OkHttpClient client() {
+        if (client == null) {
+            client = Net.client().newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
+                    .writeTimeout(60, TimeUnit.SECONDS).build();
+        }
+        return client;
     }
 
     /** Asks for the translation of a YouTube video (id) from one language (from: 'auto' or a code) into another */
@@ -183,7 +187,7 @@ final class Vot {
     /** A subtitles file of the service's (its JSON: {subtitles: [{text, startMs, durationMs}]}) as the page takes it:
      * [[start ms, end ms, text], ...] */
     JSONArray cues(String url) throws IOException {
-        try (Response r = client.newCall(new Request.Builder().url(url).header("User-Agent", AGENT).build()).execute()) {
+        try (Response r = client().newCall(new Request.Builder().url(url).header("User-Agent", AGENT).build()).execute()) {
             if (r.code() != 200) {
                 throw new Refused(r.code(), "subtitles file");
             }
@@ -262,7 +266,7 @@ final class Vot {
     }
 
     private byte[] send(Request.Builder r, String what) throws IOException {
-        try (Response answer = client.newCall(r.build()).execute()) {
+        try (Response answer = client().newCall(r.build()).execute()) {
             if (answer.code() != 200) {
                 throw new Refused(answer.code(), what);
             }

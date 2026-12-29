@@ -6073,10 +6073,8 @@ export class OwnPlayer {
 
     /** Release and hide (Back, the end, an offer of YouTube's player, the background); returns the video it played, or null */
     private close(keep?: boolean): Want | null {
-        // (Yandex's voice-over ends with the video, not with one handed over in place)
-        if (!keep) {
-            this.voiceOver.stop();
-        }
+        // (Yandex's voice-over ends with the video, also one Back keeps loaded: a preview may play in its place)
+        this.voiceOver.stop();
         // (asked before the engine stops: the pipeline it leaves is the same one)
         var hdr = !!hdrOf(pictureKind());
         // (in HDR: left playing by the engine's stop, a paused one told to play first, and let go right after it, before

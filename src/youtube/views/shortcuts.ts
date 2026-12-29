@@ -20,6 +20,7 @@ import { digit, KEY } from '../core/keys.js';
 import { holding, takesPointer } from '../core/pointer.js';
 import { Page, SubChannel, Video } from '../api/feed.js';
 import { Shortcut, ShortcutTarget } from '../api/prefs.js';
+import { hasVoice } from '../api/voice.js';
 import { askKeys, bindable, clashes, EVERYWHERE, isJump, jumping, keyName, PLAYER, removeShortcut, resetShortcuts, SCREENS, setJumping,
     setShortcut, shortcutAt, shortcutKeys, shortcutOf, shortcuts, targetAction } from '../api/shortcuts.js';
 import { Pager } from '../ui/pager.js';
@@ -155,8 +156,12 @@ function catalog(sections: Section[]): Entry[] {
         player('chatSettings', tr('Live chat settings'), tr('The live chat settings over the stream.')),
         player('subtitles', tr('Subtitles on/off'), tr('Subtitles in the language you chose last, or off.')),
         player('subtitleNext', tr('Next subtitle language'), tr('Steps through the video\'s subtitles, then off.')),
-        player('audio', tr('Next audio track'), tr('Steps through the dubbed languages, where a video has them.')),
-        player('translate', tr('Yandex voice-over on/off'), tr('Yandex translates the video and speaks it over its sound (Settings › Add-ons › Yandex voice-over).')),
+        player('audio', tr('Next audio track'), tr('Steps through the dubbed languages, where a video has them.')));
+    // (Android's own: the voice-over needs the app's shell)
+    if (hasVoice()) {
+        list.push(player('translate', tr('Yandex voice-over on/off'), tr('Yandex translates the video and speaks it over its sound (Settings › Add-ons › Yandex voice-over).')));
+    }
+    list.push(
         player('faster', tr('Faster'), tr('Speeds up a step (1.25, 1.5, 2…).')),
         player('slower', tr('Slower'), tr('Slows down a step.')),
         player('normal', tr('Normal speed'), tr('Back to normal speed.')),

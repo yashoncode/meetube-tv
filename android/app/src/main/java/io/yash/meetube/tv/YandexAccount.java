@@ -21,7 +21,6 @@ import java.security.SecureRandom;
 import java.util.UUID;
 
 import okhttp3.FormBody;
-import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
@@ -33,7 +32,6 @@ final class YandexAccount {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final SharedPreferences kept;
-    private final OkHttpClient client = Net.client();
     /** The sign-in under way (link): its verifier (PKCE) and its state, which Yandex's answer must bring back */
     private String verifier;
     private String state;
@@ -108,7 +106,7 @@ final class YandexAccount {
                     .add("code_verifier", v)
                     .build();
             JSONObject got;
-            try (Response r = client.newCall(new Request.Builder().url(OAUTH + "/token").post(form).build()).execute()) {
+            try (Response r = Net.client().newCall(new Request.Builder().url(OAUTH + "/token").post(form).build()).execute()) {
                 got = new JSONObject(r.body().string());
             }
             String token = got.optString("access_token", "");
@@ -118,7 +116,7 @@ final class YandexAccount {
             }
             long ends = System.currentTimeMillis() + got.optLong("expires_in", 365L * 24 * 3600) * 1000;
             String login = "";
-            try (Response r = client.newCall(new Request.Builder().url("https://login.yandex.ru/info?format=json")
+            try (Response r = Net.client().newCall(new Request.Builder().url("https://login.yandex.ru/info?format=json")
                     .header("Authorization", "OAuth " + token).build()).execute()) {
                 if (r.code() == 200) {
                     login = new JSONObject(r.body().string()).optString("login", "");

@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 final class Voice {
     private static final String TAG = "MeeTubeVoice";
@@ -64,6 +65,7 @@ final class Voice {
 
     /** The translation asked for now (null: none); a new one, or stop, ends the one before */
     private volatile Job job;
+    private volatile Future<?> running;
     /** The speech's player (the app's thread alone; null: none made, or let go) */
     private ExoPlayer player;
     private String playing = "";
@@ -104,12 +106,21 @@ final class Voice {
         if (before != null) {
             before.cancelled = true;
         }
+        interrupt();
         job = j;
         main.post(() -> {
             volume = j.volume;
             let();
         });
-        worker.execute(j);
+        running = worker.submit(j);
+    }
+
+    /** The job before stops waiting at once (it may be in a long sleep), so the next one is not held up behind it */
+    private void interrupt() {
+        Future<?> r = running;
+        if (r != null) {
+            r.cancel(true);
+        }
     }
 
     /** No translation any more: the speech stops */
@@ -118,6 +129,7 @@ final class Voice {
         if (j != null) {
             j.cancelled = true;
         }
+        interrupt();
         job = null;
         main.post(() -> let());
     }
@@ -294,7 +306,8 @@ final class Voice {
             return;
         }
         long now = SystemClock.elapsedRealtime();
-        if (state == Player.STATE_READY && now - soughtAt > SEEK_GAP_MS
+        // (ended too: a video gone back from its end is spoken again)
+        if ((state == Player.STATE_READY || state == Player.STATE_ENDED) && now - soughtAt > SEEK_GAP_MS
                 && Math.abs(player.getCurrentPosition() - clock[0]) > DRIFT_MS) {
             player.seekTo(clock[0]);
             soughtAt = now;
@@ -338,7 +351,11 @@ final class Voice {
             try {
                 translate();
             } catch (InterruptedException e) {
-                // (the app is gone)
+                // (cancelled, or the app is gone)
+            } catch (RuntimeException | OutOfMemoryError e) {
+                // (an answer nobody expected, or a sound too big for the device: no translation, the app goes on)
+                Log.w(TAG, "voice-over failed", e);
+                fail(this, "service", e.getMessage());
             }
         }
 
