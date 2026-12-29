@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.2.5**](#225) | 2026-12-29 | A screensaver with your videos, PIN lock, night mode, search filters |
 | [**2.2.0**](#220) | 2026-12-28 | A compact sidebar, 30 or 60 fps kept, times in descriptions, a faster Legacy |
 | [**2.1.6**](#216) | 2026-12-24 | Downloads to watch with no internet, Trending back in Legacy, smoother live streams |
 | [**2.1.5**](#215) | 2026-12-23 | New videos right away, your quality stays, builds for older, LG and Samsung TVs |
@@ -28,6 +29,40 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
+
+## 2.2.5
+
+> **A screensaver with your videos, and a PIN for each profile**<br>
+> 📅 2026-12-29 · closes #72, #77, #79, #81, #82, #83, #84, #85
+
+### New
+
+- **Screensaver**: like a phone's lock screen, with a big glassy clock and your recommended videos passing by. Press OK twice to play the one showing. OK once or Back closes it. Off until you pick a time in Settings, Add-ons, Screensaver.
+- **PIN lock**: a profile can open only with its PIN, and each profile can have its own. Set it in Settings, Account & phone.
+- **Night mode** makes speech and quiet sounds louder while loud scenes stay as they are, so the volume can stay low (#84). It is in Settings, Playback and in the player's menu, on Android TV. Off until you turn it on.
+- **Search filters**: type, upload date, duration and order. A channel page has its own Search button, which finds only that channel's videos.
+- **Yandex voice-over** translates a video and speaks over it, in Russian, English or Kazakh, thanks to Adam Katz (#83). Android TV only, off until you turn it on in Settings, Add-ons.
+- **More rows on the TV's home screen**: Music, Movies, Gaming, Sports, News, Live and Podcasts, in Settings, Screens (#81). Google TV does not show rows from apps like this one.
+
+### Changed
+
+- **Songs go on with songs**: the first row under a song is YouTube's own mix of it, and the next song comes from there (#77, #85). It also works for a song opened from a link, your phone or the TV's home screen.
+- **The search bar can stay hidden** for good, with Search in the sidebar. Turn it on in Settings, Screens, Auto-hide (#81).
+- **Samsung TVs** load more of a video ahead and have Buffer size in Settings. The voice key that could not work there is gone (#79). I have no Samsung TV to try these on, so tell me how they run on yours.
+- Trending is translated in Polish.
+
+### Fixed
+
+- Home no longer turns HDR bright while you browse, and the TV leaves HDR as soon as you close an HDR video, thanks to Adam Katz (#82).
+- Long lists in Settings, such as App language, open with much less of a freeze (#72, #79).
+
+### Legacy
+
+- The TV comes back in the phone's cast list by itself after Wi-Fi drops or standby.
+- Songs opened from a link or your phone go on with songs too.
+- Some videos start sooner, and live streams use less memory.
+- Not interested works when YouTube gives no reasons, and no longer removes a video when it could not be sent.
+- Background playback shows the video's title when you opened it from a link.
 
 ## 2.2.0
 

@@ -1,13 +1,24 @@
 {
   "package": {
-    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_with_legacy.apk",
-    "downloadUrl_standard": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_standard.apk",
-    "downloadUrl_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_legacy.apk",
-    "downloadUrl_with_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_with_legacy.apk",
-    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_with_legacy.apk"],
-    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_with_legacy.apk"],
+    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.5/MeeTubeTV_2.2.5_with_legacy.apk",
+    "downloadUrl_standard": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.5/MeeTubeTV_2.2.5_standard.apk",
+    "downloadUrl_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.5/MeeTubeTV_2.2.5_legacy.apk",
+    "downloadUrl_with_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.5/MeeTubeTV_2.2.5_with_legacy.apk",
+    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.5/MeeTubeTV_2.2.5_with_legacy.apk"],
+    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.5/MeeTubeTV_2.2.5_with_legacy.apk"],
     "meetuneVersion": "1.0.2",
     "downloadUrl_meetune": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.5/MeeTune_1.0.2.apk"
+  },
+  "2.2.5": {
+    "versionCode": 20205,
+    "changelog": [
+      "Screensaver: a big clock over your recommended videos, like a phone's lock screen. Press OK twice to play the one showing. Turn it on in Settings, Add-ons.",
+      "PIN lock: each profile can open only with its own PIN. Set it in Settings, Account & phone.",
+      "Night mode: speech and quiet sounds are louder while loud scenes stay as they are.",
+      "Search has filters, and a channel page has its own Search button.",
+      "After a song, the next one comes from YouTube's own mix of it.",
+      "Legacy: the TV comes back in the phone's cast list by itself, and some videos start sooner."
+    ]
   },
   "2.2.0": {
     "versionCode": 20200,
