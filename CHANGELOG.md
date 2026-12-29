@@ -35,6 +35,10 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 > **A screensaver with your videos, and a PIN for each profile**<br>
 > 📅 2026-12-29 · closes #72, #77, #79, #81, #82, #83, #84, #85
 
+![The new screensaver: a big clock over recommended videos](https://raw.githubusercontent.com/yashoncode/meetube-tv/main/.github/assets/meetube/tv225_screensaver.webp)
+
+[Watch it as a video](https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.5/MeeTubeTV_2.2.5_screensaver.mp4)
+
 ### New
 
 - **Screensaver**: like a phone's lock screen, with a big glassy clock and your recommended videos passing by. Press OK twice to play the one showing. OK once or Back closes it. Off until you pick a time in Settings, Add-ons, Screensaver.
