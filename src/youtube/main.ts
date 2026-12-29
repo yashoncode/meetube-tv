@@ -46,13 +46,14 @@ import { forgetKeptSpeeds } from './api/speeds.js';
 import { remindersAnew, tellAgain, tellReminders } from './api/reminders.js';
 import { forgetKept, pruneKept } from './api/kept-pages.js';
 import { prepareNames } from './api/languages.js';
-import { ownerIs, ownKey, prefs, setPref, Shortcut, ShortcutTarget } from './api/prefs.js';
+import { ownerIs, ownerNow, ownKey, prefs, setPref, Shortcut, ShortcutTarget } from './api/prefs.js';
 import { forgetRecentSearches } from './api/suggest.js';
 import { takeOldPins, takeOldSignIn } from './api/oldapp.js';
 import { appKind, checkAgain, checkVersion, hasVersionCheck, legacyFits, meetuneHere, meetuneNow, STANDARD, updateNow, WITH_LEGACY } from './api/update.js';
 import { bindable, passShortcutKeys, PLAYER, releaseKeys, runsOver, SCREENS, shortcutAt } from './api/shortcuts.js';
 import { forgetSaves, restOn, run, Subscribe, watchInfo } from './api/watch.js';
 import { forgetRows, keepRows, keptFor, keptRows } from './api/kept-rows.js';
+import { dropPins, hasPin, onlyOpen, openPin, pinLocks, pinRight, pinsAway, setPin } from './api/pins.js';
 import { account, guestChosen, identities, Identity, identityKey, isBrand, lastAccount, NO_TOKEN, onAccountChange, useGuest, useIdentity } from './api/youtube.js';
 import { forgetHistorySettings } from './api/account-settings.js';
 import { aiDue, aiWhy, keepCount, reportAi, setAiChannel, watchList } from './api/aislist.js';
@@ -66,6 +67,7 @@ import { cancelPreload, firstStreams, preloadFirst, preloadVideo, startSoon } fr
 import { TilePreview } from './player/preview.js';
 import { TvApp } from './player/tv-app.js';
 import { apply, askToClear, flipSubscription } from './ui/account.js';
+import { PinPad } from './ui/pin-pad.js';
 import { Question } from './ui/question.js';
 import { PanelLine, SidePanel } from './ui/side-panel.js';
 import { restTitle, stopTitle } from './ui/long-title.js';
@@ -202,6 +204,8 @@ mark('player');
 var tileMenu = new SidePanel(document.body);
 /** Confirmation dialog over the app (e.g. Sign out) */
 var question = new Question(root);
+/** A profile's PIN asked for, over everything (the player too) */
+var pinPad = new PinPad(document.body);
 /** The rail's sections (not Shorts: a player), and those but Settings: the screens the app can start on, and that
  * shortcuts go to */
 var SECTION_RAIL = RAIL.filter(function (r) { return !r.opens; });
@@ -712,7 +716,8 @@ function section(id: string): Screen {
         var browse = BROWSE[id];
         sections[id] = id === 'search' ? new SearchView(openTile, leaveSearch, searchAhead) :
             id === 'settings' ? new SettingsView(function () { return cast.linkCode(); }, SCREENS_RAIL, question, restartApp,
-                { prompt: shortcutPrompt, panel: tileMenu, channels: subscribedChannels, playlists: libraryPlaylists }, function () { editSidebar(true); }, tryClock) :
+                { prompt: shortcutPrompt, panel: tileMenu, channels: subscribedChannels, playlists: libraryPlaylists }, function () { editSidebar(true); }, tryClock,
+                { open: function () { pinMenu(); }, set: function () { return !!me && hasPin(me.key); } }) :
             id === 'home' ? feedSection(id, home, tr('Home'), tr('Nothing on Home yet.'), {
                 // As YouTube: a search bar (OK goes to Search), and its tiles as Settings › Theme › Tile size gives Home
                 onSearch: openSearch,
@@ -1895,6 +1900,10 @@ function knowAccount(): void {
         }
         switchDone();
         logoAccount();
+        lockNow();
+        if (padLocks && me) {
+            pinPad.named(me.name, sized(me.picture, ACCOUNT_PICTURE_PX));
+        }
         if (!me) {
             guestChosen().then(function (guest) {
                 if (!guest) {
@@ -2006,6 +2015,7 @@ function logoEntries(): RailEntry[] {
     if (p) {
         list.push({ label: p.name || tr('Your account'), picture: sized(p.picture, RAIL_PICTURE_PX), entries: [
             { label: tr('Your channel'), action: function () { openOwnChannel(p!); } },
+            { label: hasPin(p.key) ? tr('Remove the PIN') : tr('Lock with a PIN'), action: function () { leaveMenu(); updateMenu(); pinMenu(); } },
             { label: tr('Sign out'), action: function () { askSignOut(p!); } }
         ] });
     }
@@ -2165,11 +2175,14 @@ function openAccounts(): void {
     }
     if (!accountsView) {
         accountsView = new AccountsView(function (p) {
-            if (p.current) {
-                closePage();
-            } else {
-                useAccount(p.identity);
-            }
+            askPin(p, function () {
+                if (p.current) {
+                    closePage();
+                    lockNow();
+                } else {
+                    useAccount(p.identity);
+                }
+            });
         }, function () {
             if (!signInView) {
                 signInView = new SignInView(signedIn);
@@ -2184,6 +2197,7 @@ function openAccounts(): void {
             }
             switching = true;
             useGuest().then(function () {
+                onlyOpen('');
                 forgetRows();
                 switched();
             }, function (e: unknown) {
@@ -2203,6 +2217,8 @@ function openAccounts(): void {
 /** After a sign-in: with brand accounts, reopen "Who's watching?" with a brand account focused to pick one (as
  * YouTube's app does; a plain Google account may have an empty Home); otherwise use the account at once */
 function signedIn(identity: Identity): void {
+    // (a PIN forgotten: the Google account's own sign-in stands for it)
+    dropPins(identity.ownerObfuscatedGaiaId);
     toast(tr('Signed in'), 'check');
     keptProfiles().then(function (list) {
         var its = list.filter(function (p) { return p.identity.ownerObfuscatedGaiaId === identity.ownerObfuscatedGaiaId; });
@@ -2233,7 +2249,10 @@ function signedIn(identity: Identity): void {
 /** Uses identity's account (the app starts over on it); if youtube.com's page fails, says so (orElse: then runs it) */
 function useAccount(identity: Identity, orElse?: () => void): void {
     switching = true;
-    useIdentity(identity).then(switched, function (e: unknown) {
+    useIdentity(identity).then(function () {
+        onlyOpen(identityKey(identity));
+        switched();
+    }, function (e: unknown) {
         dropped('account', 'could not switch the account', e, 'err');
         switchDone();
         toast(tr('Could not switch the account. Try again.'), undefined, PROBLEM);
@@ -2241,6 +2260,139 @@ function useAccount(identity: Identity, orElse?: () => void): void {
             orElse();
         }
     });
+}
+
+/** Whether the profile in use waits for its PIN: nothing of it can be used till then, nor a video from outside played */
+function locked(): boolean {
+    return pinLocks(ownerNow());
+}
+
+/** The video asked for from outside (a phone's cast, a card, a link) while the profile was locked: played once it opens */
+var heldVideo: (() => void) | null = null;
+function heldBack(play: () => void): boolean {
+    if (!locked()) {
+        return false;
+    }
+    heldVideo = play;
+    lockNow();
+    return true;
+}
+
+/** Asks for p's PIN, if it has one not entered yet, then runs done (back: Back was pressed) */
+function askPin(p: Profile, done: () => void, back?: () => void): void {
+    if (!pinLocks(p.key)) {
+        done();
+        return;
+    }
+    pinPad.open({ title: tr('Enter the PIN'), subtitle: p.name, picture: sized(p.picture, ACCOUNT_PICTURE_PX), entered: function (pin) {
+        if (!pinRight(p.key, pin)) {
+            return tr('Wrong PIN. Try again.');
+        }
+        openPin(p.key);
+        pinPad.close();
+        done();
+        return '';
+    }, back: back || function () { return undefined; } });
+}
+
+/** The profile in use locked: its PIN asked over everything, what plays paused (Back there: "Who's watching?", for
+ * another profile, or to sign in again where the PIN is forgotten). Opened, or without a PIN: the pad gone, and the
+ * video asked for meanwhile played. Called wherever either may have changed */
+var padLocks = false;
+function lockNow(): void {
+    if (!locked()) {
+        if (padLocks) {
+            padLocks = false;
+            pinPad.close();
+        }
+        var play = heldVideo;
+        heldVideo = null;
+        if (play) {
+            play();
+        }
+        return;
+    }
+    var who = screen();
+    if (switching || padLocks || who && (who === accountsView || who === signInView) && !own.busy) {
+        return;
+    }
+    fromOutside();
+    if (own.busy) {
+        own.pause();
+    }
+    if (own.miniId) {
+        own.peekStop();
+    }
+    tv.stop();
+    padLocks = true;
+    var key = ownerNow();
+    askPin(me && me.key === key ? me : { key: key, name: '', picture: '' } as Profile, function () {
+        padLocks = false;
+        lockNow();
+    }, function () {
+        padLocks = false;
+        if (own.busy) {
+            own.stop();
+        }
+        openAccounts();
+        updateMenu();
+    });
+}
+
+/** Keys while the profile is locked and the pad is not up: "Who's watching?" and its sign-in alone take them */
+function lockedKey(code: number): boolean {
+    var who = screen();
+    if (!switching && who && (who === accountsView || who === signInView)) {
+        if (!who.onKey(code === KEY.HOLD ? KEY.OK : code) && code === KEY.BACK) {
+            closePage();
+        }
+    }
+    lockNow();
+    return true;
+}
+
+/** The account's PIN set, or taken off once it was entered (the logo's list, Settings › Account & phone) */
+function pinMenu(): void {
+    var p = me;
+    if (!p) {
+        toast(tr('A guest has nothing to lock. Sign in first.'), undefined, PROBLEM);
+        return;
+    }
+    var key = p.key;
+    var picture = sized(p.picture, ACCOUNT_PICTURE_PX);
+    var back = function () { return undefined; };
+    var keep = function (pin: string): void {
+        var kept = setPin(key, pin);
+        pinPad.close();
+        toast(!kept ? tr('The TV has no room to save this.') : pin ? tr('PIN set') : tr('PIN removed'), kept ? 'check' : undefined, kept ? undefined : PROBLEM);
+        if (current === 'settings') {
+            (sections.settings as SettingsView).pinSet();
+        }
+    };
+    if (hasPin(key)) {
+        pinPad.open({ title: tr('Enter the PIN'), subtitle: tr('Remove the PIN'), picture: picture, back: back, entered: function (pin) {
+            if (!pinRight(key, pin)) {
+                return tr('Wrong PIN. Try again.');
+            }
+            keep('');
+            return '';
+        } });
+        return;
+    }
+    var choose = function (line: string): void {
+        pinPad.open({ title: tr('Choose a PIN'), subtitle: line, picture: picture, back: back, entered: function (pin) {
+            pinPad.open({ title: tr('Enter it again'), subtitle: p!.name, picture: picture, back: back, entered: function (again) {
+                if (again === pin) {
+                    keep(pin);
+                } else {
+                    choose(tr('The two PINs differ. Start again.'));
+                }
+                return '';
+            } });
+            return '';
+        } });
+    };
+    choose(tr('Forgot it later? Sign in to this Google account again and the PIN is gone.'));
 }
 
 /** For a guest, "Who's watching?" opens once until an account is used */
@@ -2257,6 +2409,8 @@ function askAccount(): void {
 /** After switching account (or to a guest): restarts YouTube's app, closes open pages, shows the start page and
  * reloads the screens (accountChanged) */
 function switched(): void {
+    // (a video asked for while another's profile was locked was for that one)
+    heldVideo = null;
     tv.shutDown();
     askedAccount = false;
     screen().hide();
@@ -2750,7 +2904,7 @@ function tileUnder(): Video | null {
 
 /** Whether a question or the shortcut prompt is open over the screen */
 function asking(): boolean {
-    return question.shown || !!(promptMade && promptMade.shown);
+    return pinPad.shown || question.shown || !!(promptMade && promptMade.shown);
 }
 
 /** The video tile in focus where holding OK means something (its menu), or null */
@@ -2937,6 +3091,12 @@ function pinLine(page: Page | null, title: string): PanelLine | null {
 }
 
 function route(code: number): boolean {
+    if (pinPad.onKey(code)) {
+        return true;
+    }
+    if (locked()) {
+        return lockedKey(code);
+    }
     // (OK held on a question's button presses it: the pointer's long press too)
     if (question.onKey(code === KEY.HOLD ? KEY.OK : code)) {
         return true;
@@ -3248,7 +3408,13 @@ function homeLink(): string[] | null {
 /** A card or a row's name on the TV's home screen opened with the app running, over whatever shows: a card's video
  * played from where it stopped, as a phone's cast plays one; a row's own section or page opened */
 function openHomeLink(): void {
-    var link = homeLink();
+    openHomeCard(homeLink());
+}
+
+function openHomeCard(link: string[] | null): void {
+    if (link && heldBack(function () { openHomeCard(link); })) {
+        return;
+    }
     if (link && link[0] === 'watch') {
         playHomeCard(link);
     } else if (link) {
@@ -3259,6 +3425,9 @@ function openHomeLink(): void {
 }
 
 function playHomeCard(link: string[]): void {
+    if (heldBack(function () { playHomeCard(link); })) {
+        return;
+    }
     var card = cardOf(link[1]);
     screenWake();
     fromOutside();
@@ -3487,6 +3656,7 @@ function renewScreen(): void {
 
 document.addEventListener('visibilitychange', function () {
     tickClock();
+    pinsAway(document.hidden, ownerNow());
     if (document.hidden) {
         preview.stop();
         saveKept();
@@ -3498,6 +3668,10 @@ document.addEventListener('visibilitychange', function () {
             view.putFresh();
         }
         return;
+    }
+    // (away for long: the profile's PIN asked again)
+    if (locked()) {
+        lockNow();
     }
     // (Android: the HDR its screen shows asked again, where it was asked: another TV, or its HDR switched meanwhile)
     screenAgain();
@@ -3619,6 +3793,12 @@ function pointerLayer(): Layer | null {
     var black = screenLayer();
     if (black) {
         return { el: black };
+    }
+    if (pinPad.shown) {
+        return { el: pinPad.el };
+    }
+    if (locked()) {
+        return { el: screen().el };
     }
     if (question.shown) {
         return { el: question.el };
@@ -3795,7 +3975,7 @@ function castPlay(id: string, t: number, queue: ListQueue | null): void {
     if (document.hidden && w.PalmSystem && w.PalmSystem.activate) {
         w.PalmSystem.activate();
     }
-    if (handedOver === id && tv.video === id) {
+    if (heldBack(function () { castPlay(id, t, queue); }) || handedOver === id && tv.video === id) {
         return;
     }
     // The screen off: it stays so (music from a phone), or wakes for the video, as Settings › Casting with the screen
@@ -3839,7 +4019,13 @@ function linkTarget(text: string): { video: string; list: string; t: number } | 
  * list alone plays as a playlist; the app comes to the front as it is (the shell's Intent) */
 function openLink(): void {
     var shell = android();
-    var text = shell && shell.link ? shell.link() : '';
+    playLink(shell && shell.link ? shell.link() : '');
+}
+
+function playLink(text: string): void {
+    if (text && heldBack(function () { playLink(text); })) {
+        return;
+    }
     var target = text ? linkTarget(text) : null;
     if (!target) {
         if (text) {
@@ -4135,6 +4321,10 @@ switchSection(rowSection(startRow) || startPage(), false, true);
 // (a card's or another app's video, asked for above, covers the screen only now there is one: nothing drawn under it)
 if (own.shown) {
     own.onShown(true);
+}
+// (a locked profile: its PIN before anything of it can be used; its name and picture come with the account)
+if (locked()) {
+    lockNow();
 }
 // The logo's list names the account; a guest gets "Who's watching?"
 knowAccount();

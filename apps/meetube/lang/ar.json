@@ -1539,5 +1539,20 @@
   "Search this channel": "البحث في هذه القناة",
   "Never show the search bar": "عدم إظهار شريط البحث أبدًا",
   "going up does not bring it back; Search is in the sidebar": "لا يعود عند الصعود؛ البحث موجود في الشريط الجانبي",
-  "The videos of this topic, as a row of their own": "فيديوهات هذا الموضوع في صف خاص بها"
+  "The videos of this topic, as a row of their own": "فيديوهات هذا الموضوع في صف خاص بها",
+  "Enter the PIN": "أدخل رمز PIN",
+  "Wrong PIN. Try again.": "رمز PIN خاطئ. حاول مرة أخرى.",
+  "A guest has nothing to lock. Sign in first.": "لا يوجد ما يُقفل للضيف. سجّل الدخول أولاً.",
+  "The TV has no room to save this.": "لا توجد مساحة على التلفاز لحفظ هذا.",
+  "PIN set": "تم تعيين رمز PIN",
+  "PIN removed": "تمت إزالة رمز PIN",
+  "Remove the PIN": "إزالة رمز PIN",
+  "Choose a PIN": "اختر رمز PIN",
+  "Enter it again": "أدخله مرة أخرى",
+  "The two PINs differ. Start again.": "الرمزان مختلفان. ابدأ من جديد.",
+  "Forgot it later? Sign in to this Google account again and the PIN is gone.": "نسيته لاحقاً؟ سجّل الدخول إلى حساب Google هذا مرة أخرى وسيُزال رمز PIN.",
+  "Lock with a PIN": "القفل برمز PIN",
+  "PIN lock": "قفل PIN",
+  "This profile opens only with its PIN, so others at home stay out of it. Each profile can have its own.": "لا يُفتح هذا الملف الشخصي إلا برمز PIN الخاص به، فلا يدخله الآخرون في المنزل. يمكن أن يكون لكل ملف شخصي رمزه.",
+  "Set or remove the PIN": "تعيين رمز PIN أو إزالته"
 }

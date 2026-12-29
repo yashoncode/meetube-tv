@@ -1534,5 +1534,20 @@
   "Search this channel": "搜索此频道",
   "Never show the search bar": "从不显示搜索栏",
   "going up does not bring it back; Search is in the sidebar": "向上移动时不再出现；搜索在侧边栏中",
-  "The videos of this topic, as a row of their own": "此主题的视频单独成一行"
+  "The videos of this topic, as a row of their own": "此主题的视频单独成一行",
+  "Enter the PIN": "输入 PIN 码",
+  "Wrong PIN. Try again.": "PIN 码错误，请重试。",
+  "A guest has nothing to lock. Sign in first.": "访客没有可锁定的内容。请先登录。",
+  "The TV has no room to save this.": "电视空间不足，无法保存。",
+  "PIN set": "已设置 PIN 码",
+  "PIN removed": "已移除 PIN 码",
+  "Remove the PIN": "移除 PIN 码",
+  "Choose a PIN": "选择 PIN 码",
+  "Enter it again": "再次输入",
+  "The two PINs differ. Start again.": "两次输入的 PIN 码不同，请重新开始。",
+  "Forgot it later? Sign in to this Google account again and the PIN is gone.": "忘记了？重新登录此 Google 账号即可移除 PIN 码。",
+  "Lock with a PIN": "用 PIN 码锁定",
+  "PIN lock": "PIN 码锁",
+  "This profile opens only with its PIN, so others at home stay out of it. Each profile can have its own.": "此个人资料只有输入 PIN 码才能打开，家里其他人无法进入。每个个人资料都可以有自己的 PIN 码。",
+  "Set or remove the PIN": "设置或移除 PIN 码"
 }

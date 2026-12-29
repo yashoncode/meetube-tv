@@ -2397,7 +2397,7 @@ export class SettingsView implements View {
      * (gets keys first while shown); restart: starts the app again (a new language); host: what Shortcuts needs;
      * clock: draws the screens' clock in a style tried (null: as it is set) */
     constructor(private link: () => Promise<string>, pages: StartPage[], private question: Question, restart: () => void, private host: ShortcutHost,
-        editSidebar: () => void, clock: (style: string | null) => void) {
+        editSidebar: () => void, clock: (style: string | null) => void, pin: { open: () => void; set: () => boolean }) {
         this.el = h('div', 'by-settings by-settings--split');
         setShown(this.el, false);
         this.el.appendChild(h('div', 'by-settings-title', tr('Settings')));
@@ -2439,7 +2439,8 @@ export class SettingsView implements View {
             self.addCategory(c);
         });
         // (History first: the account's own come and go after it)
-        this.accountOwn = ([historySetting(), tr('Link TV & phone')] as (Setting | string)[]).concat(foundOnNetwork() ? LINK : LINK.filter(function (way) { return !way.wifi; }));
+        this.accountOwn = ([historySetting(), pageSetting(tr('PIN lock'), tr('This profile opens only with its PIN, so others at home stay out of it. Each profile can have its own.'),
+            pic('parent_code'), pin.open, tr('Set or remove the PIN'), function () { return pin.set() ? tr('On') : tr('Off'); }), tr('Link TV & phone')] as (Setting | string)[]).concat(foundOnNetwork() ? LINK : LINK.filter(function (way) { return !way.wifi; }));
         this.account = this.addCategory({ title: tr('Account & phone'), settings: this.accountOwn });
         // About; under it Update and Check for new versions, in a build that has the service's address, and Latest
         // problems
@@ -3188,6 +3189,13 @@ export class SettingsView implements View {
     /** Where a category's settings are in its list */
     private measured(shown: Shown): Centring {
         return measureCentring(shown.list, this.middle.offsetHeight, shown.rows);
+    }
+
+    /** The profile's PIN was set or taken off (main.ts pinMenu): the lines and the right side anew */
+    pinSet(): void {
+        this.drawn = null;
+        this.drawFocus();
+        this.changed();
     }
 
     /** Something may be set anew: the lines say how (a group's list on the right: its lines too) */

@@ -1595,5 +1595,20 @@
   "Search this channel": "Пошук на цьому каналі",
   "Never show the search bar": "Ніколи не показувати рядок пошуку",
   "going up does not bring it back; Search is in the sidebar": "під час переходу вгору він не з'являється; пошук є на бічній панелі",
-  "The videos of this topic, as a row of their own": "Відео на цю тему окремим рядом"
+  "The videos of this topic, as a row of their own": "Відео на цю тему окремим рядом",
+  "Enter the PIN": "Введіть PIN-код",
+  "Wrong PIN. Try again.": "Неправильний PIN-код. Спробуйте ще раз.",
+  "A guest has nothing to lock. Sign in first.": "Гостю нічого блокувати. Спочатку увійдіть в акаунт.",
+  "The TV has no room to save this.": "На телевізорі немає місця, щоб це зберегти.",
+  "PIN set": "PIN-код встановлено",
+  "PIN removed": "PIN-код видалено",
+  "Remove the PIN": "Видалити PIN-код",
+  "Choose a PIN": "Виберіть PIN-код",
+  "Enter it again": "Введіть його ще раз",
+  "The two PINs differ. Start again.": "PIN-коди не збігаються. Почніть спочатку.",
+  "Forgot it later? Sign in to this Google account again and the PIN is gone.": "Забули його? Увійдіть у цей акаунт Google ще раз, і PIN-код буде видалено.",
+  "Lock with a PIN": "Заблокувати PIN-кодом",
+  "PIN lock": "Блокування PIN-кодом",
+  "This profile opens only with its PIN, so others at home stay out of it. Each profile can have its own.": "Цей профіль відкривається лише за PIN-кодом, щоб інші вдома до нього не заходили. Кожен профіль може мати свій.",
+  "Set or remove the PIN": "Встановити або видалити PIN-код"
 }

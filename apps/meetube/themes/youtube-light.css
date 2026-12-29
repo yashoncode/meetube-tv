@@ -377,6 +377,11 @@ html, body { background: #fff }
 .by-colours-comment-by { background: currentColor; color: #aaa }
 .by-colours-comment-line { background: currentColor }
 .by-question { background: #fff }
+.by-pin .by-pin-wrong { color: #c00 }
+.by-pin-dot { border-color: #909090 }
+.by-pin-dot--on { border-color: #0f0f0f; background: #0f0f0f }
+.by-pin-key { background: rgba(0, 0, 0, 0.05); color: #0f0f0f }
+.by-pin-key--focused { background: #0f0f0f; color: #fff }
 .by-shortcuts { background: #fff }
 .by-shortcut-key { color: #606060 }
 .by-settings-item--focused .by-shortcut-key { color: #9f9f9f }

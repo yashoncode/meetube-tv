@@ -262,6 +262,9 @@
 .by-screen-off .by-screen-off-sweep { top: 0; width: 1480px; height: 720px; background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0, #000 200px); }
 /* Setting a shortcut: over the app's question too (views/shortcuts.ts) */
 .by-shortcut-prompt { z-index: 21; }
+/* A profile's PIN: over the players (40 to 50), under a toast (60) */
+.by-pin { z-index: 55; }
+.by-pin-key { display: inline-block; vertical-align: top; }
 .by-shortcut-key { float: right; }
 .by-shortcut-name { display: block; overflow: hidden; text-overflow: ellipsis; }
 .by-shortcut-dot { display: inline-block; }

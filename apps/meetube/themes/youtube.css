@@ -994,6 +994,19 @@ html, body { background: #0f0f0f; }
 /* The account in the logo's list: its round picture before its name */
 .by-rail-drop-picture { width: 28px; height: 28px; margin: -4px 10px 0 0; border-radius: 14px; vertical-align: middle; }
 .by-question-round { border-radius: 50%; }
+.by-who-lock { display: inline-block; width: 20px; height: 20px; margin-right: 6px; vertical-align: -2px; }
+/* A profile's PIN: the app's questions' look, a dot for each digit, the digits as round buttons */
+.by-pin { padding-top: 40px; }
+.by-pin .by-settings-picture { width: 88px; height: 88px; margin-bottom: 12px; }
+.by-pin .by-settings-summary { min-height: 28px; }
+.by-pin .by-pin-wrong { color: #ff8a80; }
+.by-pin-dots { margin: 20px 0 22px; font-size: 0; }
+.by-pin-dot { display: inline-block; width: 18px; height: 18px; margin: 0 11px; box-sizing: border-box; border: 2px solid #aaa; border-radius: 50%; }
+.by-pin-dot--on { border-color: #f1f1f1; background: #f1f1f1; }
+.by-pin-keys { width: 276px; margin: 0 auto; font-size: 0; }
+.by-pin-key { position: relative; width: 72px; height: 72px; margin: 0 10px 14px; border-radius: 36px; background: #272727; font-size: 30px; line-height: 72px; color: #f1f1f1; }
+.by-pin-key--focused { background: #f1f1f1; color: #0f0f0f; }
+.by-pin-sign { position: absolute; left: 21px; top: 21px; width: 30px; height: 30px; line-height: 0; }
 
 /* "Add your Google Account", as YouTube's: the wordmark, a big title, grey text, the way
    as a white pill; on the right the QR code on white with round corners, small grey lines, the address and the code
