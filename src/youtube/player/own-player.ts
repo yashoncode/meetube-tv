@@ -1006,7 +1006,8 @@ export class OwnPlayer {
         var notices = this.el.appendChild(h('div', 'by-paid-row')) as HTMLElement;
         this.paidChip = notices.appendChild(noticeChip('paid')) as HTMLElement;
         this.aiChip = notices.appendChild(noticeChip('info')) as HTMLElement;
-        this.voiceOver = new VoiceOver(notices.appendChild(noticeChip('translate')) as HTMLElement, {
+        var voiceChip = notices.appendChild(noticeChip('translate')) as HTMLElement;
+        this.voiceOver = new VoiceOver({
             duck: function (share) {
                 self.duck = share;
                 if (!self.peek) {
@@ -1018,6 +1019,10 @@ export class OwnPlayer {
                 if (self.watchPage) {
                     self.watchPage.drawVoice();
                 }
+            },
+            says: function (text) {
+                setNotice(voiceChip, text);
+                self.watch.setVoice(text);
             }
         });
         this.clock = new VideoClock(this.el, function () { return self.endsAt(); });

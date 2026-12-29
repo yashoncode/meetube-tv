@@ -9,7 +9,6 @@ import { prefs } from '../api/prefs.js';
 import { hearVoice, startVoice, stopVoice, voiceOffered, voiceSays, VoiceState, voiceTime } from '../api/voice.js';
 import { PROBLEM, toast } from '../ui/toast.js';
 import { Cue } from './subtitles.js';
-import { setNotice } from './watch-page.js';
 
 /** What the voice-over asks of the player */
 export interface VoiceHooks {
@@ -19,6 +18,8 @@ export interface VoiceHooks {
     cues(cues: Cue[] | null): void;
     /** It went on or off: the button drawn anew */
     drawn(): void;
+    /** The notice's words ('' none): over the picture, and under the title while the controls show */
+    says(text: string): void;
 }
 
 /** How long the chip says the voice-over is on (ms) */
@@ -34,7 +35,7 @@ export class VoiceOver {
     private chipTimer = 0;
     private toldAt = 0;
 
-    constructor(private chip: HTMLElement, private hooks: VoiceHooks) {
+    constructor(private hooks: VoiceHooks) {
         var self = this;
         hearVoice(function (s) { self.heard(s); }, function (id, cues) {
             if (id === self.id) {
@@ -151,9 +152,9 @@ export class VoiceOver {
     private say(text: string, ms?: number): void {
         var self = this;
         clearTimeout(this.chipTimer);
-        setNotice(this.chip, text);
+        this.hooks.says(text);
         if (text && ms) {
-            this.chipTimer = setTimeout(function () { setNotice(self.chip, ''); }, ms) as unknown as number;
+            this.chipTimer = setTimeout(function () { self.hooks.says(''); }, ms) as unknown as number;
         }
     }
 }

@@ -242,6 +242,7 @@ export class WatchPage {
     /** YouTube's "Includes paid promotion" and its AI label under the title (hidden: none) */
     private paid: HTMLElement;
     private ai: HTMLElement;
+    private voice: HTMLElement;
 
     /** before: its place in parent (else last) */
     constructor(parent: HTMLElement, private video: HTMLVideoElement, private actions: WatchActions, before?: Node) {
@@ -258,6 +259,7 @@ export class WatchPage {
         top.appendChild(this.meta);
         this.paid = top.appendChild(noticeChip('paid')) as HTMLElement;
         this.ai = top.appendChild(noticeChip('info')) as HTMLElement;
+        this.voice = top.appendChild(noticeChip('translate')) as HTMLElement;
         this.body.appendChild(top);
         var controls = h('div', 'by-watch-controls');
         var times = h('div', 'by-watch-times');
@@ -523,6 +525,11 @@ export class WatchPage {
     /** YouTube's notice that the video includes paid promotion ('' none) */
     setPaid(text: string): void {
         setNotice(this.paid, text);
+    }
+
+    /** How the voice-over goes ('' none) */
+    setVoice(text: string): void {
+        setNotice(this.voice, text);
     }
 
     /** The video's title (DeArrow's where it has one) */

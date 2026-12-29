@@ -415,6 +415,8 @@
 .by-paid { position: relative; white-space: nowrap; }
 .by-paid.by-paid--none { display: none; }
 .by-paid-row { position: absolute; z-index: 3; white-space: nowrap; }
+/* (the watch page has its own, under the title) */
+.by-player--watch .by-paid-row { display: none; }
 .by-paid-icon { display: inline-block; vertical-align: middle; line-height: 0; }
 
 /* "Up next" at a video's end (player/up-next.ts) and stats for nerds (player/stats-box.ts) */
