@@ -1676,5 +1676,10 @@
   "Lock with a PIN": "Заблокировать PIN-кодом",
   "PIN lock": "Блокировка PIN-кодом",
   "This profile opens only with its PIN, so others at home stay out of it. Each profile can have its own.": "Этот профиль открывается только по PIN-коду, чтобы другие дома в него не заходили. У каждого профиля может быть свой.",
-  "Set or remove the PIN": "Установить или удалить PIN-код"
+  "Set or remove the PIN": "Установить или удалить PIN-код",
+  "Screensaver": "Заставка",
+  "Like a phone's lock screen: a big clock over your recommended videos. Press OK twice to play the one showing; OK once or Back closes it": "Как экран блокировки телефона: крупные часы поверх рекомендованных видео. Нажмите OK дважды, чтобы включить показанное видео; одно нажатие OK или «Назад» закрывает",
+  "the TV's own screensaver comes as usual": "заставка самого телевизора включается как обычно",
+  "comes when nothing has been pressed for this long and no video plays; shown now, any button closes it": "появляется, если столько времени ничего не нажимали и видео не идёт; показывается сейчас, любая кнопка закрывает",
+  "Press OK twice to play, Back to close": "OK дважды: включить, «Назад»: закрыть"
 }

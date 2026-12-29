@@ -1,10 +1,12 @@
 // Screen dimming (Settings › Screen off › Dim the screen): after the set minutes without a button press (or a touch of the
 // pointer) while no picture runs, a black veil fades over the whole app, as dark as Settings says, and any press takes it
 // away at once (and goes on to do what it does). It is for a TV left on a paused video or a page: OLED care, and a dark room.
-// The video is the TV's own layer under the page, so the veil dims it as well. Styled by app.css (by-dim).
+// The video is the TV's own layer under the page, so the veil dims it as well. The screensaver (ui/saver.ts) comes by the
+// same wait, with nothing dimmed while it shows. Styled by app.css (by-dim).
 
 import { h } from '../core/dom.js';
 import { prefs } from '../api/prefs.js';
+import { saverIdle } from './saver.js';
 
 /** How often the wait is checked */
 var CHECK_MS = 5000;
@@ -49,7 +51,11 @@ export function initDim(running: () => boolean): void {
             return;
         }
         var minutes = prefs().dimAfter;
-        if (dimmed) {
+        if (saverIdle(Date.now() - last, picture())) {
+            if (dimmed) {
+                set(false, false);
+            }
+        } else if (dimmed) {
             if (!minutes || picture()) {
                 set(false, false);
             }

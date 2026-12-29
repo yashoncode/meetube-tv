@@ -29,6 +29,7 @@ import { readTwelveHour, Retries } from './core/time.js';
 import { View } from './core/view.js';
 import { PROBLEM, toast, toastDark } from './ui/toast.js';
 import { glow } from './ui/glow.js';
+import { initSaver, saverClose, saverKeepsOn, saverKey, saverLayer, saverShown } from './ui/saver.js';
 import { screenIsOff, screenKey, screenLayer, screenOff, screenWake } from './ui/screen-off.js';
 import { googleOf, keptProfiles, ownChannel, Profile, profiles, signOut } from './api/accounts.js';
 import { saveAvatars } from './api/avatars.js';
@@ -57,7 +58,7 @@ import { dropPins, hasPin, onlyOpen, openPin, pinLocks, pinRight, pinsAway, setP
 import { account, guestChosen, identities, Identity, identityKey, isBrand, lastAccount, NO_TOKEN, onAccountChange, useGuest, useIdentity } from './api/youtube.js';
 import { forgetHistorySettings } from './api/account-settings.js';
 import { aiDue, aiWhy, keepCount, reportAi, setAiChannel, watchList } from './api/aislist.js';
-import { channelOf, FilterScreen, hidesChannels, manyChannels, toggleFilters, toggleShorts } from './api/filters.js';
+import { channelOf, FilterScreen, filterShelves, hidesChannels, manyChannels, toggleFilters, toggleShorts } from './api/filters.js';
 import { ListQueue, mixQueue, ownMix } from './player/list-queue.js';
 import { OwnPlayer } from './player/own-player.js';
 import { cardOf, cardsLeft, cardsShown, hasHomeCards } from './api/home-cards.js';
@@ -2069,7 +2070,7 @@ function openMeetune(): void {
             language: language(),
             theme: meetuneLook(),
             clock: prefs().clock12 ? '12' : '24',
-            dim: prefs().dimAfter + ',' + prefs().dimLevel
+            dim: prefs().dimAfter + ',' + prefs().dimLevel + ',' + prefs().saverAfter
         }));
     });
 }
@@ -3790,7 +3791,7 @@ function focusedPart(selector: string): HTMLElement | null {
  * menu, the open rail (a click on the screen beside it closes it, into the screen, as YouTube's guide); the pointer's
  * clicks go to it alone (null: nothing open) */
 function pointerLayer(): Layer | null {
-    var black = screenLayer();
+    var black = screenLayer() || saverLayer();
     if (black) {
         return { el: black };
     }
@@ -3822,6 +3823,10 @@ function pressKey(code: number): boolean {
     idleSoon();
     // The screen off: a key wakes it (any, or only Screen off's button) and does nothing else (a playlist's stage plays on)
     if (screenKey(code)) {
+        return true;
+    }
+    // The screensaver: OK twice plays its video, any key else only closes it
+    if (saverKey(code)) {
         return true;
     }
     // A shortcut acting where it is (Screen off, Subscribe), or a key that means nothing here: the screen left as it is, a
@@ -3912,9 +3917,10 @@ function okFirst(code: number, isUp: boolean): boolean {
     if (by) {
         return by === 'now';
     }
-    var tile = holdTile();
+    // (the screensaver over it: OK acts as it goes down)
+    var tile = saverShown() ? null : holdTile();
     // (one's own entry in the sidebar: its menu, or deleted in Edit sidebar)
-    if (tile || screenHolds() || menuFocused && !asking() && !own.busy && menu.holdsPin) {
+    if (!saverShown() && (tile || screenHolds() || menuFocused && !asking() && !own.busy && menu.holdsPin)) {
         okTakenBy('hold');
         if (tile) {
             pressTile(tile);
@@ -3992,6 +3998,7 @@ function castPlay(id: string, t: number, queue: ListQueue | null): void {
 /** A video or a page asked for from outside the app (a phone's cast, the TV's home screen): what is open over the app
  * closed (an open question would take the player's keys unseen), the tile preview stopped */
 function fromOutside(): void {
+    saverClose();
     tileMenu.close();
     question.close();
     if (promptMade) {
@@ -4068,9 +4075,33 @@ document.addEventListener('webOSRelaunch', function (e) {
 function pictureRuns(): boolean {
     return tv.busy || own.running || preview.playsWhole || !!own.miniId || screenIsOff();
 }
-initScreenSaver(pictureRuns);
+initScreenSaver(function () { return pictureRuns() || saverKeepsOn(); });
 // Dim the screen after a wait without a key (Settings › Screen off), when no picture runs
 initDim(pictureRuns);
+// The app's own screensaver, by the same wait: Home's recommended videos, as Home's filters leave them
+initSaver({
+    blocked: function () { return document.hidden || pinPad.shown || locked(); },
+    shows: function () { preview.stop(); },
+    videos: function () {
+        return home().then(function (rows) {
+            var seen: { [id: string]: boolean } = {};
+            var videos: Video[] = [];
+            filterShelves('home', rows.shelves).forEach(function (s) {
+                s.videos.forEach(function (v) {
+                    if (!s.shorts && !v.page && !v.short && !v.movie && !v.upcoming && !seen[v.id]) {
+                        seen[v.id] = true;
+                        videos.push(v);
+                    }
+                });
+            });
+            return videos;
+        });
+    },
+    play: function (video) {
+        fromOutside();
+        play(video);
+    }
+});
 // While a player covers the app, the app is hidden and its pictures released after a while.
 // With the app's player, YouTube's app shuts down again after playing what the app's player
 // could not (kept while focus is back on a film).

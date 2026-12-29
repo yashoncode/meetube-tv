@@ -1554,5 +1554,10 @@
   "Lock with a PIN": "القفل برمز PIN",
   "PIN lock": "قفل PIN",
   "This profile opens only with its PIN, so others at home stay out of it. Each profile can have its own.": "لا يُفتح هذا الملف الشخصي إلا برمز PIN الخاص به، فلا يدخله الآخرون في المنزل. يمكن أن يكون لكل ملف شخصي رمزه.",
-  "Set or remove the PIN": "تعيين رمز PIN أو إزالته"
+  "Set or remove the PIN": "تعيين رمز PIN أو إزالته",
+  "Screensaver": "شاشة التوقف",
+  "Like a phone's lock screen: a big clock over your recommended videos. Press OK twice to play the one showing; OK once or Back closes it": "مثل شاشة قفل الهاتف: ساعة كبيرة فوق الفيديوهات المقترحة لك. اضغط OK مرتين لتشغيل الفيديو المعروض، ومرة واحدة أو زر الرجوع للإغلاق",
+  "the TV's own screensaver comes as usual": "تظهر شاشة التوقف الخاصة بالتلفزيون كالمعتاد",
+  "comes when nothing has been pressed for this long and no video plays; shown now, any button closes it": "تظهر عندما لا يُضغط أي زر طوال هذه المدة ولا يعمل أي فيديو؛ تُعرض الآن، وأي زر يغلقها",
+  "Press OK twice to play, Back to close": "اضغط OK مرتين للتشغيل، والرجوع للإغلاق"
 }

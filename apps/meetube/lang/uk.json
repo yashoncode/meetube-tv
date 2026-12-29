@@ -1610,5 +1610,10 @@
   "Lock with a PIN": "Заблокувати PIN-кодом",
   "PIN lock": "Блокування PIN-кодом",
   "This profile opens only with its PIN, so others at home stay out of it. Each profile can have its own.": "Цей профіль відкривається лише за PIN-кодом, щоб інші вдома до нього не заходили. Кожен профіль може мати свій.",
-  "Set or remove the PIN": "Встановити або видалити PIN-код"
+  "Set or remove the PIN": "Встановити або видалити PIN-код",
+  "Screensaver": "Заставка",
+  "Like a phone's lock screen: a big clock over your recommended videos. Press OK twice to play the one showing; OK once or Back closes it": "Як екран блокування телефона: великий годинник поверх рекомендованих відео. Натисніть OK двічі, щоб увімкнути показане відео; одне натискання OK або «Назад» закриває",
+  "the TV's own screensaver comes as usual": "заставка самого телевізора вмикається як зазвичай",
+  "comes when nothing has been pressed for this long and no video plays; shown now, any button closes it": "з'являється, якщо стільки часу нічого не натискали й відео не йде; показується зараз, будь-яка кнопка закриває",
+  "Press OK twice to play, Back to close": "OK двічі: увімкнути, «Назад»: закрити"
 }

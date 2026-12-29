@@ -513,6 +513,9 @@ export interface Prefs {
      * (0: never), and how dark it goes, in percent */
     dimAfter: number;
     dimLevel: number;
+    /** The screensaver (ui/saver.ts): the minutes without a button press after which it comes while no picture runs (0:
+     * never) */
+    saverAfter: number;
     /** The version check (api/update.ts): 'notify' (once a day the app asks whether a newer version is out,
      * and tells of one), 'quiet' (it asks, and tells nothing) or 'off' (it asks nothing) */
     versionCheck: string;
@@ -720,7 +723,7 @@ var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', '
     homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], cleanPicture: false, compactSidebar: false, controlsHide: 5, slides: true, longTitles: '', tileViews: 'icon', chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', plainGlass: false, cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
     progressBar: '', progressLoaded: '', signColour: '', signColour2: '', signColour3: '', playerPanels: '', whoLook: 'dark', subsLayout: '', tileSizes: '', subsRelevant: true, videoFit: '', logo: 'default', lookLogo: '', lookSign: '', homeIcon: 'default', homeName: '', homeColor: '', dearrow: '', aiList: '', aiMaybe: '', aiLabel: '', aiInSubs: false, aiChannels: [], aiNever: [], aiName: '', aiReport: false,
     dearrowOptions: ['thumbnails', 'frames', 'tidy'], keyboardRecent: [], colourRecent: [], shortcuts: SHORTCUTS,
-    screenOff: 'iris', castWakes: false, screenWake: 'any', dimAfter: 1, dimLevel: 70, versionCheck: 'notify',
+    screenOff: 'iris', castWakes: false, screenWake: 'any', dimAfter: 1, dimLevel: 70, saverAfter: 0, versionCheck: 'notify',
     filterShorter: 0, filterLonger: 0, hideHome: [], hideSubs: [], hideSearch: [], hideChannel: [], hideLater: [], hideRelated: [], homeRows: [], hiddenRows: [],
     hiddenChannels: [], hiddenChannelsInSubs: false, keywords: [], keywordsIn: ['titles', 'channels', 'rows'], shorts: 'shown', shortsOn: [], shortsLast: 'shown',
     voiceOn: false, voiceAuto: false, voiceLively: true, voiceTo: 'ru', voiceVolume: 100, voiceDuck: 20, voiceSubtitles: false, voiceChime: false, voiceButton: false };

@@ -1549,5 +1549,10 @@
   "Lock with a PIN": "用 PIN 码锁定",
   "PIN lock": "PIN 码锁",
   "This profile opens only with its PIN, so others at home stay out of it. Each profile can have its own.": "此个人资料只有输入 PIN 码才能打开，家里其他人无法进入。每个个人资料都可以有自己的 PIN 码。",
-  "Set or remove the PIN": "设置或移除 PIN 码"
+  "Set or remove the PIN": "设置或移除 PIN 码",
+  "Screensaver": "屏幕保护",
+  "Like a phone's lock screen: a big clock over your recommended videos. Press OK twice to play the one showing; OK once or Back closes it": "像手机锁屏：大时钟下方轮播为你推荐的视频。按两次 OK 播放当前视频；按一次 OK 或返回键关闭",
+  "the TV's own screensaver comes as usual": "照常使用电视自带的屏幕保护",
+  "comes when nothing has been pressed for this long and no video plays; shown now, any button closes it": "在这段时间内无按键且没有播放视频时出现；现在即会显示，按任意键关闭",
+  "Press OK twice to play, Back to close": "按两次 OK 播放，按返回键关闭"
 }

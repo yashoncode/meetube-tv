@@ -60,7 +60,7 @@ function normal(root: HTMLElement, twelve: boolean): Face {
 /** The day as the Date clock writes it under the time: "Wed Dec 16" in English, else in the app's language ("śr., 16 gru").
  * One formatter, made once (making one costs ~10 ms: core/time.ts); none where the web view has none: English */
 var dayFormat: { format(d: Date): string } | null | undefined;
-function dayText(): string {
+export function dayText(): string {
     var d = new Date();
     if (dayFormat === undefined) {
         var code = language();

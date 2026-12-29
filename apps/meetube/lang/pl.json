@@ -1574,5 +1574,10 @@
   "Lock with a PIN": "Zablokuj kodem PIN",
   "PIN lock": "Blokada PIN",
   "This profile opens only with its PIN, so others at home stay out of it. Each profile can have its own.": "Ten profil otwiera się tylko z kodem PIN, więc inni domownicy do niego nie wejdą. Każdy profil może mieć własny.",
-  "Set or remove the PIN": "Ustaw lub usuń PIN"
+  "Set or remove the PIN": "Ustaw lub usuń PIN",
+  "Screensaver": "Wygaszacz ekranu",
+  "Like a phone's lock screen: a big clock over your recommended videos. Press OK twice to play the one showing; OK once or Back closes it": "Jak ekran blokady telefonu: duży zegar nad polecanymi filmami. Naciśnij OK dwa razy, aby odtworzyć widoczny film; jedno OK lub Wstecz zamyka",
+  "the TV's own screensaver comes as usual": "wygaszacz telewizora działa jak zwykle",
+  "comes when nothing has been pressed for this long and no video plays; shown now, any button closes it": "pojawia się, gdy przez ten czas nic nie naciśnięto i nie gra żaden film; pokazuje się teraz, dowolny przycisk go zamyka",
+  "Press OK twice to play, Back to close": "Naciśnij OK dwa razy, aby odtworzyć, Wstecz, aby zamknąć"
 }

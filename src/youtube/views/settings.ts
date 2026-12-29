@@ -64,6 +64,7 @@ import { Question } from '../ui/question.js';
 import { NOT_PICTURE, TOO_BIG, TOO_LARGE, TOO_LARGE_BY_ADDRESS } from '../ui/pictures.js';
 import { PROBLEM, toast } from '../ui/toast.js';
 import { dimShow } from '../ui/dim.js';
+import { saverShow } from '../ui/saver.js';
 import { screenOff } from '../ui/screen-off.js';
 import { backUp, canBackUp, findBackup, restore, seeFiles } from '../api/backup.js';
 import { LOADING_SIGNS } from '../ui/signs.js';
@@ -1935,6 +1936,19 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             ]),
             // (its picture drawn for the app: AiSList has no logo of its own)
             group('AiSList', aislist(brand.type)),
+            pref(tr('Screensaver'), tr('Like a phone\'s lock screen: a big clock over your recommended videos. Press OK twice to play the one showing; OK once or Back closes it'),
+                'screenoff.png', 'saverAfter', [
+                    { value: 0, name: tr('Never'), note: tr('the TV\'s own screensaver comes as usual') },
+                    { value: 1, name: tr('After 1 minute'), note: tr('comes when nothing has been pressed for this long and no video plays; shown now, any button closes it') },
+                    { value: 3, name: tr('After 3 minutes'), note: tr('comes when nothing has been pressed for this long and no video plays; shown now, any button closes it') },
+                    { value: 5, name: tr('After 5 minutes'), note: tr('comes when nothing has been pressed for this long and no video plays; shown now, any button closes it') },
+                    { value: 10, name: tr('After 10 minutes'), note: tr('comes when nothing has been pressed for this long and no video plays; shown now, any button closes it') },
+                    { value: 15, name: tr('After 15 minutes'), note: tr('comes when nothing has been pressed for this long and no video plays; shown now, any button closes it') }
+                ], function () {
+                    if (prefs().saverAfter) {
+                        saverShow();
+                    }
+                }),
             group(tr('Screen off and dimming'), [
                 // Choosing one shows it; its picture drawn for the app, as Most replayed's
                 pref(tr('Screen off'), tr('How the screen goes black while the sound plays on: the Screen off shortcut (Settings › Remote) or the player\'s settings.'),
