@@ -1644,5 +1644,19 @@
   "High": "Высокий",
   "quiet sounds a little louder": "тихие звуки немного громче",
   "quiet sounds clearly louder": "тихие звуки заметно громче",
-  "quiet sounds much louder": "тихие звуки намного громче"
+  "quiet sounds much louder": "тихие звуки намного громче",
+  "Upload date": "Дата загрузки",
+  "Anytime": "За всё время",
+  "This week": "На этой неделе",
+  "This month": "В этом месяце",
+  "This year": "В этом году",
+  "Duration": "Длительность",
+  "Any": "Любая",
+  "Under 3 minutes": "До 3 минут",
+  "3 to 20 minutes": "От 3 до 20 минут",
+  "Over 20 minutes": "Более 20 минут",
+  "Sort by": "Сортировка",
+  "Relevance": "По релевантности",
+  "Popularity": "По популярности",
+  "Search this channel": "Поиск по каналу"
 }

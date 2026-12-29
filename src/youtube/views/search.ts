@@ -9,6 +9,10 @@
 // results with suggestions. Results for the focused suggestion (or the text, on Search) are
 // prefetched; more tiles and shelves load as the focus nears the end. With nothing typed,
 // YouTube's "From recommended searches" row shows under the keyboard.
+// Over a term's results are pills (between the keyboard and the rows): All, Videos, Shorts ... and Filters (upload date,
+// duration and order, in the side panel); each asks the term again narrowed by them, the focus staying there. A new term
+// starts at All. Made for a channel (its page's Search button), it finds that channel's videos alone: no pills, no
+// suggestions, no recent or recommended searches, and its terms are not kept.
 
 import { h, setClass, setShown, setText, toggleClass, translate } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
@@ -19,12 +23,14 @@ import { problem, problemOf } from '../core/problems.js';
 import { View } from '../core/view.js';
 import { Keyboard } from '../ui/keyboard.js';
 import { RowStack } from '../ui/row-stack.js';
-import { FilterScreen, filterShelves, FilterStamp, filterStamp, stampHolds } from '../api/filters.js';
-import { Rows, search, Video } from '../api/feed.js';
+import { FilterScreen, filterShelves, FilterStamp, filterStamp, shortsShown, stampHolds } from '../api/filters.js';
+import { searchChannel } from '../api/channel.js';
+import { LIVE_ONLY, Rows, search, SearchFilter, SHORTS_ONLY, Video } from '../api/feed.js';
 import { prefs, setPref } from '../api/prefs.js';
 import { accountSearches, keepSearch, recentSearches, Suggestion, suggestions } from '../api/suggest.js';
 import { icon, setIcon } from '../ui/icons.js';
 import { KEYBOARD_LANGUAGES, keyboardFor, KeyboardLanguage, keyboardLanguage, recentWith } from '../ui/keyboard-languages.js';
+import { Pills } from '../ui/pills.js';
 import { PanelLine, SidePanel } from '../ui/side-panel.js';
 import { ownKeyboard, TvField } from '../ui/tv-field.js';
 import { SearchKeyboard } from '../ui/youtube-keyboard.js';
@@ -44,8 +50,14 @@ var SUGGESTIONS_MAX = 10;
 var OVER_ROWS = 6;
 /** Keyboard languages listed as Recent in its picker */
 
-/** Where the focus is: the back arrow, the suggestions, the keyboard or the results */
-type Place = 'back' | 'list' | 'keys' | 'rows';
+/** The pills' focus: they stand this far below the focused row's place, with the status text over them */
+var PILLS_DOWN = 20;
+
+/** A new term's results: nothing narrowed */
+var ALL: SearchFilter = { type: 0, date: 0, duration: 0, sort: 0 };
+
+/** Where the focus is: the back arrow, the suggestions, the keyboard, the pills over the results or the results */
+type Place = 'back' | 'list' | 'keys' | 'pills' | 'rows';
 
 /** A suggestion's row, built once (its parts rewritten as the suggestions change) */
 interface Item {
@@ -90,6 +102,13 @@ export class SearchView implements View {
      * through (Settings › Filters: drawn again when those changed) */
     private results: Rows | null = null;
     private filteredBy: FilterStamp | null = null;
+    /** The pills over a term's results (pillsOn: shown), the types they stand for (the last pill is Filters) and what
+     * the results are narrowed to */
+    private pills = new Pills('by-tab--focused');
+    private pillRow: HTMLElement;
+    private pillsOn = false;
+    private types = [0, 1, SHORTS_ONLY, LIVE_ONLY, 2, 3, 4];
+    private filter = ALL;
     private at: Place = 'keys';
     private focused = true;
     /** The suggestions shown (or the recent searches), their rows, and the focused one */
@@ -111,8 +130,9 @@ export class SearchView implements View {
     private bigUp = 0;
 
     /** open: OK on a tile (a Short's: with its row's Shorts); onBack: the back arrow (or Back); ahead: prefetches a term's
-     * results */
-    constructor(private open: (video: Video, shorts?: Video[]) => void, private onBack: () => void, private ahead: (term: string) => void) {
+     * results (filter: narrowed by it); channel: the id of the channel it searches alone (none: all of YouTube) */
+    constructor(private open: (video: Video, shorts?: Video[]) => void, private onBack: () => void,
+        private ahead: (term: string, filter?: SearchFilter) => void, private channel?: string) {
         var self = this;
         this.tiles.shown = function () { return self.stack.rows; };
         this.paging.filter = 'search';
@@ -152,6 +172,18 @@ export class SearchView implements View {
         this.content.appendChild(this.list);
         this.content.appendChild(this.keyboard.el);
         this.content.appendChild(this.status);
+        this.pillRow = this.content.appendChild(h('div', 'by-search-filters')) as HTMLElement;
+        [tr('All'), tr('Videos'), tr('Shorts'), tr('Live'), tr('Channels'), tr('Playlists'), tr('Movies')].forEach(function (name, i) {
+            var type = self.types[i];
+            self.pillRow.appendChild(self.pills.add(h('span', 'by-tab', name), function () {
+                self.refine({ type: type });
+            }, type === SHORTS_ONLY ? function () { return shortsShown('search'); } : undefined));
+        });
+        this.pillRow.appendChild(this.pills.add(h('span', 'by-tab', tr('Filters')), function () {
+            self.panel.open(tr('Filters'), function () { return self.filterLines(); });
+            self.mark();
+        }));
+        setShown(this.pillRow, false);
         this.content.appendChild(this.stack.el);
         this.el.appendChild(this.content);
         // The field and the arrow stay where they are, the rest scrolls under them
@@ -180,7 +212,7 @@ export class SearchView implements View {
         // A click moves the focus to the part it is in (back after a tile's; the back arrow is itself what is clicked)
         takesPointer(this.el, function (target, under) {
             var part: Place | '' = self.back.contains(target) ? 'back' : self.list.contains(target) ? 'list' :
-                self.keyboard.el.contains(target) ? 'keys' : self.stack.el.contains(target) ? 'rows' : '';
+                self.keyboard.el.contains(target) ? 'keys' : self.pillRow.contains(target) ? 'pills' : self.stack.el.contains(target) ? 'rows' : '';
             return part ? toPart(under, function (p: Place) { self.go(p); }, self.at, part, part === 'back') : null;
         });
     }
@@ -281,7 +313,7 @@ export class SearchView implements View {
         }
         this.mark();
         // Nothing typed: the recent searches, and YouTube's recommended searches under the keyboard
-        if (!this.keyboard.text) {
+        if (!this.keyboard.text && !this.channel) {
             this.showSuggestions(this.recent());
             this.showRecommended();
             // (the account's searches from its other devices, once they are in)
@@ -297,7 +329,7 @@ export class SearchView implements View {
 
     /** YouTube's "From recommended searches" under the keyboard (its answer to an empty search; loaded once) */
     private showRecommended(): void {
-        if (this.recommended || this.searched) {
+        if (this.recommended || this.searched || this.channel) {
             return;
         }
         var asked = ++this.searchAsked;
@@ -324,6 +356,13 @@ export class SearchView implements View {
         this.keyboard.byKeys = false;
         setShown(this.el, false);
         this.stack.setShown(false);
+    }
+
+    /** Closed for good (a channel's): what is still to come is dropped */
+    destroy(): void {
+        clearTimeout(this.suggestTimer);
+        this.clearResults();
+        this.tiles.stop();
     }
 
     /** Updates a just-played video's tiles with its progress */
@@ -368,7 +407,12 @@ export class SearchView implements View {
     /** The key is its own before any shortcut (main.ts; the language panel's are by its layer): the numbers while the
      * keyboard can type them */
     ownKeys(code: number): boolean {
-        return this.at !== 'rows' && digit(code) >= 0;
+        return this.typing && digit(code) >= 0;
+    }
+
+    /** The remote's numbers and a plugged-in keyboard type (not in the results or on their pills, the keyboard gone) */
+    private get typing(): boolean {
+        return this.at !== 'rows' && this.at !== 'pills';
     }
 
     /** Voice search's listening over: the field as before; ask: the device's service stopped too (Back, the silence) */
@@ -396,7 +440,7 @@ export class SearchView implements View {
             }
             return true;
         }
-        if (this.at !== 'rows' && this.keyboard.typeKey(code)) {
+        if (this.typing && this.keyboard.typeKey(code)) {
             // (a plugged-in keyboard typed with the focus on a suggestion or the back arrow: onto the keys, where its
             // Enter searches for what it typed)
             if (this.keyboard.byKeys && this.at !== 'keys') {
@@ -411,6 +455,8 @@ export class SearchView implements View {
                 return this.listKey(code);
             case 'keys':
                 return this.keysKey(code);
+            case 'pills':
+                return this.pillsKey(code);
         }
         return this.rowsKey(code);
     }
@@ -496,7 +542,8 @@ export class SearchView implements View {
         return false;
     }
 
-    /** Keys on the keyboard: Left at its left edge to the suggestions (or the arrow), Down at its end to the results */
+    /** Keys on the keyboard: Left at its left edge to the suggestions (or the arrow), Down at its end to the pills over
+     * the results (or the recommended searches) */
     private keysKey(code: number): boolean {
         if (code === KEY.LEFT && this.keyboard.atLeftEdge) {
             this.go(this.suggested.length ? 'list' : 'back');
@@ -506,15 +553,97 @@ export class SearchView implements View {
             this.restSoon();
             return true;
         }
-        if (code === KEY.DOWN && this.stack.rows.length) {
-            this.stack.focusRow(0);
-            this.go('rows');
+        if (code === KEY.DOWN && this.pillsOn) {
+            this.go('pills');
             return true;
         }
-        return false;
+        return code === KEY.DOWN && this.intoRows();
     }
 
-    /** Keys in the results: Up from the first row and Back go back to the keyboard */
+    /** The focus to the first row (false: there is none) */
+    private intoRows(): boolean {
+        if (!this.stack.rows.length) {
+            return false;
+        }
+        this.stack.focusRow(0);
+        this.go('rows');
+        return true;
+    }
+
+    /** Keys on the pills: Left and Right along them (Left past the first to the arrow, as in the rows), Up and Back to
+     * the keyboard, Down to the results, OK narrows them */
+    private pillsKey(code: number): boolean {
+        var self = this;
+        var taken = this.pills.key(code, {
+            up: function () { self.go('keys'); return true; },
+            down: function () { self.intoRows(); return true; },
+            moved: function () { self.restSoon(); }
+        });
+        if (!taken && (code === KEY.LEFT || code === KEY.BACK)) {
+            this.go(code === KEY.LEFT ? 'back' : 'keys');
+            return true;
+        }
+        return taken;
+    }
+
+    /** The results asked again, narrowed otherwise too (the rows go at once: they are not what the pills say; the focus
+     * stays; the last pick's again: asked again, as after an answer that did not come) */
+    private refine(changes: { [part: string]: number }): void {
+        this.filter = copied(this.filter, changes);
+        this.results = null;
+        this.paging.stop();
+        this.stack.clear();
+        this.drawPills(true);
+        this.load(false);
+    }
+
+    /** Filters' lines: upload date, duration and order, each its choices; the panel stays open on a pick */
+    private filterLines(): PanelLine[] {
+        var self = this;
+        var f = this.filter;
+        var lines: PanelLine[] = [];
+        var part = function (title: string, name: 'date' | 'duration' | 'sort', choices: [string, number][]): void {
+            lines.push({ label: title, heading: true });
+            choices.forEach(function (c) {
+                lines.push({ label: c[0], chosen: f[name] === c[1], stay: true, action: function () {
+                    var change: { [part: string]: number } = {};
+                    change[name] = c[1];
+                    self.refine(change);
+                } });
+            });
+        };
+        part(tr('Upload date'), 'date', [[tr('Anytime'), 0], [tr('Today'), 2], [tr('This week'), 3], [tr('This month'), 4], [tr('This year'), 5]]);
+        part(tr('Duration'), 'duration', [[tr('Any'), 0], [tr('Under 3 minutes'), 4], [tr('3 to 20 minutes'), 5], [tr('Over 20 minutes'), 2]]);
+        part(tr('Sort by'), 'sort', [[tr('Relevance'), 0], [tr('Popularity'), 3]]);
+        return lines;
+    }
+
+    /** The pills shown (on) or gone, what is chosen marked (Filters: anything of its own set) */
+    private drawPills(on: boolean): void {
+        if (on !== this.pillsOn) {
+            this.pillsOn = on;
+            setShown(this.pillRow, on);
+            // (the rows start elsewhere)
+            this.rowsTop = 0;
+            if (!on && this.at === 'pills') {
+                this.at = 'keys';
+            }
+        }
+        if (!on) {
+            return;
+        }
+        var f = this.filter;
+        for (var i = 0; i < this.pillRow.children.length; i++) {
+            toggleClass(this.pillRow.children[i] as HTMLElement, 'by-tab--chosen', i < this.types.length ? f.type === this.types[i] : !!(f.date || f.duration || f.sort));
+        }
+        this.pills.draw();
+        // (Shorts hidden by the filters with the focus on their pill)
+        if (this.types[this.pills.at] === SHORTS_ONLY && !shortsShown('search')) {
+            this.pills.focus(0);
+        }
+    }
+
+    /** Keys in the results: Up from the first row goes to the pills over it (none: the keyboard), Back to the keyboard */
     private rowsKey(code: number): boolean {
         var row = this.stack.row;
         if (!row) {
@@ -535,7 +664,7 @@ export class SearchView implements View {
                 return true;
             case KEY.UP:
                 if (!this.stack.moveStraight(-1)) {
-                    this.go('keys');
+                    this.go(this.pillsOn ? 'pills' : 'keys');
                 }
                 this.mark();
                 return true;
@@ -576,8 +705,11 @@ export class SearchView implements View {
         this.suggest(text.trim(), SUGGEST_MS);
     }
 
-    /** Shows term's suggestions after wait ms (empty term: the recent searches) */
+    /** Shows term's suggestions after wait ms (empty term: the recent searches; none for a channel's search) */
     private suggest(term: string, wait: number): void {
+        if (this.channel) {
+            return;
+        }
         clearTimeout(this.suggestTimer);
         var asked = ++this.suggestAsked;
         if (!term) {
@@ -607,28 +739,44 @@ export class SearchView implements View {
         }
         clearTimeout(this.restTimer);
         this.panel.close();
-        keepSearch(term);
+        if (!this.channel) {
+            keepSearch(term);
+        }
         this.keyboard.setValue(term);
         this.renderQuery();
         // Back from the results: the keyboard with the term's suggestions beside it (as YouTube's)
         this.suggest(term, 0);
+        // (a new term starts at All)
+        if (term !== this.searched) {
+            this.filter = ALL;
+            this.pills.focus(0);
+            if (this.pillsOn) {
+                this.drawPills(true);
+            }
+        }
         this.searched = term;
         this.recommended = false;
         // (the rows shown are the last term's until the reply: not drawn again under this one)
         this.results = null;
         this.paging.stop();
+        this.load(true);
+    }
+
+    /** Asks for the results of the term searched, narrowed as the pills say; into: focuses them once loaded */
+    private load(into: boolean): void {
+        var term = this.searched;
         var asked = ++this.searchAsked;
         // No status text while loading
         setText(this.status, '');
         var self = this;
-        search(term).then(brandedRows).then(function (rows) {
+        (this.channel ? searchChannel(this.channel, term) : search(term, this.filter)).then(brandedRows).then(function (rows) {
             if (asked !== self.searchAsked) {
                 return;
             }
             // All of YouTube's rows, as its app shows them (less what Settings › Filters hides)
             var shown = self.drawResults(rows);
             setText(self.status, shown ? '' : tr('Nothing found for "{1}"', term));
-            if (shown) {
+            if (shown && into) {
                 self.stack.focusRow(0);
                 self.at = 'rows';
             }
@@ -654,6 +802,9 @@ export class SearchView implements View {
         // (its text's rules as these tiles': kept so until the next results, whatever is set meanwhile)
         searchDrawnIn(size);
         this.stack.setRows(this.tiles.rows(shelves, true));
+        if (this.pillsOn || this.searched && !this.channel) {
+            this.drawPills(!!this.searched);
+        }
         this.fitSuggestions();
         return shelves.length > 0;
     }
@@ -716,6 +867,9 @@ export class SearchView implements View {
         this.searchAsked++;
         this.paging.stop();
         this.stack.clear();
+        if (this.pillsOn) {
+            this.drawPills(false);
+        }
         setText(this.status, '');
     }
 
@@ -756,9 +910,9 @@ export class SearchView implements View {
         return item;
     }
 
-    /** How many suggestions fit: all, or over rows under the keyboard those above the rows' heading */
+    /** How many suggestions fit: all, or over rows (or their pills) under the keyboard those above the rows' heading */
     private room(): number {
-        return this.stack.rows.length ? OVER_ROWS : SUGGESTIONS_MAX;
+        return this.stack.rows.length || this.pillsOn ? OVER_ROWS : SUGGESTIONS_MAX;
     }
 
     /** Rows came under the keyboard: the suggestions that fit over them (drawn again only where fewer do) */
@@ -801,11 +955,15 @@ export class SearchView implements View {
         this.mark();
     }
 
-    /** Prefetches the results of the suggestion (or Search) the focus rests on */
+    /** Prefetches the results of the suggestion (or Search, or a pill's type) the focus rests on */
     private restSoon(): void {
         clearTimeout(this.restTimer);
         var self = this;
         this.restTimer = setTimeout(function () {
+            var type = self.types[self.pills.at];
+            if (self.at === 'pills' && type !== undefined && type !== self.filter.type) {
+                self.ahead(self.searched, copied(self.filter, { type: type }));
+            }
             var term = (self.at === 'list' ? (self.suggested[self.pick] || { text: '' }).text :
                 self.at === 'keys' && self.keyboard.focusedLabel === self.keys.enter ? self.keyboard.text : '').trim();
             if (term && term !== self.searched) {
@@ -817,7 +975,7 @@ export class SearchView implements View {
     private renderQuery(): void {
         // (while voice search listens: the words heard so far, else "Listening...", in the hint's look)
         var text = this.hearing === null ? this.keyboard.text : this.hearing;
-        setText(this.query, text || (this.hearing === null ? this.keys.hint : tr('Listening…')));
+        setText(this.query, text || (this.hearing !== null ? tr('Listening…') : this.channel ? tr('Search this channel') : this.keys.hint));
         setClass(this.query, text ? 'bd-search-query' : 'bd-search-query bd-search-query--empty');
     }
 
@@ -847,6 +1005,7 @@ export class SearchView implements View {
     private mark(): void {
         var f = this.focused;
         this.keyboard.setFocused(f && this.at === 'keys' && !this.panel.shown && !this.tv.active);
+        this.pills.setFocused(f && this.at === 'pills' && !this.panel.shown);
         this.stack.setFocused(f && this.at === 'rows');
         toggleClass(this.back, 'by-search-back--focused', f && this.at === 'back');
         for (var i = 0; i < this.items.length; i++) {
@@ -855,17 +1014,19 @@ export class SearchView implements View {
         this.place();
     }
 
-    /** In the results the keyboard scrolls away under the field and the focused row lands under it */
+    /** In the results the keyboard scrolls away under the field and the focused row lands under it, on the pills they do
+     * with the rows below them */
     private place(): void {
         var inRows = this.at === 'rows';
+        var pillsTop = this.at === 'pills' ? this.pillRow.offsetTop : 0;
         // (read before the class below changes anything)
         if (inRows && !this.rowsTop) {
             this.rowsTop = this.stack.el.offsetTop;
         }
         // (Else the keyboard's last line shows between the field and the rows)
-        toggleClass(this.content, 'by-search--rows', inRows);
+        toggleClass(this.content, 'by-search--rows', !this.typing);
         if (!inRows) {
-            translate(this.content, 0, 0);
+            translate(this.content, 0, pillsTop && metrics().searchRowsTop + PILLS_DOWN - pillsTop);
             return;
         }
         translate(this.content, 0, metrics().searchRowsTop - this.bigUp - this.rowsTop - this.stack.top);

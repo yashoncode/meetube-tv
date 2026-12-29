@@ -471,7 +471,10 @@ html, body { background: #0f0f0f; }
 .bd-key[data-side] { width: 64px; font-size: 18px; font-weight: 500; color: #f1f1f1; }
 .bd-key--focused[data-side] { color: #0f0f0f; }
 .bd-key-icon { display: inline-block; width: 28px; height: 28px; vertical-align: middle; }
-.bd-search-status { margin: 24px 0 0 104px; height: 28px; line-height: 28px; font-size: 19px; color: #aaa; }
+/* (in its place over the pills, drawn under them: with no rows there is nothing else there) */
+.bd-search-status { position: relative; top: 92px; margin: 24px 0 0 104px; height: 28px; line-height: 28px; font-size: 19px; color: #aaa; }
+/* (its pills, by-tab, over the results: clear of the field's band once the rows are under it) */
+.by-search-filters { margin: 0 0 20px 104px; height: 48px; white-space: nowrap; }
 .by-suggestions { left: 104px; top: 112px; width: 360px; }
 .by-suggestion { height: 44px; line-height: 44px; padding: 0 12px 0 46px; border-radius: 8px; font-size: 20px; color: #f1f1f1; }
 .by-suggestion--focused { background: #f1f1f1; color: #0f0f0f; }

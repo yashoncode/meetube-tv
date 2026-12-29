@@ -36,7 +36,7 @@ import { Channel, channelAhead, channelHandle, isChannel, isShortsTab, keptChann
 import { downloadRows, hasDownloads, hearDownloads } from './api/downloads.js';
 import { localChannels, localLater, localLibrary } from './api/local-lists.js';
 import { dearrowFetch, dearrowOn, saveDearrow, Wanted } from './api/dearrow.js';
-import { allVideos, first, get, home, keepable, keptPage, listNext, OLD_MS, page, Page, pageAhead as fetchPageAhead, pagePicture, PageButton, PlaylistInfo, Rows, searchAhead as fetchSearchAhead, sized, SubChannel, subscriptions, tabAhead, tapAhead, text, thumbnail, toastOf, Video } from './api/feed.js';
+import { allVideos, first, get, home, keepable, keptPage, listNext, OLD_MS, page, Page, pageAhead as fetchPageAhead, pagePicture, PageButton, PlaylistInfo, Rows, searchAhead as fetchSearchAhead, SearchFilter, sized, SubChannel, subscriptions, tabAhead, tapAhead, text, thumbnail, toastOf, Video } from './api/feed.js';
 import { trending } from './api/charts.js';
 import { followPicture } from './ui/tint.js';
 import { freshGuideNames, guideNames } from './api/guide.js';
@@ -1227,6 +1227,14 @@ function voiceSearch(): void {
     }
 }
 
+/** A channel page's Search: a Search screen of its own for channel id alone, over the page (the sidebar's Search stays
+ * as it is; Back on its keyboard closes it, and nothing of it is kept) */
+function searchInChannel(id: string): void {
+    var view = new SearchView(openTile, closePage, function () { return undefined; }, id);
+    view.enter(true);
+    pushPage(view);
+}
+
 /** Back from Search returns to the section it was opened from */
 function leaveSearch(): void {
     var to = beforeSearch && beforeSearch !== 'search' ? beforeSearch : startPage();
@@ -1418,7 +1426,7 @@ function pageView(p: Page, known?: KnownChannel): Screen {
         return new ChannelView(p, texts, openTile, openPage, openSearch, known, function (c: Channel) {
             // Its videos: its uploads, newest first (YouTube's playlist UU… of channel UC…), whatever its tabs are
             askShortcut('channel', p.browseId, { title: c.title, channel: p, videos: { browseId: 'VLUU' + p.browseId.slice(2) } });
-        });
+        }, function () { searchInChannel(p.browseId); });
     }
     var sub = /^UC/.test(p.browseId);
     var o = pageOptions(p.browseId === 'VLWL' ? 'later' : sub && isShortsTab(p) ? 'channel' : undefined);
@@ -1700,10 +1708,10 @@ function keptFeed(name: string): () => KeptFeed | null {
     };
 }
 
-/** Prefetches search results (focus rests on a suggestion or Search) so they show at once */
-function searchAhead(term: string): void {
+/** Prefetches search results (focus rests on a suggestion, on Search or on a pill, filter) so they show at once */
+function searchAhead(term: string, filter?: SearchFilter): void {
     if (prefs().preload) {
-        fetchSearchAhead(term);
+        fetchSearchAhead(term, filter);
     }
 }
 
@@ -2790,7 +2798,7 @@ function updateMenu(): void {
     menu.setFocused(menuFocused);
     // As YouTube: the open rail pushes the screen right; Search has a back arrow instead of the rail
     drawRootClass('by-app--rail', menuFocused);
-    drawRootClass('by-app--search', current === 'search' && !menuFocused);
+    drawRootClass('by-app--search', (current === 'search' || view instanceof SearchView) && !menuFocused);
     drawPageClass();
     fitUnfitted();
     drawBare();

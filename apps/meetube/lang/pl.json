@@ -1541,5 +1541,19 @@
   "High": "Wysoki",
   "quiet sounds a little louder": "ciche dźwięki trochę głośniejsze",
   "quiet sounds clearly louder": "ciche dźwięki wyraźnie głośniejsze",
-  "quiet sounds much louder": "ciche dźwięki dużo głośniejsze"
+  "quiet sounds much louder": "ciche dźwięki dużo głośniejsze",
+  "Upload date": "Data przesłania",
+  "Anytime": "Kiedykolwiek",
+  "This week": "W tym tygodniu",
+  "This month": "W tym miesiącu",
+  "This year": "W tym roku",
+  "Duration": "Czas trwania",
+  "Any": "Dowolny",
+  "Under 3 minutes": "Poniżej 3 minut",
+  "3 to 20 minutes": "Od 3 do 20 minut",
+  "Over 20 minutes": "Powyżej 20 minut",
+  "Sort by": "Sortuj według",
+  "Relevance": "Trafność",
+  "Popularity": "Popularność",
+  "Search this channel": "Szukaj na tym kanale"
 }

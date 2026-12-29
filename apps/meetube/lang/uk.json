@@ -1578,5 +1578,19 @@
   "High": "Високий",
   "quiet sounds a little louder": "тихі звуки трохи гучніші",
   "quiet sounds clearly louder": "тихі звуки помітно гучніші",
-  "quiet sounds much louder": "тихі звуки значно гучніші"
+  "quiet sounds much louder": "тихі звуки значно гучніші",
+  "Upload date": "Дата завантаження",
+  "Anytime": "Будь-коли",
+  "This week": "Цього тижня",
+  "This month": "Цього місяця",
+  "This year": "Цього року",
+  "Duration": "Тривалість",
+  "Any": "Будь-яка",
+  "Under 3 minutes": "Менше 3 хвилин",
+  "3 to 20 minutes": "Від 3 до 20 хвилин",
+  "Over 20 minutes": "Понад 20 хвилин",
+  "Sort by": "Сортування",
+  "Relevance": "За релевантністю",
+  "Popularity": "За популярністю",
+  "Search this channel": "Пошук на цьому каналі"
 }

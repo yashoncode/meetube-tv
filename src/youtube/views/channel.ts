@@ -3,7 +3,8 @@
 // three description lines with "...more" (opens About in a side panel).
 // Buttons: Play mix, Subscribe, then sub pages (Videos, Live, Playlists; Shorts
 // where they show on channel pages: api/filters.ts channelPages), each opening
-// as its own page over this one, and Shortcut (a button of the
+// as its own page over this one, Search (the Search screen for this channel
+// alone, over this one: views/search.ts) and Shortcut (a button of the
 // remote for the channel: views/shortcuts.ts). Below, the shelves as rows
 // (FeedView). Down enters the rows and slides the header away; Up walks back
 // to the buttons, "...more" and the search bar. Positions come from
@@ -35,6 +36,8 @@ var NO_ROWS: Rows = { title: '', shelves: [], next: '' };
 /** The description: about this many characters (the rest is in About), then trimmed to fit three drawn lines */
 var DESCRIPTION_CHARS = 180;
 var DESCRIPTION_LINES = 3;
+/** The buttons' room: the screen less the header's margin on both sides */
+var BUTTONS_W = 1152;
 
 /** Focus location: search bar, "...more", buttons, or rows */
 type Place = 'bar' | 'more' | 'buttons' | 'rows';
@@ -66,6 +69,8 @@ export class ChannelView extends FeedHost implements View {
     private buttons = new Pills('by-pill--focused');
     private subscribeButton: HTMLElement | null = null;
     private subscribeLabel: HTMLElement | null = null;
+    /** How far the buttons are slid left (slide) */
+    private slid = 0;
     private rowsBox: HTMLElement;
     private panel: SidePanel;
     private channel: Channel | null = null;
@@ -86,9 +91,9 @@ export class ChannelView extends FeedHost implements View {
     private seen = false;
 
     /** open: OK on a tile; openPage: opens a sub page over this one; search: OK on the search bar; known: name and
-     * avatar to show at once; shortcut: its Shortcut button (none: no button) */
+     * avatar to show at once; shortcut: its Shortcut button, find: its Search button (none: no button) */
     constructor(page: Page, texts: FeedTexts, private open: (video: Video, shorts?: Video[]) => void, private openPage: (page: Page) => void,
-        search: (voice: boolean) => void, known?: KnownChannel, private shortcut?: (c: Channel) => void) {
+        search: (voice: boolean) => void, known?: KnownChannel, private shortcut?: (c: Channel) => void, private find?: () => void) {
         super();
         var self = this;
         this.of = page;
@@ -325,6 +330,7 @@ export class ChannelView extends FeedHost implements View {
             case KEY.LEFT:
             case KEY.RIGHT:
                 this.buttons.move(code === KEY.LEFT ? -1 : 1);
+                this.slide();
                 return true;
             case KEY.DOWN:
                 if (this.feed.focusable) {
@@ -393,7 +399,7 @@ export class ChannelView extends FeedHost implements View {
         fadeIn(this.rowsBox);
     }
 
-    /** The buttons: Play mix, Subscribe, the sub pages offered, Shortcut; the focus on the first */
+    /** The buttons: Play mix, Subscribe, the sub pages offered, Search, Shortcut; the focus on the first */
     private drawButtons(c: Channel): void {
         var self = this;
         this.buttonRow.innerHTML = '';
@@ -425,11 +431,25 @@ export class ChannelView extends FeedHost implements View {
             self.pageAt[self.buttons.count] = p.page;
             add(p.title, function () { self.openPage(p.page); });
         });
+        if (this.find) {
+            add(tr('Search'), this.find);
+        }
         if (this.shortcut) {
             add(tr('Shortcut'), function () { self.shortcut!(c); });
         }
         this.buttons.focus(0);
         this.drawSubscribe();
+        this.slide();
+    }
+
+    /** The buttons slid so the focused one is in view (many sub pages, long words or a large text: more than fit) */
+    private slide(): void {
+        var el = this.buttonRow.children[this.buttons.at] as HTMLElement | undefined;
+        var to = el && this.buttons.at ? Math.max(0, el.offsetLeft + el.offsetWidth - BUTTONS_W) : 0;
+        if (to !== this.slid) {
+            this.slid = to;
+            translate(this.buttonRow, -to, 0);
+        }
     }
 
     /** Trims the description at a word until it fits three lines with "...more" (wide letters wrap sooner; a fourth

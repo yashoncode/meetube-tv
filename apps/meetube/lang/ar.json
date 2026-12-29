@@ -1522,5 +1522,19 @@
   "High": "مرتفع",
   "quiet sounds a little louder": "الأصوات الهادئة أعلى قليلًا",
   "quiet sounds clearly louder": "الأصوات الهادئة أعلى بوضوح",
-  "quiet sounds much louder": "الأصوات الهادئة أعلى بكثير"
+  "quiet sounds much louder": "الأصوات الهادئة أعلى بكثير",
+  "Upload date": "تاريخ التحميل",
+  "Anytime": "في أي وقت",
+  "This week": "هذا الأسبوع",
+  "This month": "هذا الشهر",
+  "This year": "هذا العام",
+  "Duration": "المدة",
+  "Any": "أي مدة",
+  "Under 3 minutes": "أقل من 3 دقائق",
+  "3 to 20 minutes": "من 3 إلى 20 دقيقة",
+  "Over 20 minutes": "أكثر من 20 دقيقة",
+  "Sort by": "الترتيب حسب",
+  "Relevance": "مدى الصلة",
+  "Popularity": "الرواج",
+  "Search this channel": "البحث في هذه القناة"
 }

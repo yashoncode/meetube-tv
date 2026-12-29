@@ -1517,5 +1517,19 @@
   "High": "高",
   "quiet sounds a little louder": "轻微声音稍响",
   "quiet sounds clearly louder": "轻微声音明显更响",
-  "quiet sounds much louder": "轻微声音响很多"
+  "quiet sounds much louder": "轻微声音响很多",
+  "Upload date": "上传日期",
+  "Anytime": "不限时间",
+  "This week": "本周",
+  "This month": "本月",
+  "This year": "今年",
+  "Duration": "时长",
+  "Any": "不限",
+  "Under 3 minutes": "少于 3 分钟",
+  "3 to 20 minutes": "3 到 20 分钟",
+  "Over 20 minutes": "超过 20 分钟",
+  "Sort by": "排序方式",
+  "Relevance": "相关性",
+  "Popularity": "热度",
+  "Search this channel": "搜索此频道"
 }

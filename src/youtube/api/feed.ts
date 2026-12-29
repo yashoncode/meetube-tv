@@ -493,9 +493,44 @@ export function paramBytes(params: string | undefined): string {
     }
 }
 
-/** YouTube's results for query (cached, so a term typed again, e.g. after Delete, shows them at once) */
-export function search(query: string): Promise<Rows> {
-    return searches.getJson(query, function () { return askSearch(query); });
+/** What a search is narrowed to, in YouTube's own numbers (0: anything): the type (1 videos, 2 channels, 3 playlists,
+ * 4 movies, SHORTS_ONLY, LIVE_ONLY), the upload date (2 today, 3 this week, 4 this month, 5 this year), the duration
+ * (4 under 3 minutes, 5 from 3 to 20, 2 over 20) and the order (0 relevance, 3 popularity) */
+export interface SearchFilter {
+    type: number;
+    date: number;
+    duration: number;
+    sort: number;
+}
+
+export var SHORTS_ONLY = 9;
+/** (live is a field of its own to YouTube, not a type) */
+export var LIVE_ONLY = -1;
+
+/** A filter as a search's params (protobuf: the order, then the message of what it narrows to; '' none) */
+export function searchParams(f: SearchFilter): string {
+    var field = function (key: number, value: number): string {
+        return value > 0 ? String.fromCharCode(key, value) : '';
+    };
+    var narrowed = field(0x08, f.date) + field(0x10, f.type) + field(0x18, f.duration) + (f.type === LIVE_ONLY ? '\x40\x01' : '');
+    var bytes = field(0x08, f.sort) + (narrowed && '\x12' + String.fromCharCode(narrowed.length) + narrowed);
+    return bytes && encodeURIComponent(btoa(bytes));
+}
+
+/** A filtered search's rows less those YouTube adds without the filter ("... Minecraft", of any date and length): for
+ * Shorts only rows of Shorts, for a date or a duration the results' own row and rows of Shorts */
+export function fitting(rows: Rows, f: SearchFilter): Rows {
+    rows.shelves = rows.shelves.filter(function (s, i) {
+        return !!s.shorts || f.type !== SHORTS_ONLY && (!i || !f.date && !f.duration);
+    });
+    return rows;
+}
+
+/** YouTube's results for query (cached, so a term typed again, e.g. after Delete, shows them at once), narrowed by f */
+export function search(query: string, f?: SearchFilter): Promise<Rows> {
+    var params = f ? searchParams(f) : '';
+    var asked = searches.getJson(params + query, function () { return askSearch(query, params); });
+    return f && params ? asked.then(function (rows) { return fitting(rows, f); }) : asked;
 }
 
 /** The first video in rows live now from the ended stream's channel with its title (spaces, punctuation and emoji
@@ -516,13 +551,14 @@ export function liveNamed(rows: Rows, ended: Ended): Video | undefined {
 }
 
 /** Prefetches query's results (the focus rests on a suggestion or on Search) */
-export function searchAhead(query: string): void {
-    searches.aheadJson(query, function () { return askSearch(query).then(tapped); });
+export function searchAhead(query: string, f?: SearchFilter): void {
+    var params = f ? searchParams(f) : '';
+    searches.aheadJson(params + query, function () { return askSearch(query, params).then(tapped); });
 }
 
-/** query's results as JSON text (for the cache) */
-function askSearch(query: string): Promise<string> {
-    return offThreadJson(innertubeText('search', { query: query }), 'rows', rowsOf);
+/** query's results as JSON text (for the cache); params: its filter ('' none) */
+function askSearch(query: string, params: string): Promise<string> {
+    return offThreadJson(innertubeText('search', params ? { query: query, params: params } : { query: query }), 'rows', rowsOf);
 }
 
 /** The next part for a continuation token: a list's next tiles (one shelf) or a screen's next shelves. from: the

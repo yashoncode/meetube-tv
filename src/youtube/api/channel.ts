@@ -5,10 +5,11 @@
 // pages (Videos, Live, Podcasts, Playlists). Sub pages arrive as tiles that
 // open the channel with params; they are moved out of the rows here, the
 // Shorts tab marked (offered where Shorts show on channel pages: api/filters.ts).
-// A sub page is a page with tabs (e.g. Videos: Latest, Popular, Oldest).
+// A sub page is a page with tabs (e.g. Videos: Latest, Popular, Oldest). A search in a channel is YouTube's search
+// with the channel as its scope, as the TV app's own channel page asks it.
 
 import { guestSubscribe } from './local-lists.js';
-import { language } from '../core/i18n.js';
+import { language, tr } from '../core/i18n.js';
 import { noteAvatar } from './avatars.js';
 import { prefs } from './prefs.js';
 import { all, browseText, Ended, first, get, lineText, liveNamed, MenuItem, Page, pageKey, paramBytes, picture, rowsOf, Rows, text, Video } from './feed.js';
@@ -18,7 +19,7 @@ import { hash, VERSION } from './kept-rows.js';
 import { offThread, offThreadJson } from './off-thread.js';
 import { pagesForgotten, storedPage, storePage } from './page-store.js';
 import { Subscribe, subscribeOf, watchInfo, WatchInfo } from './watch.js';
-import { account, NO_TOKEN } from './youtube.js';
+import { account, innertubeText, NO_TOKEN } from './youtube.js';
 
 /** Avatar size requested in the image URL */
 var AVATAR_PX = 240;
@@ -261,6 +262,33 @@ export function channelOf(reply: any, id: string): Channel {
         pages: pages,
         rows: rows
     };
+}
+
+/** Channel id's own videos for query: its videos in one row, its Shorts in another */
+export function searchChannel(id: string, query: string): Promise<Rows> {
+    return offThread(innertubeText('search', { query: query, params: channelScope(id) }), 'channelSearch', channelSearchOf, id).then(function (rows) {
+        rows.shelves.forEach(function (s) {
+            s.title = s.shorts ? '' : tr('Videos');
+        });
+        return rows;
+    });
+}
+
+/** The params that keep a search to channel id (protobuf: field 38, the channel as YouTube names it there), the rows of
+ * all of YouTube that come beside the channel's asked as videos only (field 2: a third less to read) */
+export function channelScope(id: string): string {
+    var scope = 'youtube_user_external_id=' + id.slice(2);
+    scope = '\x08\x02\x12' + String.fromCharCode(scope.length) + scope;
+    return encodeURIComponent(btoa('\x12\x02\x10\x01\xb2\x02' + String.fromCharCode(scope.length) + scope));
+}
+
+/** The rows in a channel search's reply: its first shelf's tiles, those that name channel id, less the channel's own (it
+ * holds all of them, up to 200; the shelves after it, or the first where the channel has nothing, are of all of YouTube) */
+export function channelSearchOf(reply: any, id: string): Rows {
+    return rowsOf((get(first(reply, 'horizontalListRenderer'), 'items') || []).filter(function (item: any) {
+        var said = JSON.stringify(item);
+        return said.indexOf(id) >= 0 && said.indexOf('CONTENT_TYPE_CHANNEL"') < 0;
+    }));
 }
 
 /** Whether a channel's sub page is its Shorts tab: by its params (protobuf field 14 in the tab's message, as YouTube

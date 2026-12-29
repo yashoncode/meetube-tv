@@ -10,7 +10,7 @@
 // offThreadJob): a job answers as it goes, in steps of JOB_MS with the worker's other messages let in between, so a
 // reply to parse waits one step at most while an hour of captions is made (2 s and more of work on the 2017 TV).
 
-import { liveNowOf, madeChannel } from './api/channel.js';
+import { channelSearchOf, liveNowOf, madeChannel } from './api/channel.js';
 import { moreOf, rowsOf, setWindowWidth, subscriptionsOf } from './api/feed.js';
 import { dataJson } from './api/off-thread.js';
 import { reelOf, sequenceOf } from './api/shorts.js';
@@ -22,6 +22,7 @@ var MAKERS: { [kind: string]: (reply: any, arg: string) => unknown } = {
     more: moreOf,
     subscriptions: subscriptionsOf,
     channel: madeChannel,
+    channelSearch: channelSearchOf,
     liveNow: liveNowOf,
     watch: watchInfoOf,
     reel: reelOf,
