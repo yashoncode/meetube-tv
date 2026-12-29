@@ -82,7 +82,7 @@ import { awaitLine, lastAnswered, lastLost, lineAnswered, lineDown, onLineBack, 
 import { Freezes, Stalls } from './stalls.js';
 import { AutoQuality } from './auto-quality.js';
 import { ListPanel } from './list-panel.js';
-import { ListQueue } from './list-queue.js';
+import { ListQueue, mixQueue } from './list-queue.js';
 import { ReplayGraph } from './replay-graph.js';
 import { frameLight } from '../ui/picture-light.js';
 import { paintFrame, SeekPreview } from './seek-preview.js';
@@ -431,6 +431,8 @@ interface Want {
      * taken as they come, over the subtitles chosen before and Settings' (captionFor); a choice made since (setCaption)
      * ends it */
     captionLanguage?: string;
+    /** Left for another video (Previous comes back): the song's own mix it played from (null: none; absent: as it is) */
+    from?: ListQueue | null;
     loop?: boolean;
     /** The format (its itag) the viewer chose in the player's settings: the account's fuller list does not replace it
      * (fullerLater) */
@@ -1225,7 +1227,7 @@ export class OwnPlayer {
                 if (video.short) {
                     self.onShort(video, self.watch.details && self.watch.details.shorts || []);
                 } else {
-                    self.switchTo(video, true);
+                    self.switchAway(video);
                 }
             },
             fromList: function (video: Video) { self.playFromList(video); },
@@ -3093,6 +3095,11 @@ export class OwnPlayer {
         if (queued) {
             this.switchTo(queued, false);
         } else if (was) {
+            // (played from a song's own mix, or none: it goes on in that one again)
+            if (was.from !== undefined && was.from !== this.queue) {
+                this.queue = was.from;
+                watchIn(was.from ? was.from.ids : [], was.from && was.from.playlist && was.from.playlist.id || '', true);
+            }
             this.start(was);
         } else if (!zap) {
             this.restart();
@@ -3211,13 +3218,15 @@ export class OwnPlayer {
 
     /** What Autoplay plays after this video (null: the queue goes on, repeat, Autoplay off, or none known) */
     get autoplayNext(): Video | null {
-        return this.loop || this.queue && this.queue.peek() ? null : this.following(false);
+        return this.loop || this.queue && !this.queue.own && this.queue.peek() ? null : this.following(false);
     }
 
-    /** What plays after this video: the queue's next (always: it was asked for), else YouTube's (asked: Next or its
-     * button; at the end only with Autoplay on); null: none */
+    /** What plays after this video: the queue's next (always: it was asked for; a song's own mix as YouTube's), else
+     * YouTube's (asked: Next or its button; at the end only with Autoplay on); null: none */
     private following(asked: boolean): Video | null {
-        return this.queue && this.queue.peek() || (asked || prefs().autoplay ? this.watch.upcoming() : null);
+        var goes = asked || prefs().autoplay;
+        var q = this.queue;
+        return q && (goes || !q.own) && q.peek() || (goes ? this.watch.upcoming() : null);
     }
 
     /** A music video that may be its cover standing still (player/still-cover.ts: once a video, kept in its streams;
@@ -3262,7 +3271,7 @@ export class OwnPlayer {
 
     /** A playlist's next video is due at the end (its queue goes on) */
     private listNext(): boolean {
-        return !!this.queue && !!this.queue.playlist && !!this.queue.peek();
+        return !!this.queue && !this.queue.own && !!this.queue.playlist && !!this.queue.peek();
     }
 
     /** Up next's video while it counts down (null: none) */
@@ -3355,19 +3364,37 @@ export class OwnPlayer {
             q.next();
             this.switchTo(video, false);
         } else {
-            this.switchTo(video, true);
+            this.switchAway(video);
         }
     }
 
+    /** Plays a video that is not the queue's (a related one, YouTube's next). A song's own mix is left with its song:
+     * another song brings its own, any other video none. A queue asked for (a playlist, a phone's) stays, to go on
+     * after it */
+    private switchAway(video: Video): void {
+        var from = this.queue;
+        if (from && !from.own) {
+            this.switchTo(video, true);
+            return;
+        }
+        if (video.mix) {
+            this.queue = mixQueue(video, video.mix);
+        } else if (from) {
+            this.queue = null;
+            watchIn([], '', true);
+        }
+        this.switchTo(video, true, false, from);
+    }
+
     /** Play another video in place of this one, from YouTube's resume point. remember: Previous returns here with its
-     * details kept (not for queue moves, which Previous walks itself); standIn: in place of an ended live stream. Hides
-     * the watch page. */
-    private switchTo(video: Video, remember: boolean, standIn?: boolean): void {
+     * details kept (not for queue moves, which Previous walks itself); standIn: in place of an ended live stream; from: the
+     * song's own mix this one played from (null: none), for Previous. Hides the watch page. */
+    private switchTo(video: Video, remember: boolean, standIn?: boolean, from?: ListQueue | null): void {
         // (an end held for the comments is this one's: not to go on as the page hides for the next)
         this.endHeld = null;
         var was = this.want;
         if (was && remember) {
-            this.before.push({ id: was.id, title: (this.streams && this.streams.title) || was.title, channel: was.channel, t: 0, picture: was.picture, info: this.detailsNow() });
+            this.before.push({ id: was.id, title: (this.streams && this.streams.title) || was.title, channel: was.channel, t: 0, picture: was.picture, info: this.detailsNow(), from: from });
             this.before = this.before.slice(-BEFORE_MAX);
             // Details (related videos, YouTube's commands: ~100 KB) kept for the last few only; older ones asked again
             var older = this.before[this.before.length - 1 - BEFORE_DETAILS];

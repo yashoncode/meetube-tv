@@ -680,7 +680,8 @@ export class WatchPage {
         var list = this.playlist;
         var id = this.id;
         this.listAt = -1;
-        if (!list || prefs().listDown !== 'row' || !list.videos.length) {
+        // (a song's own mix: only once its songs came, none for one YouTube has no mix of)
+        if (!list || prefs().listDown !== 'row' || list.videos.length < (list.unnumbered ? 2 : 1)) {
             return null;
         }
         var t = this.related();
@@ -696,7 +697,8 @@ export class WatchPage {
             return null;
         }
         this.listAt = at;
-        return new TileRow({ title: list.title + KEYS_GAP + placeIn(list, id), shape: t.tile, layout: copied(t.layout, { head: LIST_HEAD }), extraHeight: LIST_HEAD,
+        var place = placeIn(list, id);
+        return new TileRow({ title: list.title + (place && KEYS_GAP + place), shape: t.tile, layout: copied(t.layout, { head: LIST_HEAD }), extraHeight: LIST_HEAD,
             items: items, noWrap: true, lazy: true, px: t.size.px });
     }
 

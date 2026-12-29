@@ -400,7 +400,7 @@ export function watchInfoOf(reply: any): WatchInfo {
     // queue), not related videos (read apart: rows with blank headings are read as one list)
     var list = get(results, 'playlist', 'playlist');
     var rows: any[] = get(results, 'pivot', 'sectionListRenderer', 'contents') || [];
-    var inList = get(rows[0], 'shelfRenderer', 'content', 'horizontalListRenderer', 'items', 0, 'tileRenderer', 'onSelectCommand', 'watchEndpoint', 'playlistId');
+    var inList = get(first(get(rows[0], 'shelfRenderer', 'content', 'horizontalListRenderer', 'items', 0, 'tileRenderer', 'onSelectCommand'), 'watchEndpoint'), 'playlistId');
     var shorts: Video[] = [];
     var playable = function (part: any[]): Video[] {
         var videos: Video[] = [];

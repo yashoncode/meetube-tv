@@ -13,7 +13,7 @@ import { prefs } from './prefs.js';
 var KEY = 'youtube.rows.';
 /** Bumped when kept Rows would come out different (their shape, or how tiles are read), so rows kept by an older
  * build are not drawn; kept channel pages use it too (api/channel.ts) */
-export var VERSION = 4;
+export var VERSION = 5;
 
 export interface Kept {
     rows: Rows;

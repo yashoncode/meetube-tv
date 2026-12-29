@@ -6,6 +6,7 @@
 
 import { PlaylistInfo, Video, videoOf } from '../api/feed.js';
 import { watchIn } from '../api/watch.js';
+import { tr } from '../core/i18n.js';
 
 /** A playlist's queue asks for more this many videos before its end */
 var NEAR = 3;
@@ -16,6 +17,9 @@ export class ListQueue {
     at: number;
     /** The playlist it plays (null: a mix, a phone's list) */
     playlist: PlaylistInfo | null = null;
+    /** A song's own mix, begun by playing the song alone: it goes on as Autoplay says, and is left for the mix of
+     * another video chosen (own-player.ts) */
+    own = false;
     /** Called as it nears its end (a playlist's page loads more: add) */
     onNear: (() => void) | null = null;
     /** Called with what the details of the video playing, its own, brought of its list (WatchInfo.queue: a mix grows
@@ -31,10 +35,19 @@ export class ListQueue {
         return this.to(this.after());
     }
 
-    /** The next video (null: none), without moving */
+    /** The next video (null: none), without moving; named where the playlist's videos are known (Up next shows it) */
     peek(): Video | null {
         var i = this.after();
-        return i < this.ids.length ? videoOf(this.ids[i]) : null;
+        if (i >= this.ids.length) {
+            return null;
+        }
+        var video = videoOf(this.ids[i]);
+        var known = this.playlist && this.playlist.videos.filter(function (v) { return v.id === video.id; })[0];
+        if (known) {
+            video.title = known.title;
+            video.channel = known.channel;
+        }
+        return video;
     }
 
     /** The index after the current one (0 after the last when wrapping) */
@@ -86,12 +99,14 @@ export class ListQueue {
 /** A Mix tile's queue: video (its first song) alone until the songs come, mix its list's id; a playlist for the player
  * to show (the list at the side, the watch page's row), named as the tile until YouTube names it. Each song's details
  * are asked with the mix named; what they bring from that song on is put at the end where not queued yet, the
- * playlist given it and YouTube's name, its views told (onInfo) */
+ * playlist given it and YouTube's name, its views told (onInfo). A song's own mix (video a song's tile, not a Mix's) is
+ * named Up next, as YouTube heads it */
 export function mixQueue(video: Video, mix: string): ListQueue {
     var q = new ListQueue([video.id], video.id);
+    q.own = video.labelIcon !== 'mix';
     var listeners: (() => void)[] = [];
     var list: PlaylistInfo = {
-        title: video.title, count: 0, videos: [video], id: mix,
+        title: q.own ? tr('Up next') : video.title, count: 0, videos: [video], id: mix, unnumbered: q.own,
         listen: function (fn: () => void): () => void {
             listeners.push(fn);
             return function () {
@@ -111,7 +126,7 @@ export function mixQueue(video: Video, mix: string): ListQueue {
             seen[v.id] = true;
             return unseen;
         });
-        var name = found.title || list.title;
+        var name = !q.own && found.title || list.title;
         if (!fresh.length && !first && name === list.title) {
             return;
         }

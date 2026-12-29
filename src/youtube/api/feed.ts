@@ -81,7 +81,8 @@ export interface Video {
     list?: string[];
     repeat?: boolean;
     /** A Mix tile's list (its id, "RD…"): played, the mix's songs are its queue, each song's details asked with the
-     * list and bringing the twenty from it (player/list-queue.ts mixQueue) */
+     * list and bringing the twenty from it (player/list-queue.ts mixQueue). Or a song's own mix (songMix): what plays
+     * after it with Autoplay on, as in YouTube's app */
     mix?: string;
     /** Played from a playlist's page: the playlist (the player shows it: player/list-panel.ts, the watch page's row) */
     playlist?: PlaylistInfo;
@@ -106,6 +107,8 @@ export interface PlaylistInfo {
     videos: Video[];
     /** Its id ('' not known) */
     id?: string;
+    /** A song's own mix (player/list-queue.ts mixQueue): no place said, its heading alone */
+    unnumbered?: boolean;
     /** A list whose videos come without titles (a phone's queue: api/cast-list.ts): asks for the titles around video
      * id and puts them in (from: what asks instead, called only if they were not asked for yet); resolves true when
      * the videos changed (a new array) */
@@ -598,7 +601,8 @@ export function largestThumbnail(id: string): string {
     return 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg';
 }
 
-/** Where video id is in a playlist, as "3 / 100" (its place alone when the count is not said; '' not in it) */
+/** Where video id is in a playlist, as "3 / 100" (its place alone when the count is not said; '' not in it, or
+ * unnumbered) */
 export function placeIn(list: PlaylistInfo, id: string): string {
     var at = -1;
     for (var i = 0; i < list.videos.length && at < 0; i++) {
@@ -606,7 +610,7 @@ export function placeIn(list: PlaylistInfo, id: string): string {
             at = i;
         }
     }
-    return at < 0 ? '' : list.count ? at + 1 + ' / ' + list.count : String(at + 1);
+    return at < 0 || list.unnumbered ? '' : list.count ? at + 1 + ' / ' + list.count : String(at + 1);
 }
 
 /** The picture to use when thumbnail(id) is missing (some videos lack the 640 px one; '' none) */
@@ -1049,6 +1053,13 @@ function tileVideo(key: string, x: any): Video | null {
     }
 }
 
+/** A song's own mix ('' not a song): "RD" and the song's id, which YouTube names on the tiles of songs alone, on every
+ * screen and among the related videos (seen 2026-12-29) */
+function songMix(id: string, watch: any): string {
+    var mix = 'RD' + id;
+    return get(watch, 'playlistId') === mix ? mix : '';
+}
+
 /** Parses a tileRenderer (Subscriptions, Home, Library, pages) */
 function fromTile(tile: any): Video | null {
     var header = get(tile, 'header', 'tileHeaderRenderer');
@@ -1171,7 +1182,13 @@ function fromTile(tile: any): Video | null {
     if (watched) {
         video.progress = watched / 100;
     }
-    var start = +get(tile, 'onSelectCommand', 'watchEndpoint', 'startTimeSeconds');
+    // (in some rows, as Home's new music, one of a commandExecutorCommand's commands)
+    var watch = first(tile.onSelectCommand, 'watchEndpoint');
+    var mix = songMix(id, watch);
+    if (mix) {
+        video.mix = mix;
+    }
+    var start = +get(watch, 'startTimeSeconds');
     if (start > 0) {
         video.start = start;
     }
@@ -1275,6 +1292,8 @@ function fromLockup(lockup: any): Video | null {
         }
         // The mix's own picture, not its first video's
         found.image = picture(get(thumb, 'image'));
+    } else if (songMix(found.id, watch)) {
+        found.mix = songMix(found.id, watch);
     }
     if (press) {
         found.menu = menuOf(press);
