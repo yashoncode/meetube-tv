@@ -22,18 +22,31 @@ final class Effects {
     static final int BASS_BOOST = -2;
     /** Spatial sound's amounts: Off, Light, Wide */
     private static final float[] AMOUNTS = { 0f, 0.5f, 1f };
+    /** Night mode's choices: Off, Low, Medium, High, the most a quiet sound is lifted, in dB */
+    private static final float[] NIGHTS = { 0f, 6f, 10f, 15f };
 
     /** What is wanted (read on the audio thread too) */
     private volatile int wanted = OFF;
     private volatile float amount = 0f;
     private volatile float gain = 1f;
+    private volatile float night = 0f;
     private Equalizer equalizer;
     private int session;
 
-    void choose(int equalizerChoice, int spatialChoice, int boostPercent) {
+    void choose(int equalizerChoice, int spatialChoice, int boostPercent, int nightChoice) {
         wanted = equalizerChoice;
         gain = Math.max(100, Math.min(300, boostPercent)) / 100f;
         amount = AMOUNTS[Math.max(0, Math.min(AMOUNTS.length - 1, spatialChoice))];
+        night = NIGHTS[Math.max(0, Math.min(NIGHTS.length - 1, nightChoice))];
+    }
+
+    /** Night mode's gain for a sound of this power (1: full scale; Boost's follows the peaks, ~10 dB over talk's average),
+     * most dB at the most: none from -5 dB up (a loud scene stays as it is), half at -15 dB (a film's talk), all of it
+     * from -25 dB down, none again from -65 dB down (hiss is not raised) */
+    static float lift(float power, float most) {
+        double db = 10 * Math.log10(Math.max(power, 1e-9f));
+        double part = Math.min(1, Math.min((-5 - db) / 20, (db + 65) / 15));
+        return part <= 0 ? 1f : (float) Math.pow(10, most * part / 20);
     }
 
     /** The player's audio session is another one (or the first): the equalizer goes onto it */
@@ -143,7 +156,9 @@ final class Effects {
 
     /** The volume boost (issue #59): every sample made louder, the loud peaks dipped in level so nothing clips (as
      * Spatial's): quiet talk gets the whole of it, a loud song little. A change glides in over ~50 ms. Any number of
-     * channels, 16-bit; anything else passes by untouched (inactive). MeeTune has the same: MusicBoost.kt */
+     * channels, 16-bit; anything else passes by untouched (inactive). MeeTune has the same: MusicBoost.kt.
+     * Night mode (meetube-tv issue #84) is here too, before the limit: quiet sound lifted by its level (lift), which
+     * rises in ~5 ms and falls in ~400 ms, so the pauses between words do not pump */
     private final class Boost extends BaseAudioProcessor {
         private float now = 1f;
         private float glide;
@@ -152,6 +167,14 @@ final class Effects {
         private int holdFrames;
         private float release;
         private float[] frame = new float[2];
+        /** Night mode: the sound's power, how fast it follows, and the lift now and wanted (worked out each 64 frames) */
+        private float power;
+        private float rise;
+        private float fall;
+        private float lifted = 1f;
+        private float lift = 1f;
+        private float liftGlide;
+        private int count;
 
         @Override
         protected AudioFormat onConfigure(AudioFormat format) {
@@ -161,6 +184,12 @@ final class Effects {
         @Override
         protected void onFlush() {
             int rate = inputAudioFormat.sampleRate;
+            rise = 1f - (float) Math.exp(-1.0 / (0.005 * rate));
+            fall = 1f - (float) Math.exp(-1.0 / (0.4 * rate));
+            liftGlide = 1f - (float) Math.exp(-1.0 / (0.01 * rate));
+            power = 0f;
+            lifted = lift = 1f;
+            count = 0;
             glide = 1f - (float) Math.exp(-1.0 / (0.05 * rate));
             release = 1f - (float) Math.exp(-1.0 / (0.15 * rate));
             holdFrames = Math.round(0.03f * rate);
@@ -179,8 +208,10 @@ final class Effects {
             }
             ByteBuffer output = replaceOutputBuffer(size);
             float goal = gain;
-            if (goal == 1f && Math.abs(now - 1f) < 1e-3f) {
+            float most = night;
+            if (goal == 1f && Math.abs(now - 1f) < 1e-3f && most == 0f && Math.abs(lifted - 1f) < 1e-3f) {
                 now = 1f;
+                lifted = 1f;
                 output.put(input);
                 output.flip();
                 return;
@@ -190,10 +221,17 @@ final class Effects {
                 now += (goal - now) * glide;
                 float peak = 0f;
                 for (int c = 0; c < channels; c++) {
-                    frame[c] = input.getShort() / 32768f * now;
+                    frame[c] = input.getShort() / 32768f;
                     peak = Math.max(peak, Math.abs(frame[c]));
                 }
-                peak *= limit;
+                float square = peak * peak;
+                power += (square - power) * (square > power ? rise : fall);
+                if (count++ % 64 == 0) {
+                    lift = most == 0f ? 1f : lift(power, most);
+                }
+                lifted += (lift - lifted) * liftGlide;
+                float loud = now * lifted;
+                peak *= loud * limit;
                 if (peak > 0.95f) {
                     limit *= 0.95f / peak;
                     hold = holdFrames;
@@ -203,7 +241,7 @@ final class Effects {
                     limit += (1f - limit) * release;
                 }
                 for (int c = 0; c < channels; c++) {
-                    output.putShort((short) Math.round(Math.max(-1f, Math.min(1f, frame[c] * limit)) * 32767f));
+                    output.putShort((short) Math.round(Math.max(-1f, Math.min(1f, frame[c] * loud * limit)) * 32767f));
                 }
             }
             output.flip();

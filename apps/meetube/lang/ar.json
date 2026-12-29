@@ -1515,5 +1515,12 @@
   "Compact sidebar": "شريط جانبي مصغّر",
   "How the sidebar shows beside the screens": "كيف يظهر الشريط الجانبي بجانب الشاشات",
   "a small button with the screen's name; the sidebar opens over the screen": "زر صغير باسم الشاشة، ويُفتح الشريط الجانبي فوق الشاشة",
-  "the sidebar's icons stay beside the screens": "تبقى أيقونات الشريط الجانبي بجانب الشاشات"
+  "the sidebar's icons stay beside the screens": "تبقى أيقونات الشريط الجانبي بجانب الشاشات",
+  "Night mode": "الوضع الليلي",
+  "Makes speech and quiet sounds louder while loud scenes stay as they are, so the volume can stay low": "يرفع الكلام والأصوات الهادئة وتبقى المشاهد الصاخبة كما هي، فيمكن إبقاء مستوى الصوت منخفضًا",
+  "Low": "منخفض",
+  "High": "مرتفع",
+  "quiet sounds a little louder": "الأصوات الهادئة أعلى قليلًا",
+  "quiet sounds clearly louder": "الأصوات الهادئة أعلى بوضوح",
+  "quiet sounds much louder": "الأصوات الهادئة أعلى بكثير"
 }

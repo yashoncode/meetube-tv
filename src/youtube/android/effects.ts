@@ -7,7 +7,7 @@ import { android, nativeLayer } from '../core/platform.js';
 import { prefs } from '../api/prefs.js';
 
 interface EffectsShell {
-    effects?(equalizer: number, spatial: number, boost: number): void;
+    effects?(equalizer: number, spatial: number, boost: number, night: number): void;
     buffer?(size: number): void;
     presets?(): string;
 }
@@ -30,7 +30,7 @@ export function effectsWork(): boolean {
 export function applyEffects(): void {
     var s = shell();
     if (s && typeof s.effects === 'function') {
-        s.effects(prefs().equalizer, prefs().spatial, prefs().volumeBoost);
+        s.effects(prefs().equalizer, prefs().spatial, prefs().volumeBoost, prefs().nightMode);
     }
 }
 

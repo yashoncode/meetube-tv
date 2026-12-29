@@ -1534,5 +1534,12 @@
   "Compact sidebar": "Kompaktowy pasek boczny",
   "How the sidebar shows beside the screens": "Jak pasek boczny wygląda obok ekranów",
   "a small button with the screen's name; the sidebar opens over the screen": "mały przycisk z nazwą ekranu; pasek boczny otwiera się nad ekranem",
-  "the sidebar's icons stay beside the screens": "ikony paska bocznego zostają obok ekranów"
+  "the sidebar's icons stay beside the screens": "ikony paska bocznego zostają obok ekranów",
+  "Night mode": "Tryb nocny",
+  "Makes speech and quiet sounds louder while loud scenes stay as they are, so the volume can stay low": "Podgłaśnia mowę i ciche dźwięki, a głośne sceny zostawia bez zmian, więc głośność może pozostać niska",
+  "Low": "Niski",
+  "High": "Wysoki",
+  "quiet sounds a little louder": "ciche dźwięki trochę głośniejsze",
+  "quiet sounds clearly louder": "ciche dźwięki wyraźnie głośniejsze",
+  "quiet sounds much louder": "ciche dźwięki dużo głośniejsze"
 }

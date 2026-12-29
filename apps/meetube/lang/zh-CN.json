@@ -1510,5 +1510,12 @@
   "Compact sidebar": "紧凑侧边栏",
   "How the sidebar shows beside the screens": "侧边栏在界面旁的显示方式",
   "a small button with the screen's name; the sidebar opens over the screen": "带有界面名称的小按钮，侧边栏在界面上方展开",
-  "the sidebar's icons stay beside the screens": "侧边栏图标始终显示在界面旁"
+  "the sidebar's icons stay beside the screens": "侧边栏图标始终显示在界面旁",
+  "Night mode": "夜间模式",
+  "Makes speech and quiet sounds louder while loud scenes stay as they are, so the volume can stay low": "提高人声和轻微声音的音量，响亮场景保持不变，音量可以调低",
+  "Low": "低",
+  "High": "高",
+  "quiet sounds a little louder": "轻微声音稍响",
+  "quiet sounds clearly louder": "轻微声音明显更响",
+  "quiet sounds much louder": "轻微声音响很多"
 }

@@ -1637,5 +1637,12 @@
   "Yandex voice-over: Yandex could not translate this video": "Яндекс-озвучка: Яндекс не смог перевести это видео",
   "Yandex voice-over: Yandex took too long, try again later": "Яндекс-озвучка: Яндекс не успел, попробуйте позже",
   "Yandex's lively voices, more like the speakers' own; for some languages only, and only with a Yandex account": "Живые голоса Яндекса, ближе к голосам говорящих; только для некоторых языков и только с аккаунтом Яндекса",
-  "Yandex's subtitles in the language it speaks, shown as the translation starts (also a choice of the player's Subtitles)": "Субтитры Яндекса на языке перевода, показываются при запуске перевода (их можно выбрать и в субтитрах плеера)"
+  "Yandex's subtitles in the language it speaks, shown as the translation starts (also a choice of the player's Subtitles)": "Субтитры Яндекса на языке перевода, показываются при запуске перевода (их можно выбрать и в субтитрах плеера)",
+  "Night mode": "Ночной режим",
+  "Makes speech and quiet sounds louder while loud scenes stay as they are, so the volume can stay low": "Делает речь и тихие звуки громче, а громкие сцены оставляет как есть, поэтому громкость можно держать низкой",
+  "Low": "Низкий",
+  "High": "Высокий",
+  "quiet sounds a little louder": "тихие звуки немного громче",
+  "quiet sounds clearly louder": "тихие звуки заметно громче",
+  "quiet sounds much louder": "тихие звуки намного громче"
 }

@@ -1415,5 +1415,12 @@
   "This video can't be downloaded": "無法下載這部影片",
   "Nothing downloaded yet. Hold OK on a video and choose Download.": "還沒有下載任何內容。在影片上長按 OK 鍵，然後選擇「下載」。",
   "Download quality": "下載畫質",
-  "The quality videos are downloaded in. A higher one takes more space on the TV.": "下載影片時使用的畫質。畫質越高，佔用的電視空間越多。"
+  "The quality videos are downloaded in. A higher one takes more space on the TV.": "下載影片時使用的畫質。畫質越高，佔用的電視空間越多。",
+  "Night mode": "夜間模式",
+  "Makes speech and quiet sounds louder while loud scenes stay as they are, so the volume can stay low": "提高人聲和細微聲音的音量，響亮場景保持不變，音量可以調低",
+  "Low": "低",
+  "High": "高",
+  "quiet sounds a little louder": "細微聲音稍響",
+  "quiet sounds clearly louder": "細微聲音明顯更響",
+  "quiet sounds much louder": "細微聲音響很多"
 }

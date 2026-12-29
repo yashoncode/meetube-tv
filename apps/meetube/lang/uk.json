@@ -1571,5 +1571,12 @@
   "Compact sidebar": "Компактна бічна панель",
   "How the sidebar shows beside the screens": "Як бічна панель виглядає поруч з екранами",
   "a small button with the screen's name; the sidebar opens over the screen": "маленька кнопка з назвою екрана; панель відкривається поверх екрана",
-  "the sidebar's icons stay beside the screens": "значки бічної панелі лишаються поруч з екранами"
+  "the sidebar's icons stay beside the screens": "значки бічної панелі лишаються поруч з екранами",
+  "Night mode": "Нічний режим",
+  "Makes speech and quiet sounds louder while loud scenes stay as they are, so the volume can stay low": "Робить мовлення й тихі звуки гучнішими, а гучні сцени лишає як є, тож гучність можна тримати низькою",
+  "Low": "Низький",
+  "High": "Високий",
+  "quiet sounds a little louder": "тихі звуки трохи гучніші",
+  "quiet sounds clearly louder": "тихі звуки помітно гучніші",
+  "quiet sounds much louder": "тихі звуки значно гучніші"
 }

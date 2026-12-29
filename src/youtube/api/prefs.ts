@@ -89,6 +89,7 @@
 // (Android 12 on), 'on' always, 'off' never.
 // bufferSize: how much Android's player loads ahead (Loading.java; issue #57): 0 small, 1 medium, 2 large, 3 extra large.
 // volumeBoost: videos louder than they are (%, one of BOOSTS; 100 none), without clipping (Effects.java; issue #59).
+// nightMode: quiet sound lifted, loud sound as it is (Effects.java; issue #84): 0 off, 1 low, 2 medium, 3 high.
 // osdText: how solid the player's info bar's small lines are, in % white (Settings › Screens › Info bar text, player/osd.ts):
 // one of OSD_TEXTS.
 // homeContinue, homeNext, homeLater, homeNew: MeeTube's cards on the TV's home screen on Android (Settings › Screens ›
@@ -171,6 +172,7 @@ export interface Prefs {
     /** Spatial sound: 0 off, 1 light, 2 wide */
     spatial: number;
     volumeBoost: number;
+    nightMode: number;
     bufferSize: number;
     frameRate: 'tv' | 'on' | 'off';
     backTwice: boolean;
@@ -638,7 +640,7 @@ export var HIGHEST = 4320;
  * version check (the app on this TV, not a person), and the country the TV is in. Every other setting is each account's own (and the guest's): the
  * look, the player, the language, the shortcuts... (settings made by one user stay that user's: someone else who signs
  * in has their own) */
-var SHARED: { [name: string]: boolean } = { homeIcon: true, homeName: true, homeColor: true, versionCheck: true, equalizer: true, spatial: true, volumeBoost: true, bufferSize: true, frameRate: true, pip: true, backgroundAudio: true, country: true };
+var SHARED: { [name: string]: boolean } = { homeIcon: true, homeName: true, homeColor: true, versionCheck: true, equalizer: true, spatial: true, volumeBoost: true, nightMode: true, bufferSize: true, frameRate: true, pip: true, backgroundAudio: true, country: true };
 
 /** The TV's store: the shared settings, and every setting from before they were each account's, until an account
  * takes them (ownerIs) */
@@ -712,7 +714,7 @@ export var PLAYER_BUTTONS = ['channel', 'description', 'subscribe', 'previous', 
  * here alone: api/aislist.ts reportName falls back to it, Settings shows it from there */
 export var AI_NAME = 'anonymous-meetube-user';
 
-var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, fps30: false, downloadQuality: 1080, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, volumeBoost: 150, bufferSize: 1, frameRate: 'tv', backTwice: false, watchButtons: PLAYER_BUTTONS, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: 'off', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', country: '', captionStyle: 'words', captionSize: 100, captionText: '', captionBack: '', captionLine: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
+var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, fps30: false, downloadQuality: 1080, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, volumeBoost: 150, nightMode: 0, bufferSize: 1, frameRate: 'tv', backTwice: false, watchButtons: PLAYER_BUTTONS, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: 'off', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', country: '', captionStyle: 'words', captionSize: 100, captionText: '', captionBack: '', captionLine: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
     listLayout: 'stage', listPreview: 'sound', listAutoplay: true, listNumbers: 'charts', listDetails: true, listButtons: ['play', 'shuffle', 'repeat', 'save', 'shortcut'],
     listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'right', videoClockBar: true, videoClockEnds: false, barTime: 'length', osdText: 100, homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
     homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], cleanPicture: false, compactSidebar: false, controlsHide: 5, slides: true, longTitles: '', tileViews: 'icon', chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', plainGlass: false, cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
@@ -885,6 +887,9 @@ export function prefs(): Prefs {
     }
     if (BOOSTS.indexOf(stored.volumeBoost as number) < 0) {
         delete stored.volumeBoost;
+    }
+    if ([0, 1, 2, 3].indexOf(stored.nightMode as number) < 0) {
+        delete stored.nightMode;
     }
     if ([0, 1, 2, 3].indexOf(stored.bufferSize as number) < 0) {
         delete stored.bufferSize;

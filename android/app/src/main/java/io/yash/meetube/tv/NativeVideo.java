@@ -1428,11 +1428,11 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             Loading.size(size);
         }
 
-        /** The equalizer (Effects: -1 off, -2 Bass boost, 0.. the TV's presets), spatial sound (0 off, 1 light, 2 wide) and
-         * the volume boost (%: 100 none) */
+        /** The equalizer (Effects: -1 off, -2 Bass boost, 0.. the TV's presets), spatial sound (0 off, 1 light, 2 wide),
+         * the volume boost (%: 100 none) and night mode (0 off, 1 low, 2 medium, 3 high) */
         @JavascriptInterface
-        public void effects(int equalizer, int spatial, int boost) {
-            effects.choose(equalizer, spatial, boost);
+        public void effects(int equalizer, int spatial, int boost, int night) {
+            effects.choose(equalizer, spatial, boost, night);
             new Thread(effects::apply, "meetube-effects").start();
         }
 

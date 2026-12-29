@@ -6467,6 +6467,7 @@ export class OwnPlayer {
                 opens(tr('Equalizer'), equalizerName(prefs().equalizer), function () { return effectLines('equalizer'); });
                 opens(tr('Spatial sound'), spatialName(prefs().spatial), function () { return effectLines('spatial'); });
                 opens(tr('Volume boost'), boostName(prefs().volumeBoost), function () { return effectLines('volumeBoost'); });
+                opens(tr('Night mode'), nightName(prefs().nightMode), function () { return effectLines('nightMode'); });
             }
             if (pipWorks()) {
                 lines.push({ label: tr('Picture in picture'), under: tr('A small window over the screen'), action: function () { enterPip(); } });
@@ -8648,11 +8649,16 @@ function boostName(n: number): string {
     return n === 100 ? tr('Off') : n + ' %';
 }
 
-/** The player's panel for the equalizer, spatial sound or the volume boost: the choice is kept in Settings and heard at
+/** Night mode's choice by name */
+function nightName(n: number): string {
+    return [tr('Off'), tr('Low'), tr('Medium'), tr('High')][n] || tr('Off');
+}
+
+/** The player's panel for the equalizer, spatial sound, the volume boost or night mode: the choice is kept in Settings and heard at
  * once */
-function effectLines(which: 'equalizer' | 'spatial' | 'volumeBoost'): PanelLine[] {
-    var name = which === 'spatial' ? spatialName : which === 'volumeBoost' ? boostName : equalizerName;
-    var choices: number[] = which === 'spatial' ? [0, 1, 2] : which === 'volumeBoost' ? BOOSTS : [EQ_OFF, EQ_BASS_BOOST].concat(equalizerPresets().map(function (name, i) { return i; }));
+function effectLines(which: 'equalizer' | 'spatial' | 'volumeBoost' | 'nightMode'): PanelLine[] {
+    var name = which === 'spatial' ? spatialName : which === 'volumeBoost' ? boostName : which === 'nightMode' ? nightName : equalizerName;
+    var choices: number[] = which === 'spatial' ? [0, 1, 2] : which === 'volumeBoost' ? BOOSTS : which === 'nightMode' ? [0, 1, 2, 3] : [EQ_OFF, EQ_BASS_BOOST].concat(equalizerPresets().map(function (name, i) { return i; }));
     return choices.map(function (value) {
         return { label: name(value), chosen: prefs()[which] === value, back: true, action: function () {
             setPref(which, value);

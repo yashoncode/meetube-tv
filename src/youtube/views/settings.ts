@@ -275,6 +275,12 @@ function soundEffects(): Setting[] {
         pref(tr('Volume boost'), tr('Makes videos louder than they are, without distortion'), pic('clear_search_history'), 'volumeBoost', BOOSTS.map(function (b) {
             return b === 100 ? { value: b, name: tr('Off'), note: tr('as loud as the video is') } : { value: b, name: b + ' %', note: '' };
         }), applyEffects),
+        pref(tr('Night mode'), tr('Makes speech and quiet sounds louder while loud scenes stay as they are, so the volume can stay low'), pic('clear_search_history'), 'nightMode', [
+            { value: 0, name: tr('Off'), note: '' },
+            { value: 1, name: tr('Low'), note: tr('quiet sounds a little louder') },
+            { value: 2, name: tr('Medium'), note: tr('quiet sounds clearly louder') },
+            { value: 3, name: tr('High'), note: tr('quiet sounds much louder') }
+        ], applyEffects),
         pref(tr('Buffer size'), tr('How much of a video is loaded ahead. A larger one helps where 4K videos stop to load'), pic('clear_search_history'), 'bufferSize', [
             { value: 0, name: tr('Small'), note: tr('about {1} seconds ahead, the least memory', 20) },
             { value: 1, name: tr('Medium'), note: tr('about {1} seconds ahead', 30) },
