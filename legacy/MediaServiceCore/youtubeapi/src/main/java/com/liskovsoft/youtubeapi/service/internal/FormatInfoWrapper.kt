@@ -152,6 +152,9 @@ internal object FormatInfoWrapper {
             val result = getProvider(nextClient)(nextClient.first, videoId, clickTrackingParams)
 
             if (result != null && infoTester(result)) {
+                // The next switch goes on from the client that answered, not back to it
+                if (persist && mNextClient != null)
+                    mNextClient = nextClient
                 if (persist)
                     persistRecentClient(nextClient, result)
                 return result

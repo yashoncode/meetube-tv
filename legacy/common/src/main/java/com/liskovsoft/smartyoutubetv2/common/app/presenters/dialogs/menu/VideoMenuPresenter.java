@@ -412,6 +412,9 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                                     );
                                 }
                                 mDialogPresenter.showDialog(reasons.getTitle());
+                            } else if (!skipReasons) {
+                                // No reasons to choose from: it's marked already
+                                removeSuggestedItemAndClose();
                             }
                         },
                         error -> Log.e(TAG, "Mark as 'not interested' error: %s", error.getMessage())
