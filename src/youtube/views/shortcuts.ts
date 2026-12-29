@@ -156,6 +156,7 @@ function catalog(sections: Section[]): Entry[] {
         player('subtitles', tr('Subtitles on/off'), tr('Subtitles in the language you chose last, or off.')),
         player('subtitleNext', tr('Next subtitle language'), tr('Steps through the video\'s subtitles, then off.')),
         player('audio', tr('Next audio track'), tr('Steps through the dubbed languages, where a video has them.')),
+        player('translate', tr('Yandex voice-over on/off'), tr('Yandex translates the video and speaks it over its sound (Settings › Add-ons › Yandex voice-over).')),
         player('faster', tr('Faster'), tr('Speeds up a step (1.25, 1.5, 2…).')),
         player('slower', tr('Slower'), tr('Slows down a step.')),
         player('normal', tr('Normal speed'), tr('Back to normal speed.')),

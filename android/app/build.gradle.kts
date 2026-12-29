@@ -54,6 +54,9 @@ android {
         // Search's microphone: the device's language
         buildConfigField("String", "SPEECH_LANGUAGE", quoted(""))
         buildConfigField("String", "SPEECH_PROMPT", quoted("Say what you are looking for"))
+        // Yandex's sign-in for lively voices (YandexAccount): the voice-over-translation extension's app there (a
+        // public one, PKCE); -PyandexClientId names another
+        buildConfigField("String", "YANDEX_CLIENT_ID", quoted(project.findProperty("yandexClientId") as String? ?: "1666fbe22f3749c581002a4f97b2592d"))
     }
 
     buildFeatures {

@@ -432,6 +432,12 @@
 .by-langs-none { position: absolute; left: 0; top: 0; }
 .by-langs .bd-keyboard { margin: 0; }
 .bd-key--gap { visibility: hidden; }
+/* Settings › Add-ons › Yandex voice-over › Yandex account (views/yandex-page.ts): the steps, the key under them */
+.by-yandex-steps, .by-yandex-said { position: absolute; }
+.by-yandex-steps { left: 104px; top: 120px; width: 1076px; }
+.by-yandex .by-yandex-keys { left: 104px; top: 276px; }
+.by-yandex .bd-key[data-side] { width: auto; padding: 0 20px; white-space: nowrap; }
+.by-yandex-said { left: 104px; top: 640px; width: 1076px; }
 
 /* A channel's page (views/channel.ts): its banner behind, its header, its rows under it */
 .by-channel { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: hidden; }

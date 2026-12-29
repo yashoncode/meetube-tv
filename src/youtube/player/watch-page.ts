@@ -84,6 +84,10 @@ export interface WatchActions {
     chat(): void;
     /** Whether the chat is on (null: no live chat here, its button away) */
     chatState(): boolean | null;
+    /** Yandex's voice-over on or off (its button beside the subtitles'), and whether it is on (null: not offered for
+     * this video, its button away) */
+    voice(): void;
+    voiceState(): boolean | null;
     /** Sets the player's volume (0-100, with sound) */
     volume(level: number): void;
     /** The sound's settings for the video playing (the Sound panel's lines) */
@@ -164,6 +168,7 @@ export class WatchPage {
     private subscribeButton: HTMLElement;
     private playButton: HTMLElement;
     private subtitlesButton: HTMLElement;
+    private voiceButton: HTMLElement;
     private likeButton: HTMLElement;
     private dislikeButton: HTMLElement;
     /** The counts in a small note under the like and dislike buttons (each kept inside its button: an icon drawn anew
@@ -289,6 +294,7 @@ export class WatchPage {
         this.subscribeButton = h('div', 'by-watch-button by-watch-pill');
         this.playButton = icon('play', 'by-watch-button by-watch-play');
         this.subtitlesButton = icon('subtitles', 'by-watch-button by-watch-icon');
+        this.voiceButton = icon('translate', 'by-watch-button by-watch-icon');
         this.likeButton = icon('like', 'by-watch-button by-watch-icon');
         this.dislikeButton = icon('dislike', 'by-watch-button by-watch-icon');
         this.saveButton = icon('save', 'by-watch-button by-watch-icon');
@@ -372,6 +378,9 @@ export class WatchPage {
         add(group, this.saveButton, function () { self.savePanel(); }, kept('save', function () { return !!self.info; }));
         add(group, this.chatButton, function () { self.actions.chat(); self.drawChat(); },
             kept('chat', function () { return !!(self.info && self.info.chat); }));
+        // (Yandex's voice-over: where Settings has it, for a video it is made for)
+        add(group, this.voiceButton, function () { self.actions.voice(); self.drawVoice(); },
+            kept('voice', function () { return self.actions.voiceState() !== null; }));
         // Last in the group, as on YouTube
         add(group, this.subtitlesButton, function () { self.actions.subtitles(); }, kept('subtitles'));
         right.appendChild(group);
@@ -578,6 +587,7 @@ export class WatchPage {
         this.drawRows();
         this.drawButtons();
         this.drawChat();
+        this.drawVoice();
         this.drawAccount();
     }
 
@@ -772,6 +782,11 @@ export class WatchPage {
         toggleClass(this.subtitlesButton, 'by-watch-button--on', on);
     }
 
+    /** Marks Yandex's voice-over button on or off, as it is now */
+    drawVoice(): void {
+        toggleClass(this.voiceButton, 'by-watch-button--on', this.actions.voiceState() === true);
+    }
+
     /** Marks the chat (danmaku) button on or off, as the player's chat is now */
     drawChat(): void {
         toggleClass(this.chatButton, 'by-watch-button--on', prefs().liveChat);
@@ -805,6 +820,7 @@ export class WatchPage {
         this.drawAccount();
         this.drawMeta();
         this.drawChat();
+        this.drawVoice();
         this.drawButtons();
         this.askDislikes();
         this.arm();

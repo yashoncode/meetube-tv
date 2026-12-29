@@ -201,8 +201,23 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     /** When the player is to be made (uptime ms; 0: asked for already) */
     private long makeAt;
 
+    /** The layer of the app's window (null: none yet, or gone), for the voice-over's clock (Voice) */
+    private static volatile NativeVideo current;
+
+    /** The video loaded's clock, for the voice-over to follow (on the app's thread): position (ms), plays (1), rate
+     * (x1000); null where no video is loaded here (the web view's player plays, or nothing), or a live stream */
+    static long[] voiceClock() {
+        NativeVideo v = current;
+        ExoPlayer p = v != null ? v.player : null;
+        if (p == null || v.load == 0 || v.hls || v.live != null) {
+            return null;
+        }
+        return new long[] { p.getCurrentPosition(), p.isPlaying() ? 1 : 0, Math.round(p.getPlaybackParameters().speed * 1000) };
+    }
+
     @Override
     public void attach(WebView web) {
+        current = this;
         this.web = web;
         // As the page's own requests name the app (YouTube serves a client by it)
         agent = web.getSettings().getUserAgentString();
@@ -323,6 +338,9 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     @Override
     public synchronized void destroy() {
         gone = true;
+        if (current == this) {
+            current = null;
+        }
         // (a call of the page's that comes after this, the web view not yet destroyed, finds no load: halt and
         // every call for the video loaded leave the released player alone; a load is not begun: begin)
         load = 0;

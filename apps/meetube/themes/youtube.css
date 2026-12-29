@@ -498,6 +498,11 @@ html, body { background: #0f0f0f; }
    the keys in their own case (an address's path may need either), the field on one line */
 .by-address .bd-key { text-transform: none; }
 .by-address .by-langs-field { white-space: nowrap; overflow: hidden; }
+/* The Yandex sign-in (views/yandex-page.ts) */
+.by-yandex-steps { font-size: 22px; line-height: 30px; color: #f1f1f1; }
+.by-yandex-step { margin-top: 10px; font-size: 20px; line-height: 28px; color: #aaa; }
+.by-yandex-step--first { margin-top: 0; }
+.by-yandex-said { font-size: 18px; line-height: 26px; color: #aaa; }
 
 /* Home's search bar, as YouTube's over its rows, which go up under it (a magnifier in it, as there is no microphone) */
 .by-feed-top { height: 104px; background: #0f0f0f; }

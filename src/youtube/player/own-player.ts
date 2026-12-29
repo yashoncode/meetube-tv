@@ -29,7 +29,8 @@ import { load, save } from '../core/store.js';
 import { minuteOf } from '../core/time.js';
 import { VideoClock } from './video-clock.js';
 import { endOf, PlayerOsd, timeText } from './osd.js';
-import { SubtitleView } from './subtitles.js';
+import { Cue, SubtitleTrack, SubtitleView } from './subtitles.js';
+import { VoiceOver } from './voice-over.js';
 import { cannotPlayText, PROBLEM, skipEdge, toast, toastOff } from '../ui/toast.js';
 import { onScreen, screenIsOff, screenOff } from '../ui/screen-off.js';
 import { knownAvatar } from '../api/avatars.js';
@@ -38,7 +39,7 @@ import { anotherKeySystem, keySystemFailed, keySystemOf } from '../api/key-syste
 import { dearrowOn, dearrowPicture, dearrowTitle, dearrowWait } from '../api/dearrow.js';
 import { DOT, Ended, Page, PlaylistInfo, thumbnail, thumbnailFallback, Video } from '../api/feed.js';
 import { LeftAt } from '../api/home-cards.js';
-import { BOOSTS, CAPTION_SIZES, ChoiceSetting, HIGHEST, Prefs, prefs, readAhead, setNames, setPref } from '../api/prefs.js';
+import { BOOSTS, CAPTION_SIZES, ChoiceSetting, HIGHEST, Prefs, prefs, readAhead, setNames, setPref, VOICE_LANGUAGES } from '../api/prefs.js';
 import { captionsFor, channelCaptions, chooseCaptions } from '../api/channel-captions.js';
 import { ownSubtitles } from '../api/languages.js';
 import { chooseSpeed, keepsSpeeds, keptAs, keptSpeed, nearestSpeed, nextQuarter, readKeptSpeeds, speedName, SPEEDS, storeSpeeds } from '../api/speeds.js';
@@ -594,6 +595,12 @@ export class OwnPlayer {
     private paidTimer = 0;
     private aiChip: HTMLElement;
     private aiTimer = 0;
+    /** Yandex's voice-over (voice-over.ts), its chip beside those, the share of the volume the video's own sound has
+     * while it speaks (1: all), and its subtitles as one more choice (null: none come yet) */
+    private voiceOver: VoiceOver;
+    private duck = 1;
+    private voiceCaption: Caption | null = null;
+    private voiceCues: Cue[] = [];
     private stats: StatsBox;
     /** The loading sign filling up: the channel's picture (round), and the logo (Your logo: its own shape, as the app's
      * screens' sign; made the first time it shows); filling: the one this start shows */
@@ -996,6 +1003,20 @@ export class OwnPlayer {
         var notices = this.el.appendChild(h('div', 'by-paid-row')) as HTMLElement;
         this.paidChip = notices.appendChild(noticeChip('paid')) as HTMLElement;
         this.aiChip = notices.appendChild(noticeChip('info')) as HTMLElement;
+        this.voiceOver = new VoiceOver(notices.appendChild(noticeChip('translate')) as HTMLElement, {
+            duck: function (share) {
+                self.duck = share;
+                if (!self.peek) {
+                    self.video.volume = self.volume * self.duck;
+                }
+            },
+            cues: function (cues) { self.voiceSubtitles(cues); },
+            drawn: function () {
+                if (self.watchPage) {
+                    self.watchPage.drawVoice();
+                }
+            }
+        });
         this.clock = new VideoClock(this.el, function () { return self.endsAt(); });
         this.stats = new StatsBox(this.el, this.video, function () {
             var audio = self.audioFormat();
@@ -1149,8 +1170,11 @@ export class OwnPlayer {
                     self.evenLast = -1;
                 }
                 self.armSubtitle(false);
+                self.voiceTime(true);
             });
         });
+        // (Yandex's voice-over follows the video's clock: told the shell, which follows Android's own player by itself)
+        this.video.addEventListener('timeupdate', function () { self.voiceTime(false); });
         // The bar's time at the new rate: a paused video has no time update to tell it (webOS: a new pace starts its
         // video anew, which does)
         this.video.addEventListener('ratechange', function () { self.timeAnew(); });
@@ -1211,6 +1235,8 @@ export class OwnPlayer {
                 var info = self.watch.details;
                 return self.streams && self.streams.live && info && info.chat ? prefs().liveChat : null;
             },
+            voice: function () { self.flipVoice(); },
+            voiceState: function () { return self.voiceOver.offered(self.isLive()) ? self.voiceOver.on() : null; },
             volume: function (level: number) {
                 self.setVolume(level, false);
                 self.onVolume();
@@ -1776,7 +1802,7 @@ export class OwnPlayer {
         this.video.muted = this.volumeMuted;
         // Full sound again (a preview taken over while its sound faded)
         clearInterval(this.fadeTimer);
-        this.video.volume = this.volume;
+        this.video.volume = this.volume * this.duck;
         this.peekBegan = null;
         toggleClass(this.el, 'by-player--peek', false);
         toggleClass(this.el, 'by-player--under', false);
@@ -2086,7 +2112,7 @@ export class OwnPlayer {
         // (the element a tile's preview's: it keeps its own sound, with or without, and its fade; its take-over gives
         // it the player's, unpeek. A hidden start's sound as it comes)
         if (!this.peek) {
-            this.video.volume = this.volume;
+            this.video.volume = this.volume * this.duck;
             if (this.hideUntil) {
                 this.hideMuted = muted;
             } else {
@@ -2310,6 +2336,9 @@ export class OwnPlayer {
                 break;
             case 'audio':
                 this.stepAudio();
+                break;
+            case 'translate':
+                this.flipVoice();
                 break;
             case 'faster':
             case 'slower':
@@ -3349,6 +3378,8 @@ export class OwnPlayer {
             this.awayHeld = false;
             return;
         }
+        // (another video's voice-over stops before this one's picture comes)
+        this.voiceOver.leaving(want.id);
         this.takeVolume();
         // Take over a playing preview of it (where it plays: a resume point elsewhere is started at instead, its streams and
         // pipeline at hand), or Up next's or a closed video loaded paused
@@ -6042,6 +6073,10 @@ export class OwnPlayer {
 
     /** Release and hide (Back, the end, an offer of YouTube's player, the background); returns the video it played, or null */
     private close(keep?: boolean): Want | null {
+        // (Yandex's voice-over ends with the video, not with one handed over in place)
+        if (!keep) {
+            this.voiceOver.stop();
+        }
         // (asked before the engine stops: the pipeline it leaves is the same one)
         var hdr = !!hdrOf(pictureKind());
         // (in HDR: left playing by the engine's stop, a paused one told to play first, and let go right after it, before
@@ -6377,6 +6412,9 @@ export class OwnPlayer {
                 lines.push({ label: label, under: on ? tr('On') : tr('Off'), stay: true, action: flip });
             };
             opens(tr('Quality'), self.format ? qualityName(self.format) : '', function () { return self.qualityLines(); });
+            if (self.voiceOver.offered(self.isLive())) {
+                flips(tr('Yandex voice-over'), self.voiceOver.on(), function () { self.flipVoice(); });
+            }
             // (a video that has HDR this TV plays, or YouTube's upscaled copies: a switch for each, the same as in
             // Settings, the video then in what its streams keep now, the panel staying: anew. Not HDR's where a start
             // takes none of it: Android's web view player playing it, hdrStarts)
@@ -6673,7 +6711,7 @@ export class OwnPlayer {
     private subtitleLines(on?: SidePanel): PanelLine[] {
         var self = this;
         var panel = on || this.watch.panel;
-        var all = this.streams ? captionList(this.streams) : [];
+        var all = (this.streams ? captionList(this.streams) : []).concat(this.voiceCaption ? [this.voiceCaption] : []);
         // Style first (a video can have twenty languages)
         var style = CAPTION_STYLES.filter(function (one) { return one.value === prefs().captionStyle; })[0];
         var lines: PanelLine[] = [{ label: tr('Style'), under: style ? style.name : '', stay: true, action: function () {
@@ -6693,7 +6731,10 @@ export class OwnPlayer {
                 if (!c || c !== self.caption || !self.track && !self.captionAsked) {
                     self.setCaption(c);
                 }
-                self.keepCaption(c);
+                // (Yandex's are this video's alone: not a channel's choice)
+                if (!c || c !== self.voiceCaption) {
+                    self.keepCaption(c);
+                }
             } });
         });
         if (!all.length) {
@@ -7411,6 +7452,48 @@ export class OwnPlayer {
     }
 
     /** Hides YouTube's notices over the picture */
+    /** A live stream plays (or is to) */
+    private isLive(): boolean {
+        return !!(this.streams && this.streams.live);
+    }
+
+    /** Yandex's voice-over on or off for the video playing (the watch page's button, the shortcut) */
+    private flipVoice(): void {
+        var want = this.want;
+        if (!want) {
+            return;
+        }
+        this.voiceOver.flip(want.id, this.streams && this.streams.title || want.title, this.length(), this.isLive());
+    }
+
+    /** The video's clock told Yandex's voice-over (at every change: force; else as it plays on) */
+    private voiceTime(force: boolean): void {
+        if (this.voiceOver.on()) {
+            this.voiceOver.time(timeOf(this.video), this.video.paused, rateOf(this.video) || 1, force);
+        }
+    }
+
+    /** Yandex's subtitles came with its voice-over (null: it is off): one more choice of the Subtitles panel, chosen at
+     * once where Settings says so (Yandex voice-over › Subtitles), and gone with it */
+    private voiceSubtitles(cues: Cue[] | null): void {
+        var was = this.voiceCaption;
+        if (!cues) {
+            this.voiceCaption = null;
+            this.voiceCues = [];
+            if (was && this.caption === was) {
+                this.setCaption(null);
+            }
+            return;
+        }
+        var to = prefs().voiceTo;
+        var language = VOICE_LANGUAGES.filter(function (c) { return c.value === to; })[0];
+        this.voiceCues = cues;
+        this.voiceCaption = { url: '', language: to, name: tr('{1} (Yandex)', language ? language.name : to), kind: 'translated' };
+        if (prefs().voiceSubtitles || was && this.caption === was) {
+            this.setCaption(this.voiceCaption);
+        }
+    }
+
     private hideNotices(): void {
         clearTimeout(this.paidTimer);
         clearTimeout(this.aiTimer);
@@ -7520,6 +7603,11 @@ export class OwnPlayer {
             return;
         }
         this.captionAsked = true;
+        // (Yandex's, which came with its voice-over: nothing to fetch)
+        if (c === this.voiceCaption) {
+            this.showsTrack(new SubtitleTrack(this.voiceCues));
+            return;
+        }
         var self = this;
         var load = ++this.captionLoad;
         var still = function (): boolean { return self.caption === c && self.captionLoad === load; };
@@ -7744,6 +7832,7 @@ export class OwnPlayer {
             }
             noteZap(want.id, this.step('moving'));
             this.onStarted(want.id, want.channel);
+            this.voiceOver.started(want.id, this.streams && this.streams.title || want.title, this.length(), this.isLive() || !!want.shorts);
             if (want.shorts) {
                 this.shorts.moved(want.id);
             }

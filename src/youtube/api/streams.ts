@@ -122,6 +122,9 @@ export interface SoundFormats {
     format: Format;
     stable: Format | null;
     boost: Format | null;
+    /** The plain one of the lowest bitrate (itag 249 under 251, 139 under 140): what Yandex's voice-over is sent
+     * (smallestSound) */
+    least?: Format;
 }
 
 export interface Caption {
@@ -2423,6 +2426,9 @@ function audioTracks(formats: any[]): AudioTrack[] {
         if (!had || format.bitrate > had.bitrate) {
             has[slot] = format;
         }
+        if (slot === 'format' && (!has.least || format.bitrate < has.least.bitrate)) {
+            has.least = format;
+        }
     });
     var list = ids.map(function (id) { return tracks[id]; }).filter(function (t) {
         for (var sound in t.sounds) {
@@ -2450,6 +2456,24 @@ function audioTracks(formats: any[]): AudioTrack[] {
         }
     });
     return list;
+}
+
+/** The smallest format with an address of the video's own sound (the original track; Opus before AAC at a like
+ * bitrate), for Yandex's voice-over to hear it (api/voice.ts); null: none (a live stream, or streams by SABR alone) */
+export function smallestSound(s: Streams): Format | null {
+    var track = s.audios.filter(function (t) { return t.original; })[0] || s.audios[0];
+    if (s.live || !track) {
+        return null;
+    }
+    var best: Format | null = null;
+    ['opus', 'aac'].forEach(function (sound) {
+        var has = track.sounds[sound];
+        var f = has ? has.least || has.format : null;
+        if (f && f.url && f.length > 0 && (!best || f.bitrate < best.bitrate)) {
+            best = f;
+        }
+    });
+    return best;
 }
 
 /** The audio track a start plays (Settings › Audio language): the video's own (the first: audioTracks puts it there),

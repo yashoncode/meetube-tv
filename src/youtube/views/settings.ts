@@ -42,7 +42,7 @@ import { FilterScreen } from '../api/filters.js';
 import { ALWAYS, audioLanguages, countries, languageName, offeredLanguages } from '../api/languages.js';
 import { channelChanges, ChannelCaptions, channelList, forgetChannels, setChannel } from '../api/channel-captions.js';
 import { forgetSpeeds, keptCount, KeptSpeed, keptSpeeds, setKeptSpeed, speedChanges, speedName, SPEEDS, SpeedsOf } from '../api/speeds.js';
-import { AI_NAME, BOOSTS, CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOLUMES, JUMPS } from '../api/prefs.js';
+import { AI_NAME, BOOSTS, CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, DUCKS, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOICE_LANGUAGES, VOLUMES, JUMPS } from '../api/prefs.js';
 import { keyName, shortcutOf, shortcuts } from '../api/shortcuts.js';
 import { PARTS } from '../api/sponsorblock.js';
 import { codecPlays, codecUntried, hdrBlocked, hdrState, routeState, smallScreen, soundName, soundPlays, SOUNDS, shellSound } from '../api/streams.js';
@@ -75,6 +75,8 @@ import { TextSizePage } from './text-size-page.js';
 import { TileSizePage } from './tile-size-page.js';
 import { TileScreen } from '../ui/tile-sizes.js';
 import { DonatePage } from './donate-page.js';
+import { YandexPage } from './yandex-page.js';
+import { hasVoice, voiceVolume, yandexLogin } from '../api/voice.js';
 import { ProblemsPage, problemsHint, problemsTitle } from './problems-page.js';
 import { ShortcutHost, ShortcutsPage } from './shortcuts.js';
 import { SignPreview, signSays } from './sign-preview.js';
@@ -134,7 +136,7 @@ interface Setting {
 /** The pages of Settings' own, by the names it holds them under, in the order one is looked for before another (the
  * typing page opens over Colours and Filters: it is before them). A page not named here gets no key and is not
  * closed with Settings: one list, so a new page is added once */
-var SUBS = ['languages', 'chat', 'keys', 'log', 'donate', 'typing', 'colours', 'icons', 'sizes', 'tileSizes'];
+var SUBS = ['languages', 'chat', 'keys', 'log', 'donate', 'typing', 'colours', 'icons', 'sizes', 'tileSizes', 'yandex'];
 
 /** A page of Settings' own over it: it takes every key while shown */
 interface SubPage {
@@ -1286,6 +1288,8 @@ interface Brand {
     /** Opens the page to type on under title, nothing typed yet (Settings › Filters › Keywords); taken: told the text
      * typed, the right side drawn anew after */
     type(title: string, taken: (text: string) => void, start?: string): void;
+    /** Opens the Yandex sign-in page (views/yandex-page.ts) */
+    yandex(): void;
 }
 
 /** The columns of a grid of logo tiles */
@@ -1809,10 +1813,11 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                     { value: 'dislike', name: tr('Dislike'), note: '' },
                     { value: 'comments', name: tr('Comments'), note: '' },
                     { value: 'save', name: tr('Save'), note: '' },
-                    { value: 'chat', name: tr('Live chat'), note: '' },
+                    { value: 'chat', name: tr('Live chat'), note: '' }
+                ].concat(hasVoice() ? [{ value: 'voice', name: tr('Yandex voice-over'), note: '' }] : []).concat([
                     { value: 'subtitles', name: tr('Subtitles'), note: '' },
                     { value: 'mini', name: tr('Mini player'), note: '' }
-                ];
+                ]);
             }),
             // Its picture drawn for the app in the style of YouTube's
             pref(tr('Most replayed'), tr('A graph over the progress bar in MeeTube\'s player of the parts people watch again the most, from YouTube'),
@@ -1933,8 +1938,39 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                     { value: true, name: tr('The screen wakes'), note: tr('the screen comes back for the new video') }
                 ])
             ])
-        ] },
+        ].concat(hasVoice() ? [group(tr('Yandex voice-over'), voiceSettings(brand))] : []) },
         { title: tr('Remote'), settings: [shortcutsSetting(keys)] }
+    ];
+}
+
+/** Yandex's voice-over translation (api/voice.ts, player/voice-over.ts; the Android app alone): on at all, by itself
+ * with every video, the language, the lively voices and the account they need, the speech's volume and the video's own
+ * while it speaks, Yandex's subtitles with it, and a sound when a translation waited for is ready */
+function voiceSettings(brand: Brand): Setting[] {
+    var picture = 'yandex-voice.svg';
+    return [
+        pref(tr('Yandex voice-over'), tr('Yandex translates the video and speaks the translation over it: the translate button under the video, or a shortcut (Settings › Remote)'),
+            picture, 'voiceOn', onOff(tr('the translate button shows under videos'), tr('no translate button'))),
+        pref(tr('Automatically'), tr('Whether every video starts with Yandex\'s voice-over'), picture, 'voiceAuto',
+            onOff(tr('each video is translated as it starts; the translate button turns it off for that video'), tr('only when you press the translate button'))),
+        pref(tr('Language'), tr('The language Yandex speaks the translation in'), picture, 'voiceTo', VOICE_LANGUAGES),
+        pref(tr('Lively voices'), tr('Yandex\'s lively voices, more like the speakers\' own; for some languages only, and only with a Yandex account'),
+            picture, 'voiceLively', onOff(tr('where you are signed in to Yandex below'), tr('the standard voice always'))),
+        pageSetting(tr('Yandex account'), tr('Sign in on Yandex\'s page right here on the TV, by its QR code with your phone or by login'), picture,
+            function () { brand.yandex(); }, tr('Open it'), function () {
+                var login = yandexLogin();
+                return login === null ? tr('not signed in') : login ? tr('signed in as {1}', login) : tr('signed in');
+            }),
+        pref(tr('Translation volume'), tr('How loud the translation speaks'), picture, 'voiceVolume', VOLUMES.map(function (level) {
+            return { value: level, name: level + ' %', note: '' };
+        }), function () { voiceVolume(); }),
+        pref(tr('Original volume'), tr('How loud the video\'s own sound stays while the translation speaks'), picture, 'voiceDuck', DUCKS.map(function (level) {
+            return { value: level, name: level + ' %', note: level === 100 ? tr('not lowered') : level === 0 ? tr('silent') : '' };
+        })),
+        pref(tr('Subtitles'), tr('Yandex\'s subtitles in the language it speaks, shown as the translation starts (also a choice of the player\'s Subtitles)'),
+            picture, 'voiceSubtitles', onOff(tr('shown with the translation'), tr('only when you choose them in the player'))),
+        pref(tr('Sound when ready'), tr('A short sound when the translation is ready'),
+            picture, 'voiceChime', onOff(tr('a short sound plays'), tr('no sound')))
     ];
 }
 
@@ -2312,6 +2348,7 @@ export class SettingsView implements View {
     private keys: ShortcutsPage | null = null;
     private log: ProblemsPage | null = null;
     private donate: DonatePage | null = null;
+    private yandex: YandexPage | null = null;
     /** The focus is leaving for the sidebar's edit mode (Edit sidebar): the place in Settings kept for its return */
     private forSidebar = false;
     /** The account's History & data group as shown */
@@ -2365,7 +2402,7 @@ export class SettingsView implements View {
                 chosen: function (e) { self.brandChosen(e); }, colours: function (mode) { self.openColours(mode); },
                 saveLook: function () { self.saveLook(); }, icons: function () { self.openIcons(); }, sizes: function () { self.openSizes(); },
                 tiles: function () { self.openTiles(pages); },
-                sign: function (id) { self.previewSign(id); }, song: function (look) { self.previewSong(look); }, type: function (title, taken, start) { self.typeText(title, taken, start); } }).forEach(function (c) {
+                sign: function (id) { self.previewSign(id); }, song: function (look) { self.previewSong(look); }, type: function (title, taken, start) { self.typeText(title, taken, start); }, yandex: function () { self.openYandex(); } }).forEach(function (c) {
             self.addCategory(c);
         });
         // (History first: the account's own come and go after it)
@@ -2767,6 +2804,18 @@ export class SettingsView implements View {
     private openDonate(): void {
         this.donate = this.donate || new DonatePage(this.el);
         this.donate.open();
+    }
+
+    /** The Yandex sign-in (Settings › Add-ons › Yandex voice-over › Yandex account) over the whole screen */
+    private openYandex(): void {
+        var self = this;
+        if (!this.yandex) {
+            this.yandex = new YandexPage(this.el);
+            // (signed in or out with no key of ours closing the page: the sign-in's answer comes by itself; the
+            // account's button and its line say so at once)
+            this.yandex.changed = function () { self.redrawn(true); };
+        }
+        this.yandex.open();
     }
 
     /** Shortcuts over the whole screen (in this screen, so hidden with it when a video starts over it) */

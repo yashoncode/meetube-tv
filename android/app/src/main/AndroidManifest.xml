@@ -312,6 +312,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- Yandex's sign-in on its own pages over the app (YandexSignIn), opened by the app alone -->
+        <activity
+            android:name=".YandexSignIn"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale|colorMode|layoutDirection" />
         <!-- The home screen's rows asked for anew every six hours while the app is not in front (HomeRefresh): run by
              Android's scheduler, which alone may bind it -->
         <service

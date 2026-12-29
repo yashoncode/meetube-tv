@@ -247,6 +247,7 @@ html, body { background: #fff }
 .by-langs { background: #fff }
 .by-langs-title { color: #0f0f0f }
 .by-langs-field { background: rgba(0, 0, 0, 0.071); color: #0f0f0f }
+.by-yandex-step, .by-yandex-said { color: #606060 }
 .by-langs-field--empty { color: #757575 }
 .by-langs-input { border: 0; outline: 0 }
 .by-langs-item { color: #0f0f0f }
