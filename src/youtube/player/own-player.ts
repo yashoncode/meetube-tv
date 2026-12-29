@@ -1545,8 +1545,9 @@ export class OwnPlayer {
 
     /** Loads video id paused and hidden from t (ask: its streams, asked only if it goes ahead), so its start (OK on its
      * tile) or its preview takes it over at once instead of waiting for the TV's ~1.5-2.5 s start; not while a video
-     * or preview plays, nor a live stream, nor where another kind of pipeline would be torn down (~1 s frozen while
-     * browsing), nor once still() says its tile has lost the focus. The closed video kept, or another loaded ahead,
+     * or preview plays, nor a live stream, nor a start in HDR (the TV would go into HDR under the screens), nor where
+     * another kind of pipeline would be torn down (~1 s frozen while browsing), nor once still() says its tile has
+     * lost the focus. The closed video kept, or another loaded ahead,
      * goes for it */
     ready(id: string, t: number, ask: () => Promise<Streams>, still: () => boolean): void {
         if (this.want || this.peek || this.readyId === id || this.primed && this.primed.id === id || !hiddenAheadOk()) {
@@ -1575,7 +1576,14 @@ export class OwnPlayer {
             // Not for Android's own player: its layer is no pipeline of the page's, and it fetches its own heads
             var mimes = [f.video.mime, f.audio.mime];
             var hdr = !!hdrOf(f.video.mime);
-            if (!nativePlays(s) && (hdr || replacesPipeline(mimes))) {
+            var native = nativePlays(s);
+            // Nor in Android's own player: its layer, black over it while hidden, shows the paused first frame all the
+            // same, and the TV goes into HDR under the screens as for the page's pipeline (it fetches its own heads)
+            if (hdr && native) {
+                gone();
+                return;
+            }
+            if (!native && (hdr || replacesPipeline(mimes))) {
                 if (s.drm) {
                     prefetchDrm(f.video, f.audio, s, still, start.t, start.t !== t);
                 } else if (!s.sabr) {
@@ -1871,16 +1879,17 @@ export class OwnPlayer {
     private backAt = 0;
 
     /** Closed by the viewer (Back, a shortcut to a page): remember it to resume (unless it ended). A playing video stays
-     * loaded paused (engine, buffer, decoder) until LEFT_MS or the decoder is needed (letGo); not one in HDR in the
-     * page's pipeline, which goes as the player closes (outOfHdr), nor one at another pace: it is started again where it
-     * was left (Android's own player, which has the page's pipeline let go, keeps one as any other). Nor any on webOS
+     * loaded paused (engine, buffer, decoder) until LEFT_MS or the decoder is needed (letGo); not one in HDR, in the
+     * page's pipeline, which goes as the player closes (outOfHdr), or in Android's own player, nor one at another pace:
+     * it is started again where it was left (Android's own player keeps an SDR one as any other). Nor any on webOS
      * 1-2: the TV's one decoder is let go with the player there (issue #48: a TV standing after Back until it was
      * restarted), but one that goes on in the mini player (mini: by its button; or by Back, as Settings say) */
     leave(mini?: boolean): void {
         var ended = this.video.ended;
         var want = this.want;
-        // (the test close makes for outOfHdr)
-        var hdrPipeline = !!hdrOf(pictureKind());
+        // (the test close makes for outOfHdr; Android's own player in HDR likewise: kept paused under its black layer,
+        // it would hold the TV in HDR under the screens until LEFT_MS)
+        var hdrPipeline = !!hdrOf(pictureKind()) || !!this.streams && !!this.format && !!hdrOf(this.format.mime) && nativePlays(this.streams);
         var engine = want && this.moving && !ended && this.streams && this.format && this.audioTrack && !hdrPipeline ? this.engine : null;
         // (nor one played at another pace, pace.ts: the speed is normal again once the player closes, and a preview or a
         // return plays at it)

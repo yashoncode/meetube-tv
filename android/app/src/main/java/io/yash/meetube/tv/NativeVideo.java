@@ -33,6 +33,7 @@ import android.widget.FrameLayout;
 
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
+import androidx.media3.common.ColorInfo;
 import androidx.media3.common.Format;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
@@ -261,7 +262,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     }
 
     /** The video let go (the page's stop): the layer gone, the web view opaque again; the decoders stay for the
-     * next video */
+     * next video, but after one in HDR: a TV whose video plane signals HDR by the decoder that feeds it (a TCL's
+     * MediaTek, 2026-12-28) stays in HDR, its picture mode for HDR with it, for as long as that decoder is kept */
     private void halt() {
         if (load == 0) {
             return;
@@ -269,8 +271,15 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         load = 0;
         loading.held = false;
         main.removeCallbacks(report);
+        Format shown = player.getVideoFormat();
+        boolean hdr = shown != null && ColorInfo.isTransferHdr(shown.colorInfo);
         player.stop();
         player.clearMediaItems();
+        if (hdr && keeping) {
+            keeping = false;
+            decoder = null;
+            player.setForegroundMode(false);
+        }
         close();
         videos = audios = Collections.emptyList();
         back.setVisibility(View.GONE);
