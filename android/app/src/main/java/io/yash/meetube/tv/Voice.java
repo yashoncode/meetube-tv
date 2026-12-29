@@ -5,7 +5,8 @@
 // Where the page asks for it (chime), a short sound of the app's own plays as a translation the service had to make
 // starts speaking.
 // The page hears how it goes by window.meetubeVoice({id, state, ...}): 'asking', 'waiting' (remaining s), 'sending'
-// (done of all pieces), 'on' (the speech plays), 'error' (text: why), and the subtitles by window.meetubeVoiceCues.
+// (done of all pieces), 'on' (the speech plays), 'silent' (the video is past the speech's end) and 'speaking' (within
+// it again), 'error' (text: why), and the subtitles by window.meetubeVoiceCues.
 package io.yash.meetube.tv;
 
 import android.content.Context;
@@ -71,6 +72,8 @@ final class Voice {
     private String playing = "";
     private float volume = 1;
     private long soughtAt;
+    /** The video is past the speech's end (a first part's, the rest still made), as the page was told */
+    private boolean silent;
     /** The page's clock (time): the position (ms) at the device's clock then (ms), paused, rate */
     private volatile long pagePos;
     private volatile long pageAt;
@@ -197,6 +200,7 @@ final class Voice {
             player = null;
         }
         playing = "";
+        silent = false;
     }
 
     private void tell(Job j, String state, JSONObject more) {
@@ -301,16 +305,22 @@ final class Voice {
         }
         int state = player.getPlaybackState();
         long length = player.getDuration();
-        if (clock[0] < 0 || state == Player.STATE_IDLE || length != C.TIME_UNSET && clock[0] >= length) {
+        boolean past = length != C.TIME_UNSET && clock[0] >= length;
+        Job now = job;
+        if (past != silent && now != null) {
+            silent = past;
+            tell(now, past ? "silent" : "speaking", null);
+        }
+        if (clock[0] < 0 || state == Player.STATE_IDLE || past) {
             player.setPlayWhenReady(false);
             return;
         }
-        long now = SystemClock.elapsedRealtime();
+        long time = SystemClock.elapsedRealtime();
         // (ended too: a video gone back from its end is spoken again)
-        if ((state == Player.STATE_READY || state == Player.STATE_ENDED) && now - soughtAt > SEEK_GAP_MS
+        if ((state == Player.STATE_READY || state == Player.STATE_ENDED) && time - soughtAt > SEEK_GAP_MS
                 && Math.abs(player.getCurrentPosition() - clock[0]) > DRIFT_MS) {
             player.seekTo(clock[0]);
-            soughtAt = now;
+            soughtAt = time;
         }
         player.setPlayWhenReady(on);
     }

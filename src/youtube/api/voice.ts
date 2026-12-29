@@ -11,7 +11,8 @@ import { prefs } from './prefs.js';
 import { base, smallestSound, streams, Streams } from './streams.js';
 
 /** How a voice-over goes, as the shell tells it: 'asking', 'waiting' (remaining s), 'sending' (done of all pieces of
- * the video's sound), 'on' (the speech plays), 'same' (started by Automatically, the video is already spoken in the
+ * the video's sound), 'on' (the speech plays), 'silent' (it has nothing more to say: past the end
+ * of a first part, the rest still made) and 'speaking' (it has again), 'same' (started by Automatically, the video is already spoken in the
  * language translated to: language, as YouTube or Yandex heard it; nothing to translate), 'error' (why: 'sound',
  * 'network', 'service', 'account', 'time', 'speech'; text: the service's own words) */
 export interface VoiceState {
@@ -32,6 +33,8 @@ export type VoiceCue = [number, number, string];
 var heard: ((state: VoiceState) => void) | null = null;
 var cuesHeard: ((id: string, cues: VoiceCue[]) => void) | null = null;
 var asked = '';
+/** The player's own volume (0-1, 0 muted), which the speech follows (voiceVolume) */
+var share = 1;
 
 /** Whether this app has the voice-over (an Android shell that has it) */
 export function hasVoice(): boolean {
@@ -83,7 +86,7 @@ export function startVoice(id: string, title: string, duration: number, auto: bo
             return;
         }
         shell!.voice!(JSON.stringify({ id: id, title: title, duration: duration, from: 'auto', to: p.voiceTo, lively: lively,
-            volume: p.voiceVolume / 100, chime: p.voiceChime, audio: audio, auto: auto }), pageToken());
+            volume: p.voiceVolume / 100 * share, chime: p.voiceChime, audio: audio, auto: auto }), pageToken());
     };
     // (by itself: the chip says nothing until the video's language is known not to be the one translated to)
     if (!auto) {
@@ -136,11 +139,14 @@ export function voiceAsked(): string {
     return asked;
 }
 
-/** The speech's volume as Settings has it now */
-export function voiceVolume(): void {
+/** The speech's volume: as Settings has it now, at the player's own (level 0-1, 0 muted; not given: as last told) */
+export function voiceVolume(level?: number): void {
+    if (level !== undefined) {
+        share = level;
+    }
     var shell = android();
     if (asked && shell && shell.voiceVolume) {
-        shell.voiceVolume(prefs().voiceVolume / 100, pageToken());
+        shell.voiceVolume(prefs().voiceVolume / 100 * share, pageToken());
     }
 }
 

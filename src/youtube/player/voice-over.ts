@@ -134,6 +134,11 @@ export class VoiceOver {
             this.stop();
             return;
         }
+        // (the video's own sound at full while the speech has nothing to say)
+        if (s.state === 'silent' || s.state === 'speaking') {
+            this.hooks.duck(s.state === 'silent' ? 1 : prefs().voiceDuck / 100);
+            return;
+        }
         if (s.state === 'on') {
             this.hooks.duck(prefs().voiceDuck / 100);
             this.say(voiceSays(s), ON_SAID_MS);

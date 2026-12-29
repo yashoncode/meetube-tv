@@ -31,6 +31,7 @@ import { VideoClock } from './video-clock.js';
 import { endOf, PlayerOsd, timeText } from './osd.js';
 import { Cue, SubtitleTrack, SubtitleView } from './subtitles.js';
 import { VoiceOver } from './voice-over.js';
+import { voiceVolume } from '../api/voice.js';
 import { cannotPlayText, PROBLEM, skipEdge, toast, toastOff } from '../ui/toast.js';
 import { onScreen, screenIsOff, screenOff } from '../ui/screen-off.js';
 import { knownAvatar } from '../api/avatars.js';
@@ -601,6 +602,8 @@ export class OwnPlayer {
     private duck = 1;
     private voiceCaption: Caption | null = null;
     private voiceCues: Cue[] = [];
+    /** The subtitles Yandex's took the place of: shown again as the voice-over ends */
+    private captionBefore: Caption | null = null;
     private stats: StatsBox;
     /** The loading sign filling up: the channel's picture (round), and the logo (Your logo: its own shape, as the app's
      * screens' sign; made the first time it shows); filling: the one this start shows */
@@ -1914,12 +1917,13 @@ export class OwnPlayer {
         var ended = this.video.ended;
         var want = this.want;
         // (the test close makes for outOfHdr; Android's own player in HDR likewise: kept paused under its black layer,
-        // it would hold the TV in HDR under the screens until LEFT_MS)
-        var hdrPipeline = !!hdrOf(pictureKind()) || !!this.streams && !!this.format && !!hdrOf(this.format.mime) && nativePlays(this.streams);
+        // it would hold the TV in HDR under the screens until LEFT_MS; not where it plays on in the mini player)
+        var playsOn = mini || prefs().miniPlayer === 'back';
+        var hdrPipeline = !!hdrOf(pictureKind()) || !playsOn && !!this.streams && !!this.format && !!hdrOf(this.format.mime) && nativePlays(this.streams);
         var engine = want && this.moving && !ended && this.streams && this.format && this.audioTrack && !hdrPipeline ? this.engine : null;
         // (nor one played at another pace, pace.ts: the speed is normal again once the player closes, and a preview or a
         // return plays at it)
-        if (pace() !== 1 || oldEngine() && !mini && prefs().miniPlayer !== 'back') {
+        if (pace() !== 1 || oldEngine() && !playsOn) {
             engine = null;
         }
         // (a codec chosen in the Sound panel and not rested yet, setSound, is the viewer's for this video: it leaves a
@@ -2109,6 +2113,7 @@ export class OwnPlayer {
         this.volumeMuted = muted;
         var l = to / 100;
         this.volume = l * l * l;
+        voiceVolume(muted ? 0 : this.volume);
         // (the element a tile's preview's: it keeps its own sound, with or without, and its fade; its take-over gives
         // it the player's, unpeek. A hidden start's sound as it comes)
         if (!this.peek) {
@@ -7479,15 +7484,21 @@ export class OwnPlayer {
             this.voiceCaption = null;
             this.voiceCues = [];
             if (was && this.caption === was) {
-                this.setCaption(null);
+                this.setCaption(this.captionBefore);
             }
+            this.captionBefore = null;
             return;
         }
         var to = prefs().voiceTo;
         var language = VOICE_LANGUAGES.filter(function (c) { return c.value === to; })[0];
         this.voiceCues = cues;
         this.voiceCaption = { url: '', language: to, name: tr('{1} (Yandex)', language ? language.name : to), kind: 'translated' };
-        if (prefs().voiceSubtitles || was && this.caption === was) {
+        var shows = !!was && this.caption === was;
+        if (shows) {
+            // (the same choice with newer lines: what it took the place of stays known)
+            this.caption = this.voiceCaption;
+        }
+        if (prefs().voiceSubtitles || shows) {
             this.setCaption(this.voiceCaption);
         }
     }
@@ -7501,6 +7512,9 @@ export class OwnPlayer {
 
     /** Set the subtitles (null: none); fetched once the picture moves, then drawn during playback */
     private setCaption(c: Caption | null): void {
+        if (c && c === this.voiceCaption && c !== this.caption) {
+            this.captionBefore = this.caption;
+        }
         this.caption = c;
         if (this.want) {
             this.want.caption = c ? c.name : '';
