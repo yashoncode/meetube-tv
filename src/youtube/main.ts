@@ -77,7 +77,7 @@ import { applySlides, applyTheme, barGone, hideKey, homeScreen, isTinting, onTin
 import { TileScreen } from './ui/tile-sizes.js';
 import { shownStyle } from './ui/clock.js';
 import { openTileMenu } from './ui/tile-menu.js';
-import { ACCOUNT_PICTURE_PX, setLogoAccount } from './ui/logo.js';
+import { ACCOUNT_PICTURE_PX, setLogoAccount, signedIn as someoneSignedIn } from './ui/logo.js';
 import './ui/themes/youtube.js';
 import { AccountsView } from './views/accounts.js';
 import { SignInView } from './views/signin.js';
@@ -719,7 +719,7 @@ function section(id: string): Screen {
             id === 'settings' ? new SettingsView(function () { return cast.linkCode(); }, SCREENS_RAIL, question, restartApp,
                 { prompt: shortcutPrompt, panel: tileMenu, channels: subscribedChannels, playlists: libraryPlaylists }, function () { editSidebar(true); }, tryClock,
                 { open: function () { pinMenu(); }, set: function () { return !!me && hasPin(me.key); } }) :
-            id === 'home' ? feedSection(id, home, tr('Home'), tr('Nothing on Home yet.'), {
+            id === 'home' ? feedSection(id, homeWithLocalChannels, tr('Home'), tr('Nothing on Home yet.'), {
                 // As YouTube: a search bar (OK goes to Search), and its tiles as Settings › Theme › Tile size gives Home
                 onSearch: openSearch,
                 pills: topPills(id),
@@ -1689,6 +1689,45 @@ function guestSubscriptions(): Promise<Rows | null> {
                 return { title: c.title, picture: c.avatar, fresh: false, recent: false, page: { browseId: c.id }, channel: { browseId: c.id } };
             })
         };
+    });
+}
+
+/** How many of a guest's channels lead a Home row with their newest videos, and how deep into each channel's first
+ * shelf the row goes (the rest waits in Subscriptions and on the channel itself) */
+var LOCAL_HOME_CHANNELS = 6;
+var LOCAL_HOME_VIDEOS = 8;
+
+/** A guest's Home: YouTube's rows with the channels followed on the TV ahead of them, their newest videos from the
+ * pages kept for Subscriptions (api/local-lists.ts, api/channel.ts keptChannel). Signed in, or none followed: home()
+ * alone, nothing asked for and nothing added */
+function homeWithLocalChannels(): Promise<Rows> {
+    return home().then(function (rows) {
+        var list = someoneSignedIn() ? [] : localChannels();
+        if (!list.length) {
+            return rows;
+        }
+        return Promise.all(list.slice(0, LOCAL_HOME_CHANNELS).map(function (c) {
+            return keptChannel({ browseId: c.id }).then(function (got) {
+                return got.rows.shelves[0] ? got.rows.shelves[0].videos : [];
+            }, function () {
+                return [];
+            });
+        })).then(function (shelves) {
+            var videos: Video[] = [];
+            shelves.forEach(function (vs) {
+                vs.slice(0, LOCAL_HOME_VIDEOS).forEach(function (v) {
+                    // (a Short among ordinary videos is dropped where rows are drawn; keeping the row's tiles alike)
+                    if (!v.short && !videos.some(function (u) { return u.id === v.id; })) {
+                        videos.push(v);
+                    }
+                });
+            });
+            if (!videos.length) {
+                return rows;
+            }
+            rows.shelves = [{ title: tr('Your channels'), videos: videos }].concat(rows.shelves);
+            return rows;
+        });
     });
 }
 
