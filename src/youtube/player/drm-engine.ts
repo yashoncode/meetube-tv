@@ -43,7 +43,7 @@ import { pieceTimes } from './containers.js';
 import { AHEAD_MB, keptFrom, Pieces, bufferedEnd, endStream, Engine, hopHole, jumpTarget, KEYFRAME_IN, LIFT_END_S, LIFT_MS, LIFT_S, MB, QUICK_MIN_S, QUICK_SPEED, QUICK_WAIT_MS, RETRIES, roomAhead, seekNudged, SPEED_BYTES, TICK_MS, TIMEOUT_MS, windowFrom, listen, Listeners, unlistenAll, retriesRested, failedWait } from './engine.js';
 import { closeAhead, freshKeys, initDataOf, keySession, keysOn, mediaKeys, playedWithKeys, releaseSessions } from './keys.js';
 import { durationOf } from './pace.js';
-import { keepPipeline, openPipeline, Pipeline, setLengthSoon, sourceClosed, spoilingFail, takesKept } from './pipeline.js';
+import { keepPipeline, openPipeline, Pipeline, setLengthSoon, ratioOf, sourceClosed, spoilingFail, takesKept } from './pipeline.js';
 import { note } from './play-log.js';
 import { aheadMb, behindMb, bufferedMb, memoryTried, refused, roomGone, triedAppend } from './room.js';
 
@@ -536,7 +536,7 @@ export class DrmEngine implements Engine {
         var mimes = [video.mime, audio.mime];
         // (a fresh pipeline after one played with keys: new keys on the video, the pipeline let go first: keys.ts)
         var keyed = playedWithKeys();
-        var fresh = keyed && !takesKept(mimes);
+        var fresh = keyed && !takesKept(mimes, false, ratioOf(video));
         // (each step only while this engine is still the one: a stopped one's would let go of, or take, the next one's
         // pipeline)
         var still = function (): void {
@@ -557,7 +557,7 @@ export class DrmEngine implements Engine {
         };
         var open = function (): Promise<Pipeline> {
             still();
-            return openPipeline(self.video, mimes);
+            return openPipeline(self.video, mimes, false, ratioOf(video));
         };
         var opened = (fresh ? newKeys() : mediaKeys(this.drm.system).then(put)).then(open).then(function (pipe) {
             // (the kept pipeline not taken after all, a fresh one opened with the old keys: new keys, and opened anew)

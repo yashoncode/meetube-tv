@@ -1939,6 +1939,9 @@ export var LOOKS: Look[] = [
     { id: 'mission', name: 'Mission Control', note: tr('a space centre\'s screens: clean letters, glass icons, the elements in the sidebar'),
         parts: { background: '#071318', backgroundStyle: 'fade', sidebar: '#0a1c24', sidebarStyle: 'fade', highlight: '#00d1ff', text: '#d9f6ff', inputs: '#0f2c36', buttons: '#164150', buttonsStyle: 'fade',
             font: 'space', icons: 'glass', railIcons: 'elements', startSign: 'mission' } },
+    { id: 'material', name: 'Material', note: tr('after Google\'s Material 3: a soft violet night, round letters and lilac on the focus'),
+        parts: { background: '#141218', backgroundStyle: 'glow', sidebar: '#1d1b20', sidebarStyle: 'glow', sidebarFloat: 'on', tileFill: 'on', highlight: '#d0bcff', text: '#e6e0e9', inputs: '#2b2930', buttons: '#4a4458',
+            font: 'google', icons: 'soft', railIcons: 'soft', progressBar: '#d0bcff', startSign: 'channel' } },
     { id: 'paper', name: 'Paper', note: tr('warm paper and dark ink, in letters made to read easily'),
         parts: { background: '#f5efe4', sidebar: '#ece3d3', highlight: '#c2410c', text: '#2b2118', inputs: '#e5d9c4', buttons: '#d9c9ad', font: 'atkinson', icons: 'outline', railIcons: 'soft',
             startSign: 'paper' } }

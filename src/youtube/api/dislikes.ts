@@ -178,6 +178,46 @@ function makeViewRules(): { bare: RegExp; millions: RegExp; worded: RegExp[] } {
         }) };
 }
 
+/** What a count says, by its unit in the app's language or English's (-1: not read) */
+function countOf(said: string): number {
+    var form = COUNTS[language()] || COUNTS.en;
+    var m = /^(\D*)(\d[\d.,\s]*)(.*)$/.exec(said.trim());
+    if (!m) {
+        return -1;
+    }
+    var unit = (m[1] + m[3]).trim().toLowerCase();
+    if (!unit) {
+        return +m[2].replace(/\D/g, '');
+    }
+    var size = 0;
+    form.steps.forEach(function (step) {
+        if (!size && unit === ((step[2] || '') + step[1]).trim().toLowerCase()) {
+            size = step[3] || step[0];
+        }
+    });
+    size = size || ({ k: 1e3, m: 1e6, b: 1e9, lakh: 1e5, crore: 1e7 } as { [unit: string]: number })[unit] || 0;
+    return size ? parseFloat(m[2].replace(/\s/g, '').replace(form.mark, '.')) * size : -1;
+}
+
+/** The views a video tile's line tells (-1: none told) */
+export function viewsIn(line: string): number {
+    var rules = viewRules || (viewRules = makeViewRules());
+    var parts = line.split(BETWEEN);
+    for (var i = parts.length - 1; i >= 0; i -= 2) {
+        var part = parts[i].replace(MARKS, '').trim();
+        if (rules.bare.test(part)) {
+            return countOf(part);
+        }
+        for (var j = 0; j < rules.worded.length; j++) {
+            var worded = rules.worded[j].exec(part);
+            if (worded) {
+                return countOf(worded[1] || '1');
+            }
+        }
+    }
+    return -1;
+}
+
 /** A video tile's line with its view count as Settings › Screens › Views on tiles has it: with its icon or its word ("20K views"), the
  * number alone, or gone. The count is the last part of the line that is one, with its word or without; a line with none
  * stays as it is. named: a line that starts with the channel's name, which is no count where it stands alone */

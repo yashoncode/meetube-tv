@@ -60,7 +60,7 @@ import { END_SKIP_S, aheadPace, anyUpdating, endStream, keptFrom, Pieces, SABR_A
 import { bufferedOf, contentIn, dropsPast, durationOf, pace, plainTimes, timeOf } from './pace.js';
 import { framesFrom, trackScale, wholeFrames } from './containers.js';
 import { lineAnswered, networkFailed, onNetwork, stallWatch } from './networks.js';
-import { jumpWaits, keepPipeline, openPipeline, Pipeline, quieting, setLength, setLengthSoon, sourceClosed, spoilingFail } from './pipeline.js';
+import { jumpWaits, keepPipeline, openPipeline, Pipeline, quieting, setLength, setLengthSoon, ratioOf, sourceClosed, spoilingFail } from './pipeline.js';
 import { note } from './play-log.js';
 import { aheadMb, behindMb, bufferedMb, memoryTried, oldLetsGo, refused, roomGone, roomShare, triedAppend } from './room.js';
 
@@ -1045,7 +1045,7 @@ export class SabrEngine implements Engine {
         this.pump();
         // The pipeline the previous video left if it fits these formats, else a fresh one
         // (a start from a resume point seeks itself, once its keyframe's header is in: no seek by the pipeline before)
-        openPipeline(this.video, alone ? [video.mime] : [video.mime, audio.mime], startAt > 0).then(function (pipe) {
+        openPipeline(this.video, alone ? [video.mime] : [video.mime, audio.mime], startAt > 0, ratioOf(video)).then(function (pipe) {
             self.pipe = pipe;
             // Stopped meanwhile: kept for the next video
             if (self.stopped) {

@@ -102,8 +102,8 @@ function kindsOf(mimes: string[]): string[] {
 
 /** Whether a start of formats of these mimes takes the kept pipeline (else a fresh one opens: openPipeline); soon: of
  * one to come, the pipeline there now as kept by then (one playing is kept as the player stops) */
-export function takesKept(mimes: string[], soon?: boolean): boolean {
-    return (soon || kept) && sameKinds(mimes) === true;
+export function takesKept(mimes: string[], soon?: boolean, shape?: number): boolean {
+    return (soon || kept) && sameKinds(mimes, shape) === true;
 }
 
 /** Whether formats of these mimes would replace the pipeline there is (another kind: tearing it down blocks ~1 s) */
@@ -112,8 +112,20 @@ export function replacesPipeline(mimes: string[]): boolean {
 }
 
 /** Whether the pipeline there is takes formats of these mimes' kinds (null: none usable there) */
-function sameKinds(mimes: string[]): boolean | null {
-    return current && usable(current) ? kindsOf(mimes).join() === current.kinds.join() : null;
+function sameKinds(mimes: string[], shape?: number): boolean | null {
+    return current && usable(current) ? kindsOf(mimes).join() === current.kinds.join() && !reshapes(current.video, shape) : null;
+}
+
+/** Whether a picture of this shape (width by height; 0, none: not known) is another than the one the video showed last, on
+ * a TV of its own engine: LG's media pipeline, kept, cuts the next picture to the shape of the one before it, each
+ * video more of it (issues #86 and #92: a 4:3 video or a Short, then a 16:9 one). Android's takes any shape */
+function reshapes(video: HTMLVideoElement, shape?: number): boolean {
+    return !!shape && !android() && !!video.videoWidth && !!video.videoHeight && Math.abs(video.videoWidth / video.videoHeight / shape - 1) > 0.02;
+}
+
+/** A format's shape, for the kept pipeline's (reshapes; 0 not known) */
+export function ratioOf(f: { width: number; height: number }): number {
+    return f.width && f.height ? f.width / f.height : 0;
 }
 
 /** The video kind the current pipeline takes ('' none: any kind starts equally fast) */
@@ -123,10 +135,11 @@ export function pictureKind(): string {
 
 /** A pipeline for mimes ([video, audio]) on video, at time 0 like a new one: the kept one if its buffers fit (emptied;
  * announced as a load, its metadata already in), else a fresh one once its Media Source opens; rejects if Media Source
- * refuses the mimes. The picture's mime alone (an old engine's preview without sound): silence beside it */
-export function openPipeline(video: HTMLVideoElement, mimes: string[], seeks?: boolean): Promise<Pipeline> {
+ * refuses the mimes. The picture's mime alone (an old engine's preview without sound): silence beside it. shape: the
+ * picture's (ratioOf) */
+export function openPipeline(video: HTMLVideoElement, mimes: string[], seeks?: boolean, shape?: number): Promise<Pipeline> {
     var ask = ++asks;
-    if (!takesKept(mimes)) {
+    if (!takesKept(mimes, false, shape)) {
         return fresh(video, mimes);
     }
     // (the latest request's word: the emptying under way makes no seek of its own for an engine that seeks first)
@@ -362,9 +375,9 @@ var left: Pipeline | null = null;
  * takes a full second for it half the time, video.ts unloadVideo) but left playing for the next engine's fresh one
  * to replace, which that engine opens as it loads, its first requests already sent (dash.ts load); a caller whose
  * next engine comes later lets it go itself (letGoLeft). same: the video there goes on: at another pace, where the
- * pipeline takes it, by a jump (keepPipeline; not on webOS 1-2, which keep none) */
-export function leaveFor(video: HTMLVideoElement, mimes: string[], same?: boolean): void {
-    var takes = sameKinds(mimes);
+ * pipeline takes it, by a jump (keepPipeline; not on webOS 1-2, which keep none). shape: the next picture's (ratioOf) */
+export function leaveFor(video: HTMLVideoElement, mimes: string[], same?: boolean, shape?: number): void {
+    var takes = sameKinds(mimes, shape);
     leaving = takes === false ? video.paused ? '' : 'now' : !takes || !same ? '' :
         (current!.waits || current!.pace !== pace()) && !oldEngine() && video.currentTime < PACES_TO ? 'on' : 'same';
 }

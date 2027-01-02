@@ -51,7 +51,7 @@ var BUTTON_ICONS: { [iconType: string]: string } = {
 };
 
 /** Rows this old are refreshed behind the ones shown (Subscriptions sooner: main.ts) */
-var REFRESH_MS = 30 * 60 * 1000;
+var REFRESH_MS = 5 * 60 * 1000;
 /** Rows this old are refreshed as the app comes back to the front (new uploads seen without a restart: issue #34) */
 var FRONT_MS = 60 * 1000;
 /** Old rows shown that could not be renewed (the TV just woken, its Wi-Fi not back yet) are asked for again after this
@@ -802,8 +802,9 @@ export class FeedView implements View {
     cover(covered: boolean): void {
         this.covered = this.starting = covered;
         if (!covered) {
-            // (the player closed over History or Liked videos: what was just watched or liked shows)
-            if (this.shown && this.opts.anew) {
+            // (the player closed: over History or Liked videos what was just watched or liked shows; elsewhere rows
+            // gone old under the video are refetched, an app left open for days never was: issue #99)
+            if (this.shown) {
                 this.renew();
             }
             this.rowAhead();

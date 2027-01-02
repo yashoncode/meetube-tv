@@ -9,6 +9,7 @@ import { getJson } from '../core/http.js';
 import { tr } from '../core/i18n.js';
 import { oldEngine } from '../core/platform.js';
 import { Keeper } from './kept-pages.js';
+import { prefs } from './prefs.js';
 import { digest } from './sha256.js';
 
 var API = 'https://sponsorblock.inf.re/api/skipSegments/';
@@ -98,6 +99,11 @@ export function segmentAt(list: Segment[], t: number, skipped: { [index: number]
         }
     }
     return -1;
+}
+
+/** Whether part s is offered, not skipped at once: Ask first, but for the kinds set to skip by themselves (issue #91) */
+export function asksFor(s: Segment): boolean {
+    return prefs().skipAsk && prefs().skipAuto.indexOf(s.category) < 0;
 }
 
 /** A segment's category as Settings lists it (undefined: one not listed) */

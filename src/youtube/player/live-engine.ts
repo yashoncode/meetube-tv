@@ -43,7 +43,7 @@ import { Format, Live, Sabr } from '../api/streams.js';
 import { hideEvents, oneFragment, segmentStart, topBoxes } from './containers.js';
 import { BEHIND_S, MB, bufferedEnd, endFar, Engine, hopHole, KEYFRAME_IN, seekNudged, tellEnd, TICK_MS, WINDOW_S, listen, Listeners, unlistenAll, retriesRested, failedWait } from './engine.js';
 import { Asked, Got, sabrFailure, SabrLive } from './live-sabr.js';
-import { keepPipeline, openPipeline, Pipeline, replacePipeline, setLength, setLengthSoon, sourceClosed, spoilingFail } from './pipeline.js';
+import { keepPipeline, openPipeline, Pipeline, replacePipeline, setLength, setLengthSoon, ratioOf, sourceClosed, spoilingFail } from './pipeline.js';
 import { oldKeepsMb, refused } from './room.js';
 import { onLost, onNetwork } from './networks.js';
 import { Lost } from './lost.js';
@@ -315,7 +315,7 @@ export class LiveEngine implements Engine {
             self.headAt = Date.now();
             note('live', 'head ' + got.head + (self.early ? ' (fetched ahead)' : ''));
         });
-        this.take(openPipeline(this.video, [video.mime, audio.mime]), probe, function () { self.open(); });
+        this.take(openPipeline(this.video, [video.mime, audio.mime], false, ratioOf(video)), probe, function () { self.open(); });
     }
 
     /** The pipeline opening for this engine, taken as it comes (let go again if the engine has stopped meanwhile); then:

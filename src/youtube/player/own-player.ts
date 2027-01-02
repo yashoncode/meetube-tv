@@ -20,6 +20,7 @@
 // taking the keys, each Short a start as any video's.
 
 import { afterFrame, Box, fitImg, h, layoutBox, LAYOUT_HEIGHT, LAYOUT_WIDTH, setPicture, setShown, toggleClass } from '../core/dom.js';
+import { getText } from '../core/http.js';
 import { tr } from '../core/i18n.js';
 import { freshPress, KEY, KEYS_GAP } from '../core/keys.js';
 import { dragsPointer, onPointerMove, takesPointer, Taken as Clicked } from '../core/pointer.js';
@@ -29,7 +30,7 @@ import { load, save } from '../core/store.js';
 import { minuteOf } from '../core/time.js';
 import { VideoClock } from './video-clock.js';
 import { endOf, PlayerOsd, timeText } from './osd.js';
-import { Cue, SubtitleTrack, SubtitleView } from './subtitles.js';
+import { CensoredWord, censoredWords, Cue, SubtitleTrack, SubtitleView } from './subtitles.js';
 import { VoiceOver } from './voice-over.js';
 import { voiceVolume } from '../api/voice.js';
 import { cannotPlayText, PROBLEM, skipEdge, toast, toastOff } from '../ui/toast.js';
@@ -40,7 +41,7 @@ import { anotherKeySystem, keySystemFailed, keySystemOf } from '../api/key-syste
 import { dearrowOn, dearrowPicture, dearrowTitle, dearrowWait } from '../api/dearrow.js';
 import { DOT, Ended, Page, PlaylistInfo, thumbnail, thumbnailFallback, Video } from '../api/feed.js';
 import { LeftAt } from '../api/home-cards.js';
-import { BOOSTS, CAPTION_SIZES, ChoiceSetting, HIGHEST, Prefs, prefs, readAhead, setNames, setPref, VOICE_LANGUAGES } from '../api/prefs.js';
+import { BOOSTS, CAPTION_SIZES, ChoiceSetting, HIGHEST, jumpOf, Prefs, prefs, readAhead, setNames, setPref, VOICE_LANGUAGES } from '../api/prefs.js';
 import { captionsFor, channelCaptions, chooseCaptions } from '../api/channel-captions.js';
 import { ownSubtitles } from '../api/languages.js';
 import { chooseSpeed, keepsSpeeds, keptAs, keptSpeed, nearestSpeed, nextQuarter, readKeptSpeeds, speedName, SPEEDS, storeSpeeds } from '../api/speeds.js';
@@ -48,7 +49,7 @@ import { keyName, PLAYER, shortcutAt, wakeKey } from '../api/shortcuts.js';
 import { forgetScript, holdScript, keepsScript } from '../api/player-script.js';
 import { restartPage } from '../api/youtube.js';
 import { Replays, replays } from '../api/replays.js';
-import { Segment, segmentAt, segmentName, segments, skippedText } from '../api/sponsorblock.js';
+import { asksFor, Segment, segmentAt, segmentName, segments, skippedText } from '../api/sponsorblock.js';
 import { WatchReport } from '../api/stats.js';
 import { saidBy, saidOfVideo, botRefused, refusal, onlyYouTubePlays, protectedOnly, startedAhead, askAnew, Drm, Asking, audioOf, AudioTrack, copyIn, boostFor, signedInFirst, soundFailed, SOUNDS, someoneSignedIn, soundSignedIn, soundName, soundOf, stereoSound, stableFor, linesFor, linesOf, reachOf, readAs, Caption, captionIn, captionList, codecName, hdrOf, learnMethod, forgetGuestStreams, forgetOtherStreams, forgetStreams, Format, guestCut, guestCutAt, guestCutPassed, guestCutSeen, GUEST_LIVE_PLAYED_S, guestLivePlayed, guestLiveSeen, liveByAccount, kindOf, noneCanPlay, NoStreams, patient, pickFormat, playableStreams, preferred, hdrFailed, av1Told, onAv1Try, keeps, reread, reasonInLanguage, Sabr, sabrStreams, shortList, shortOf, streamsNow, startTrack, Storyboard, storyboardFrame, streamsBy, Streams, streamsFailure, stuckFor, switchedToSabr, unanswered, Upcoming, RATE_SURE, triedOut, shortsCodec, shellSound } from '../api/streams.js';
 import { answerAnew, setLineDown } from '../api/youtube.js';
@@ -57,7 +58,7 @@ import { channelPicture, run, watchIn, watchInfo, WatchInfo } from '../api/watch
 import { FillLoader, GLIDE_EASE } from '../ui/fill-loader.js';
 import { icon, setIcon } from '../ui/icons.js';
 import { PanelLine, SidePanel } from '../ui/side-panel.js';
-import { logo, logoRound } from '../ui/logo.js';
+import { logo, logoRound, signedIn } from '../ui/logo.js';
 import { isSpinner, Spinner } from '../ui/spinner.js';
 import { lookPart } from '../ui/theme.js';
 import { ColourPage } from '../views/colour-page.js';
@@ -69,7 +70,7 @@ import { applyEffects, effectsWork, enterPip, EQ_BASS_BOOST, EQ_OFF, equalizerPr
 import { END_SKIP_S, SKIP_CHAIN_S, BEHIND_MB, bufferedEnd, Engine, Handover, handoverFormat, lengthOf, LivePlays, LOSS_MAX_S, nativeHook, sameFormat, QUALITY_SWITCH_S, SWITCH_MIN_S } from './engine.js';
 import { licence } from './keys.js';
 import { LiveEngine, liveShare, LiveSpan, liveTime, LIVE_NEAR_S } from './live-engine.js';
-import { leaveFor, leavesNow, leaveSoon, letGoLeft, OFF_START_S, pauseVideo, pictureKind, playVideo, releasePipeline, replacesPipeline, seeksNext, unleave } from './pipeline.js';
+import { leaveFor, leavesNow, leaveSoon, letGoLeft, OFF_START_S, pauseVideo, pictureKind, playVideo, releasePipeline, replacesPipeline, seeksNext, ratioOf, unleave } from './pipeline.js';
 import { note, ranges } from './play-log.js';
 import { problem, quiet, rawOf } from '../core/problems.js';
 import { BarMarks, chapterJump } from './bar-marks.js';
@@ -91,6 +92,7 @@ import { dropRoom, keepRoom, roomMb, smallTv, tryRoom } from './room.js';
 import { base64, base64Bytes } from '../api/sabr.js';
 import { bufferedOf, contentIn, durationOf, fittingPace, pace, pacedVideos, paceFits, rateOf, rescales, seekVideo, setPace, strained, timeOf } from './pace.js';
 import { ShortsView, shortsBox } from './shorts.js';
+import { Signs } from './signs.js';
 import { shownTime } from './sound.js';
 import { EvenTime } from './clock.js';
 import { SongScreen } from './song-screen.js';
@@ -230,6 +232,8 @@ var SUBTITLE_BACK_S = 0.5;
  * before the sound): the time standing this near the end this long ends it here */
 var END_STUCK_S = 0.5;
 var END_STUCK_MS = 1500;
+/** The share of a video past which it has been watched: it leaves Watch later (Settings › Filters › Clear watched videos) */
+var LATER_DONE = 0.95;
 /** webOS 1-2: a failure or a freeze this near the stream's end (s), the engine's every segment in, ends the video there
  * (endsEarly; issue #19: two videos of 5:00 stopped 1.3 and 1.8 s before it, all of them loaded) */
 var END_EARLY_S = 2.5;
@@ -298,9 +302,16 @@ var startKind = 'guest';
 var FILL_MS = 300;
 var SHOWN_MS = 370;
 var FILL_NOW_MS = 200;
+/** The width the comments beside the video take (px of the layout: their panel's 456, its margins) */
+var COMMENTS_ROOM = 480;
 function keysLine(chapters: boolean): string {
-    var parts = [tr('OK pause'), prefs().jumpOn === 'ok' ? tr('Left / Right choose a place (twice: chapter), OK jumps there') :
-        tr('Left / Right jump {1} s (twice: chapter)', prefs().jumpSeconds)];
+    var s = prefs().jumpSeconds;
+    var back = prefs().jumpBack || s;
+    var far = back === s ? String(s) : back + ' / ' + s;
+    var twice = prefs().jumpChapters;
+    var parts = [prefs().okButton === 'controls' ? tr('OK controls') : tr('OK pause'), prefs().jumpOn === 'ok' ?
+        (twice ? tr('Left / Right choose a place (twice: chapter), OK jumps there') : tr('Left / Right choose a place, OK jumps there')) :
+        twice ? tr('Left / Right jump {1} s (twice: chapter)', far) : tr('Left / Right jump {1} s', far)];
     if (chapters) {
         parts.push(tr('Up chapters'));
     }
@@ -569,6 +580,7 @@ export class OwnPlayer {
     private hideTimer = 0;
     private frameFor = -1;
     private sheet = new Image();
+    private signs: Signs;
     private osd: PlayerOsd;
     private watchPage: WatchPage | null = null;
     private watchAt: Node;
@@ -602,6 +614,13 @@ export class OwnPlayer {
      * while it speaks (1: all), and its subtitles as one more choice (null: none come yet) */
     private voiceOver: VoiceOver;
     private duck = 1;
+    /** The words its automatic subtitles censor (Settings › Language & subtitles › Mute censored words), whether the
+     * playhead is in one (no sound), and the timer for the next one's start or its end */
+    private censored: CensoredWord[] = [];
+    private hushed = false;
+    private hushTimer = 0;
+    /** This video was taken off Watch later (Settings › Filters › Clear watched videos) */
+    private laterTold = false;
     private voiceCaption: Caption | null = null;
     private voiceCues: Cue[] = [];
     /** The subtitles Yandex's took the place of: shown again as the voice-over ends */
@@ -953,6 +972,7 @@ export class OwnPlayer {
         this.filling = this.loader = new FillLoader(this.el, true);
         // (its place only: a spinner's elements are made the first time it shows)
         this.spinner = new Spinner(this.el);
+        this.signs = new Signs(this.el);
         this.osd = new PlayerOsd(this.el, function () {
             // (a paused video's end as a time of day moves on with the clock: told anew at each look while the bar stays)
             if (self.video.paused) {
@@ -970,8 +990,10 @@ export class OwnPlayer {
             self.chat.lift();
             self.closeChapters(false);
             self.clock.with(false);
+            self.drawSigns();
         }, function () {
             self.clock.with(true);
+            self.drawSigns();
         });
         // The watch page's place among the layers (built on first use, or ahead: prepare), over the playlist's panel
         this.watchAt = this.el.appendChild(document.createComment('watch page'));
@@ -1013,7 +1035,7 @@ export class OwnPlayer {
             duck: function (share) {
                 self.duck = share;
                 if (!self.peek) {
-                    self.video.volume = self.volume * self.duck;
+                    self.video.volume = self.loudness();
                 }
             },
             cues: function (cues) { self.voiceSubtitles(cues); },
@@ -1187,7 +1209,10 @@ export class OwnPlayer {
         this.video.addEventListener('timeupdate', function () { self.voiceTime(false); });
         // The bar's time at the new rate: a paused video has no time update to tell it (webOS: a new pace starts its
         // video anew, which does)
-        this.video.addEventListener('ratechange', function () { self.timeAnew(); });
+        this.video.addEventListener('ratechange', function () {
+            self.timeAnew();
+            self.drawSigns();
+        });
         this.video.addEventListener('waiting', function () { self.waited(); });
         ['playing', 'pause', 'waiting', 'seeking', 'seeked', 'ended', 'durationchange'].forEach(function (type) {
             self.video.addEventListener(type, function () { self.onChange(); });
@@ -1258,7 +1283,13 @@ export class OwnPlayer {
             restPage: function (page: Page) { self.onPageAhead(page); },
             live: function () { return self.liveSpan(); },
             length: function () { return self.length(); },
-            comments: function (id: string | null) { self.onComments(id); },
+            comments: function (id: string | null) {
+                self.onComments(id);
+                // (Settings › Screens › Comments beside the video, issue #93: the picture in the room the panel leaves)
+                if (prefs().commentsBeside && !self.listPanel.shown) {
+                    self.room(id ? COMMENTS_ROOM : 0);
+                }
+            },
             line: function (text: string) { self.osd.setMeta(text); },
             lineShown: function () { return self.osd.asked; }
         }, this.watchAt);
@@ -1266,6 +1297,7 @@ export class OwnPlayer {
         made.onShown = function (shown) {
             toggleClass(self.el, 'by-player--watch', shown);
             self.holdChat();
+            self.drawSigns();
         };
         made.onReadDone = function () { self.endGoesOn(); };
         made.setVolume(this.volumeLevel, this.volumeMuted);
@@ -1393,7 +1425,7 @@ export class OwnPlayer {
             toggle: function () { self.playPause('toggle'); },
             controlsShown: function () { return self.osd.shown; },
             hideControls: function () { self.osd.hide(); },
-            jump: function (by: number) { self.jump(by * prefs().jumpSeconds); },
+            jump: function (by: number) { self.jump(Math.abs(by) * jumpOf(by < 0)); },
             stuck: function () {
                 self.stop();
                 toast(cannotPlayText(''), undefined, PROBLEM);
@@ -1812,7 +1844,7 @@ export class OwnPlayer {
         this.video.muted = this.volumeMuted;
         // Full sound again (a preview taken over while its sound faded)
         clearInterval(this.fadeTimer);
-        this.video.volume = this.volume * this.duck;
+        this.video.volume = this.loudness();
         this.peekBegan = null;
         toggleClass(this.el, 'by-player--peek', false);
         toggleClass(this.el, 'by-player--under', false);
@@ -2124,7 +2156,7 @@ export class OwnPlayer {
         // (the element a tile's preview's: it keeps its own sound, with or without, and its fade; its take-over gives
         // it the player's, unpeek. A hidden start's sound as it comes)
         if (!this.peek) {
-            this.video.volume = this.volume * this.duck;
+            this.video.volume = this.loudness();
             if (this.hideUntil) {
                 this.hideMuted = muted;
             } else {
@@ -2237,7 +2269,7 @@ export class OwnPlayer {
                 // (the chapter row open: closed first, as its Back closes it; else it stayed open on a chapter the video
                 // had left, its marker the jump's)
                 this.closeChapters(true);
-                this.jump(code === KEY.REWIND ? -prefs().jumpSeconds : prefs().jumpSeconds);
+                this.jump(jumpOf(code === KEY.REWIND));
             }
             return true;
         }
@@ -2291,13 +2323,17 @@ export class OwnPlayer {
                 if (part >= 0 && this.moving && !this.video.paused && segmentAt(this.segments, timeOf(this.video), this.skipped) === part) {
                     this.offeredPart = -1;
                     this.skip(part);
+                } else if (prefs().okButton === 'controls' && this.moving && !this.video.paused && !this.stopped && this.target < 0 && !this.landing) {
+                    // (issue #98: OK brings the buttons, one of them pauses; a paused video plays on, a jump waiting
+                    // for OK goes)
+                    this.openWatch();
                 } else {
                     this.playPause('toggle');
                 }
                 return true;
             case KEY.LEFT:
             case KEY.RIGHT:
-                this.jump(code === KEY.LEFT ? -prefs().jumpSeconds : prefs().jumpSeconds, true);
+                this.jump(jumpOf(code === KEY.LEFT), true);
                 return true;
             case KEY.UP:
                 // The bar, with the chapters to pick from; Up again closes it (back to the picture alone)
@@ -2378,6 +2414,37 @@ export class OwnPlayer {
                 break;
             case 'comments':
                 this.openComments();
+                break;
+            case 'description':
+                if (this.watch.details) {
+                    this.openWatch();
+                    this.watch.openDescription();
+                } else {
+                    this.noDetails();
+                }
+                break;
+            case 'channel':
+                var of = this.watch.details;
+                // (a video of two channels has no link to either in its details: its uploader's, as the streams tell)
+                var by = of && of.channelPage || (this.streams && this.streams.channelId ? { browseId: this.streams.channelId } : null);
+                if (by) {
+                    this.onPage(by);
+                } else {
+                    this.noDetails();
+                }
+                break;
+            case 'zoom':
+                // (not the Shorts screen's: always whole)
+                if (!this.shortsOn) {
+                    setPref('videoFit', VIDEO_FITS[(VIDEO_FITS.indexOf(prefs().videoFit) + 1) % VIDEO_FITS.length]);
+                    this.refit();
+                    toast(tr('Zoom') + ': ' + fitName(prefs().videoFit), 'info');
+                }
+                break;
+            case 'mini':
+                if (!this.shortsOn) {
+                    this.onMini();
+                }
                 break;
             case 'saveLater':
                 this.saveLater();
@@ -2499,7 +2566,7 @@ export class OwnPlayer {
      * this video at where that is less, and what keeps it (kept: keepSpeed's) */
     private saySpeed(rate: number, kept: string): void {
         var plays = this.paceOf(rate, this.pacedOn(this.streams));
-        var keeps = kept === 'video' ? tr('for this video') : kept === 'channel' ? tr('for this channel') : kept === 'both' ?
+        var keeps = kept === 'all' ? tr('for every video') : kept === 'video' ? tr('for this video') : kept === 'channel' ? tr('for this channel') : kept === 'both' ?
             tr('for this video and its channel') : kept === 'default' ? tr('the default again') : '';
         toast(tr('Speed: {1}', speedName(rate)) + (plays < rate ? ' · ' + tr('Plays at {1} on this video', speedName(plays)) : '') +
             (keeps ? ' · ' + keeps : ''), 'info');
@@ -2511,8 +2578,17 @@ export class OwnPlayer {
      * (saySpeed) */
     private keepSpeed(rate: number): string {
         var want = this.want;
-        if (!want || want.shorts || !keepsSpeeds()) {
+        if (!want || want.shorts) {
             return '';
+        }
+        // (Settings › Playback › Keep the speed: the next videos', after a restart too; a speed per channel or video has
+        // its own way, Playback speed the default there)
+        if (!keepsSpeeds()) {
+            if (!prefs().speedKeep) {
+                return '';
+            }
+            setPref('speed', nearestSpeed(rate));
+            return 'all';
         }
         var how = keptAs(want.id, this.streams && this.streams.channelId || '', rate);
         // (one passed through, or the default's where none was kept: none)
@@ -2791,6 +2867,18 @@ export class OwnPlayer {
         if (this.shortsOn) {
             toggleClass(this.el, 'by-player--paused', this.held || this.video.paused);
         }
+        this.drawSigns();
+    }
+
+    /** The small signs over the picture as the video is now (signs.ts): only with nothing of the player's over it, and
+     * not in the Shorts screen, which has its own */
+    private drawSigns(): void {
+        var v = this.video;
+        var clear = !!this.want && this.moving && !v.ended && !this.shortsOn && !this.osd.shown && !(this.watchPage && this.watchPage.shown);
+        var span = clear ? this.liveSpan() : null;
+        var length = clear && !span ? this.length() : 0;
+        var rate = clear ? this.playbackSpeed : 1;
+        this.signs.draw(clear, span ? liveShare(span.at, span) : length > 0 ? timeOf(v) / length : 0, clear && v.paused, rate === 1 ? '' : rate + 'x');
     }
 
     /** The player's spinner hidden in ms (as the picture comes; 0 at once), but not while it shows the Shorts screen's
@@ -2837,7 +2925,7 @@ export class OwnPlayer {
         if (!w) {
             return;
         }
-        var chapters = this.watch.details ? this.watch.details.chapters : null;
+        var chapters = this.watch.details && prefs().jumpChapters ? this.watch.details.chapters : null;
         // (from a jump still on its way: where it goes)
         var t = pressAim(this.presses, seconds, Date.now(), this.position(), this.aimedAt(),
             w, chapters);
@@ -3436,7 +3524,7 @@ export class OwnPlayer {
         var known = taken || this.video.paused || !pictureKind() ? null : streamsNow(want.id, want.t);
         var first = known && !shortOf(known) ? firstOf(known, want.itag, want.audioId) : null;
         if (first && first.video && first.track) {
-            leaveFor(this.video, [first.video.mime, audioOf(first.track).mime]);
+            leaveFor(this.video, [first.video.mime, audioOf(first.track).mime], false, ratioOf(first.video));
         }
         if (peek) {
             this.peek = null;
@@ -4507,7 +4595,7 @@ export class OwnPlayer {
             // (another kind follows: the pipeline playing is let go as it plays, not kept for a moment. Another pace: it
             // plays on until the new one's media is there, and jumps to it)
             if (sound) {
-                leaveFor(this.video, [video.mime, sound.mime], anew);
+                leaveFor(this.video, [video.mime, sound.mime], anew, anew ? 0 : ratioOf(video));
             }
             // (the engine stops at the pace it played at: what it leaves is told in its times)
             setPace(was);
@@ -6054,6 +6142,7 @@ export class OwnPlayer {
         }
         this.endOffered = null;
         this.want = null;
+        this.drawSigns();
         this.gen++;
         this.streams = null;
         this.format = null;
@@ -6067,6 +6156,9 @@ export class OwnPlayer {
         this.soonFrom = null;
         // (and their marks off the bar at once: drawn anew as the next video's length, parts and chapters come)
         this.segments = [];
+        this.censored = [];
+        this.laterTold = false;
+        this.hush();
         // (a part offered to skip: its toast goes with the video)
         this.offer(-1);
         this.osdMarks.draw([], [], 0);
@@ -7317,7 +7409,7 @@ export class OwnPlayer {
     private pastSkipped(t: number): number {
         var at = segmentAt(this.segments, t, this.skipped);
         // (Ask first: a start in a part plays it, offered as it plays: tick)
-        if (at < 0 || prefs().skipAsk) {
+        if (at < 0 || asksFor(this.segments[at])) {
             return t;
         }
         return this.skipFrom(at);
@@ -7331,7 +7423,7 @@ export class OwnPlayer {
         toast(skippedText(list[at]), undefined, skipEdge(list[at].category));
         this.skipped[at] = true;
         this.skippedFrom = list[at].start;
-        return chainEnd(list, end, this.skipped);
+        return chainEnd(list, end, this.skipped, asksFor(list[at]));
     }
 
     /** The video's real length (s) while its engine tells the TV a shorter one (a start's or a jump's window:
@@ -7347,7 +7439,7 @@ export class OwnPlayer {
         var self = this;
         engine.quick = quickJumps();
         engine.skips = function () {
-            return self.engine === engine && !prefs().skipAsk ? self.segments.filter(function (s, i) { return !self.skipped[i]; }) : [];
+            return self.engine === engine ? self.segments.filter(function (s, i) { return !self.skipped[i] && !asksFor(s); }) : [];
         };
         engine.loaded = function (bytes, ms) {
             if (self.engine === engine) {
@@ -7914,6 +8006,7 @@ export class OwnPlayer {
             want.peeked = false;
             this.afterMoving(wait, function () { self.beside(); });
             this.afterMoving(guestCut() - timeOf(v) < HANDOVER_ASK_S ? wait : HANDOVER_ASK_MS, function () { self.handOverAhead(want as Want); });
+            this.findCensored(want);
             // Playing now (no longer loading)
             this.onChange();
             // One report per playback (renewed URLs restart the picture, not the playback)
@@ -7960,6 +8053,11 @@ export class OwnPlayer {
         var whole = this.moving && !want.shorts && !span ? this.length() : 0;
         if (whole > 0) {
             this.nearEnd(whole - playhead);
+            if (!this.laterTold && playhead > whole * LATER_DONE && prefs().laterClear && signedIn()) {
+                this.laterTold = true;
+                // (one not in the list: YouTube changes nothing)
+                run(watchLaterRemove(want.id)).then(null, function () { note('later', 'not taken off'); });
+            }
         }
         if (this.osd.shown && span) {
             // Live: LIVE, or how far behind the head (a pending jump's), on a bar over the stream's window
@@ -7969,18 +8067,68 @@ export class OwnPlayer {
             this.showTime(length);
             this.showLoaded();
         }
+        this.drawSigns();
         this.drawSubtitle(false);
         this.stats.tick();
         // A part the playhead is in (its timer missed it, or a jump landed in it), only once the picture moves: a start
         // skips segments itself, and before that the time may be stale; nor while a jump waits in the engine (it plays
         // on where it was until then: the jump is not given up for a part there). Then the timer for the next one
         var at = this.moving && !this.seekPending() ? segmentAt(this.segments, timeOf(v), this.skipped) : -1;
-        if (prefs().skipAsk) {
-            this.offer(at);
-        } else if (at >= 0 && this.engine) {
+        var asks = at >= 0 && asksFor(this.segments[at]);
+        this.offer(asks ? at : -1);
+        if (at >= 0 && !asks && this.engine) {
             this.skip(at);
         }
         this.armSkip();
+        if (this.censored.length) {
+            this.hush();
+        }
+    }
+
+    /** The element's volume: the viewer's, lowered under a voice-over, none in a censored word */
+    private loudness(): number {
+        return this.hushed ? 0 : this.volume * this.duck;
+    }
+
+    /** The censored words of want's automatic subtitles, asked for once it plays (api: fmt=json3 times each word) */
+    private findCensored(want: Want): void {
+        var self = this;
+        var s = this.streams;
+        var c = s && !s.live && prefs().muteCensored ? s.captions.filter(function (one) { return one.kind === 'asr'; })[0] : null;
+        if (c && !this.censored.length) {
+            getText(c.url.replace('&fmt=vtt', '&fmt=json3')).then(function (json) {
+                if (self.want === want) {
+                    self.censored = censoredWords(json);
+                    note('censored', String(self.censored.length));
+                }
+            }).then(null, function () { note('censored', 'subtitles failed'); });
+        }
+    }
+
+    /** No sound while the playhead is in a censored word of the video's own audio (a dub says it elsewhere), looked at
+     * anew at each time update and by a timer at the next word's start or this one's end */
+    private hush(): void {
+        var self = this;
+        clearTimeout(this.hushTimer);
+        var t = timeOf(this.video);
+        var list = this.audioTrack && !this.audioTrack.original ? [] : this.censored;
+        var next = 0;
+        while (next < list.length && list[next].end <= t) {
+            next++;
+        }
+        var word = list[next];
+        var on = !!word && t >= word.start;
+        if (on !== this.hushed) {
+            this.hushed = on;
+            if (!this.peek) {
+                this.video.volume = this.loudness();
+            }
+        }
+        var left = word ? (on ? word.end : word.start) - t : 0;
+        // (further off: the next time update looks again)
+        if (word && left < 1 && this.runsOn()) {
+            this.hushTimer = setTimeout(function () { self.hush(); }, Math.max(10, left * 1000 / rateOf(this.video))) as unknown as number;
+        }
     }
 
     /** A video playing left (s) before its end: what plays at the end preloaded NEXT_AHEAD_S before it; where that
@@ -8034,9 +8182,9 @@ export class OwnPlayer {
         var list = this.segments;
         var t = timeOf(v);
         var next = -1;
-        var runs = this.runsOn() && !prefs().skipAsk;
+        var runs = this.runsOn();
         for (var i = 0; runs && i < list.length; i++) {
-            if (!this.skipped[i] && list[i].start > t && (next < 0 || list[i].start < list[next].start)) {
+            if (!this.skipped[i] && !asksFor(list[i]) && list[i].start > t && (next < 0 || list[i].start < list[next].start)) {
                 next = i;
             }
         }
@@ -8536,16 +8684,17 @@ export function startOf(asked: Promise<Streams>, id: string, t: number): Promise
     return Promise.all<any>([asked, parts]).then(function (got) {
         var parts = got[1] as Segment[];
         var none = {};
-        var at = prefs().skipAsk ? -1 : segmentAt(parts, t, none);
-        return { streams: got[0] as Streams, formats: startFormats(got[0]), t: at < 0 ? t : chainEnd(parts, parts[at].end, none) };
+        var at = segmentAt(parts, t, none);
+        return { streams: got[0] as Streams, formats: startFormats(got[0]), t: at < 0 || asksFor(parts[at]) ? t : chainEnd(parts, parts[at].end, none) };
     });
 }
 
 /** Where playing goes on from a part to skip ending at end: past the parts that follow at once too (within
- * SKIP_CHAIN_S), each marked in skipped (skipFrom; startOf, whose start is then where the player's own skip lands) */
-function chainEnd(list: Segment[], end: number, skipped: { [index: number]: boolean }): number {
+ * SKIP_CHAIN_S), each marked in skipped (skipFrom; startOf, whose start is then where the player's own skip lands).
+ * asked: the viewer skipped the first one, the parts asked for too go with it (else they are still offered) */
+function chainEnd(list: Segment[], end: number, skipped: { [index: number]: boolean }, asked?: boolean): number {
     for (var i = 0; i < list.length; i++) {
-        if (!skipped[i] && list[i].start <= end + SKIP_CHAIN_S && list[i].end > end) {
+        if (!skipped[i] && (asked || !asksFor(list[i])) && list[i].start <= end + SKIP_CHAIN_S && list[i].end > end) {
             skipped[i] = true;
             end = list[i].end;
             i = -1;

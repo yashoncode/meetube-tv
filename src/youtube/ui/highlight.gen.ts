@@ -21,7 +21,7 @@ export var BUTTON_RULES = ".by-page-button:not([class*=\"--focused\"]) { backgro
 
 // Settings › Theme › Colours › Progress bar: the rules that draw the bars red, $P the colour ($P@ and an alpha: see-through)
 // (ui/theme.ts progressRules)
-export var PROGRESS_RULES = ".bd-tile-progress-fill { background: $P }\n.by-sizes-player-fill { background: $P }\n.by-colours-bar-fill { background: $P }\n.by-colours-bar-marker { background: $P }\n.by-colours-bar-line { background: $P }\n.by-colours-bar-knob { background: $P }\n.by-shorts-progress-fill { background: $P }\n.by-player .osd-fill, .by-player .osd-marker { background: $P }\n.by-player .osd-marker { box-shadow: 0 0 10px 3px $P@0.75 }\n.by-watch-played { background: $P }\n.by-watch-knob { background: $P; box-shadow: 0 0 12px 4px $P@0.8 }\n.by-watch-marker { background: $P@0.6; box-shadow: 0 0 8px 2px $P@0.45 }";
+export var PROGRESS_RULES = ".bd-tile-progress-fill { background: $P }\n.by-sizes-player-fill { background: $P }\n.by-colours-bar-fill { background: $P }\n.by-colours-bar-marker { background: $P }\n.by-colours-bar-line { background: $P }\n.by-colours-bar-knob { background: $P }\n.by-shorts-progress-fill { background: $P }\n.by-player .osd-fill, .by-player .osd-marker { background: $P }\n.by-player .osd-marker { box-shadow: 0 0 10px 3px $P@0.75 }\n.by-watch-played { background: $P }\n.by-watch-knob { background: $P; box-shadow: 0 0 12px 4px $P@0.8 }\n.by-watch-marker { background: $P@0.6; box-shadow: 0 0 8px 2px $P@0.45 }\n.by-signs-fill { background: $P }";
 
 // Settings › Theme › Colours › Buffered part: the bars' buffered stretch, its see-through white $L and its alpha
 export var LOADED_RULES = ".by-watch-loaded, .by-osd-loaded, .by-colours-bar-loaded { background: $L@0.45 }";

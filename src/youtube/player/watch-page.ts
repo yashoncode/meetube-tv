@@ -27,7 +27,7 @@ import { dearrowTitle } from '../api/dearrow.js';
 import { dislikes, shortCount } from '../api/dislikes.js';
 import { dots, Page, placeIn, PlaylistInfo, Video, videoOf } from '../api/feed.js';
 import { filterVideos, shortsShown } from '../api/filters.js';
-import { prefs } from '../api/prefs.js';
+import { jumpOf, prefs } from '../api/prefs.js';
 import { Segment } from '../api/sponsorblock.js';
 import { Comments, comments, WatchInfo } from '../api/watch.js';
 import { apply, openSaveTo, pressSubscribe, subscribed } from '../ui/account.js';
@@ -569,6 +569,10 @@ export class WatchPage {
      * tiles and their pictures, even while it is hidden. later: the page left for now, until it opens (show) or the
      * player has it drawn (ready) */
     setInfo(info: WatchInfo | null, later?: boolean): void {
+        // (Settings › Playback › Automatic chapters)
+        if (info && info.autoChapters && !prefs().autoChapters) {
+            info.chapters = [];
+        }
         this.info = info;
         if (!info) {
             this.setStatus(tr('Could not load the related videos.'));
@@ -1044,7 +1048,7 @@ export class WatchPage {
         switch (code) {
             case KEY.LEFT:
             case KEY.RIGHT:
-                this.actions.jump(code === KEY.LEFT ? -prefs().jumpSeconds : prefs().jumpSeconds);
+                this.actions.jump(jumpOf(code === KEY.LEFT));
                 break;
             case KEY.OK:
                 this.actions.toggle();
@@ -1161,6 +1165,11 @@ export class WatchPage {
     /** Something to read open over the video: its comments, or the side panel (the description, Save...) */
     get reading(): boolean {
         return this.comments.shown || this.panel.shown;
+    }
+
+    /** The description over the video, as its Description button opens it (a remote's shortcut) */
+    openDescription(): void {
+        this.descriptionPanel();
     }
 
     /** Likes or dislikes; pressing the active one again clears it */

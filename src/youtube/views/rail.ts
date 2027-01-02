@@ -24,6 +24,7 @@ import { tr } from '../core/i18n.js';
 import { KEY, KeyHandler, KEYS_GAP } from '../core/keys.js';
 import { takesPointer } from '../core/pointer.js';
 import { timeOfDay, twelveHour } from '../core/time.js';
+import { isNew, NEW_MENU } from '../api/prefs.js';
 import { Clock } from '../ui/clock.js';
 import { icon, railIcon, setIcon } from '../ui/icons.js';
 import { drawLogo } from '../ui/logo.js';
@@ -1092,7 +1093,8 @@ export class Rail implements KeyHandler {
             (this.focused && this.at < 0 && !e ? ' by-rail-logo--focused' : ''));
         for (var i = 0; i < this.els.length; i++) {
             setClass(this.els[i], e ? this.rowClass('by-rail-item', i) : 'by-rail-item' + (this.lineShown && this.tops[i] ? ' by-rail-item--top' : '') +
-                (i === this.selected ? ' by-rail-item--selected' : '') + (this.focused && i === this.at ? ' by-rail-item--focused' : ''));
+                (i === this.selected ? ' by-rail-item--selected' : '') + (this.focused && i === this.at ? ' by-rail-item--focused' : '') +
+                (i !== this.selected && this.items[i].id === 'settings' && isNew(NEW_MENU) ? ' by-rail-item--new' : ''));
         }
         var p = this.editParts;
         if (e && p) {

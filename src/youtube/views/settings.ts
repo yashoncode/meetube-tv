@@ -38,11 +38,11 @@ import { hasDownloads } from '../api/downloads.js';
 import { View } from '../core/view.js';
 import { AccountGroup, AccountSetting, historySettings } from '../api/account-settings.js';
 import { Ask } from '../api/feed.js';
-import { FilterScreen } from '../api/filters.js';
+import { agesRead, FilterScreen } from '../api/filters.js';
 import { ALWAYS, audioLanguages, countries, languageName, offeredLanguages } from '../api/languages.js';
 import { channelChanges, ChannelCaptions, channelList, forgetChannels, setChannel } from '../api/channel-captions.js';
 import { forgetSpeeds, keptCount, KeptSpeed, keptSpeeds, setKeptSpeed, speedChanges, speedName, SPEEDS, SpeedsOf } from '../api/speeds.js';
-import { AI_NAME, BOOSTS, CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, DUCKS, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOICE_LANGUAGES, VOLUMES, JUMPS } from '../api/prefs.js';
+import { AI_NAME, BOOSTS, CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, DUCKS, HIGHEST, HomeRow, isNew, MARGINS, NEW_MENU, prefDefault, prefs, Prefs, setNames, setPref, Value, VOICE_LANGUAGES, VOLUMES, JUMPS } from '../api/prefs.js';
 import { keyName, shortcutOf, shortcuts } from '../api/shortcuts.js';
 import { PARTS } from '../api/sponsorblock.js';
 import { codecPlays, codecUntried, hdrBlocked, hdrState, routeState, smallScreen, soundName, soundPlays, SOUNDS, shellSound } from '../api/streams.js';
@@ -127,6 +127,8 @@ interface Setting {
      * stamp: counts the changes, made: the count it was made at, -1 not yet) */
     remake?: { stamp: () => number; settings: () => Setting[] };
     made?: number;
+    /** One the latest version brought (its name in NEW_SETTINGS, api/prefs.ts): a dot until it is looked at */
+    fresh?: string;
     /** Its name in the middle's list where that is not its own (an add-on of one setting: the add-on's) */
     name?: string;
     /** The setting a choice opens in place of these choices (Auto-hide's margins; null: the choice is set as any):
@@ -696,7 +698,7 @@ var CHOICES_VIEW = 14;
 
 /** The prefs that are lists of choices, each set by itself (several) */
 type ListPref = 'skip' | 'dearrowOptions' | 'listButtons' | 'hideHome' | 'hideSubs' | 'hideSearch' | 'hideChannel' | 'hideLater' | 'hideRelated' |
-    'homeRows' | 'keywordsIn' | 'autoHide' | 'watchButtons';
+    'homeRows' | 'keywordsIn' | 'autoHide' | 'watchButtons' | 'playerSigns' | 'skipAuto';
 
 /** An app pref listing several choices, each turned on and off by itself; offNote: an Off first (with that note) that sets
  * none of them (set while none is; chosen again then, the default ones are set again); then: called after a choice */
@@ -750,7 +752,7 @@ function tileKinds(): Choice[] {
         { value: 'mixes', name: tr('Mixes'), note: tr('YouTube\'s mixes of a video and others like it') },
         { value: 'playlists', name: tr('Playlists'), note: tr('playlists, and shows made of them') },
         { value: 'members', name: tr('Members only'), note: tr('videos for a channel\'s members') }
-    ];
+    ].concat(agesRead() ? [{ value: 'streamed', name: tr('Past live streams'), note: tr('streams that have ended') }] : []);
 }
 
 /** A screen's filter: the kinds of tiles it hides */
@@ -996,6 +998,18 @@ function filters(type: (title: string, taken: (text: string) => void) => void): 
             { value: 3600, name: tr('1 hour'), note: length },
             { value: 7200, name: tr('2 hours'), note: length }
         ]),
+        fresh('filterViews', pref(tr('Fewer views than'), tr('Videos with fewer views are hidden on Home, in search results and in related videos'), pic('clear_watch_history'), 'filterViews',
+            ([{ value: 0, name: tr('Off'), note: tr('no video is hidden for its views') }] as Choice[]).concat([1000, 10000, 100000, 1000000].map(function (n) {
+                return { value: n, name: shortCount(n), note: tr('Subscriptions, Watch later and channel pages still show them') };
+            })))),
+        agesRead() ? fresh('filterOlder', pref(tr('Older than'), tr('Older videos are hidden on Home, in search results and in related videos'), pic('clear_watch_history'), 'filterOlder', [
+            { value: 0, name: tr('Off'), note: tr('no video is hidden for its age') },
+            { value: 30, name: tr('1 month'), note: '' },
+            { value: 180, name: tr('6 months'), note: '' },
+            { value: 365, name: tr('1 year'), note: '' },
+            { value: 1095, name: tr('3 years'), note: '' },
+            { value: 1825, name: tr('5 years'), note: '' }
+        ])) : '',
         hiddenChannels(),
         pref(tr('Hidden channels also in Subscriptions'), tr('Whether the channels hidden are hidden in Subscriptions too'), pic('clear_watch_history'),
             'hiddenChannelsInSubs', onOff(tr('their videos are hidden in Subscriptions too'), tr('Subscriptions shows them'))),
@@ -1027,9 +1041,48 @@ function filters(type: (title: string, taken: (text: string) => void) => void): 
         hideOn(tr('Hide on channel pages'), tr('The kinds of tiles a channel\'s page leaves out'), 'hideChannel'),
         tr('Watch later'),
         hideOn(tr('Hide in Watch later'), tr('The kinds of tiles Watch later leaves out'), 'hideLater'),
+        fresh('laterClear', pref(tr('Clear watched videos'), tr('What happens to a video in Watch later once you have watched it'), pic('clear_watch_history'), 'laterClear',
+            onOff(tr('it leaves the list by itself near its end'), tr('it stays until you remove it')))),
         tr('Watch page'),
         hideOn(tr('Hide in related videos'), tr('The kinds of tiles the related videos under a video in MeeTube\'s player leave out'), 'hideRelated')
-    ];
+    ].filter(function (s) { return !!s; });
+}
+
+/** s, one of the latest version's (NEW_SETTINGS): a dot until it is looked at */
+function fresh(id: string, s: Setting): Setting {
+    s.fresh = id;
+    return s;
+}
+
+/** Whether a dot shows on s: a new one not looked at yet, or a group with one in it */
+function hasNew(s: Setting): boolean {
+    return !!s.fresh && isNew(s.fresh) || !!s.group && !s.remake && s.group.some(hasNew);
+}
+
+/** Every setting of the categories with all of the words typed in its name, its description or its category's title; a
+ * group's own ones in its place */
+function matching(categories: Shown[], typed: string): Setting[] {
+    var words = typed.toLowerCase().split(/\s+/).filter(function (w) { return w; });
+    var found: Setting[] = [];
+    var look = function (s: Setting, under: string): void {
+        if (s.group) {
+            (s.remake ? s.group.slice(0, 1) : s.group).forEach(function (one) { look(one, under + ' ' + s.label); });
+            return;
+        }
+        var text = (s.label + ' ' + (s.name || '') + ' ' + s.summary + ' ' + under).toLowerCase();
+        if ((s.choices || s.open) && found.indexOf(s) < 0 && words.every(function (w) { return text.indexOf(w) >= 0; })) {
+            found.push(s);
+        }
+    };
+    if (words.length) {
+        categories.forEach(function (c) {
+            c.rows.forEach(function (r) { look(r.setting, c.el.textContent || ''); });
+        });
+        // (those named so before those that only tell of it)
+        var named = function (s: Setting): boolean { return words.every(function (w) { return s.label.toLowerCase().indexOf(w) >= 0; }); };
+        found = found.filter(named).concat(found.filter(function (s) { return !named(s); }));
+    }
+    return found;
 }
 
 /** An add-on's settings as one row of the middle (Setting.group): its name, and its first setting's description and
@@ -1645,6 +1698,10 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 { value: 240, name: '240p', note: tr('or the closest below it') },
                 { value: 144, name: '144p', note: tr('or the closest below it') }
             ]),
+            fresh('shortsQuality', pref(tr('Shorts quality'), tr('The quality Shorts start at'), pic('clear_search_history'), 'shortsQuality',
+                ([{ value: 0, name: tr('Same as Video quality'), note: '' }] as Choice[]).concat([1080, 720, 480, 360].map(function (q) {
+                    return { value: q, name: q === 1080 ? '1080p (HD)' : q + 'p', note: tr('or the closest below it') };
+                })))),
         ] as (Setting | string)[]).concat(hasDownloads() ? [
             pref(tr('Download quality'), tr('The quality videos are downloaded in. A higher one takes more space on the TV.'), pic('clear_search_history'), 'downloadQuality', [
                 { value: 0, name: tr('Highest available'), note: '' },
@@ -1670,6 +1727,9 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             })),
             // (issue #26: the speed videos start at, and kept per channel and per video)
             pref(tr('Playback speed'), tr('The speed videos start at'), pic('clear_search_history'), 'speed', speedChoices),
+            fresh('speedKeep', pref(tr('Keep the speed'), tr('Whether a speed chosen in a video is the next videos\' too'), pic('clear_search_history'), 'speedKeep',
+                onOff(tr('a speed chosen in a video becomes the Playback speed above, for every video after it'),
+                    tr('the next video opened starts at the Playback speed above')))),
             speedsPer('channels'),
             speedsPer('videos'),
         ] as (Setting | string)[]).concat(soundEffects(), android() ? [
@@ -1686,6 +1746,8 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             // Its picture drawn for the app, as Most replayed's
             pref(tr('Pause on chapters'), tr('Up in a video shows its chapters to pick from'), pic('clear_search_history'), 'chaptersPause',
                 onOff(tr('the video waits while you pick'), tr('the video plays on while you pick'))),
+            fresh('autoChapters', pref(tr('Automatic chapters'), tr('Chapters YouTube makes by itself where a video has none'), pic('clear_search_history'), 'autoChapters',
+                onOff(tr('they show like the ones a channel makes'), tr('only the chapters a channel makes show')))),
             // (a user's wish, issue #9: "need to go there only when press ok")
             pref(tr('Left and Right'), tr('What Left and Right do in a video in MeeTube\'s player'), pic('clear_search_history'), 'jumpOn', [
                 { value: 'press', name: tr('Jump at once'), note: tr('each press jumps {1} s, as in YouTube\'s TV app', prefs().jumpSeconds) },
@@ -1694,6 +1756,16 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             pref(tr('Jump length'), tr('How far one press of Left or Right jumps in a video'), pic('clear_search_history'), 'jumpSeconds', JUMPS.map(function (s) {
                 return { value: s, name: s + ' s', note: s === 10 ? tr('as in YouTube\'s TV app') : '' };
             })),
+            fresh('jumpBack', pref(tr('Jump back'), tr('How far one press of Left jumps back in a video'), pic('clear_search_history'), 'jumpBack',
+                ([{ value: 0, name: tr('Same as Jump length'), note: '' }] as Choice[]).concat(JUMPS.map(function (s) {
+                    return { value: s, name: s + ' s', note: '' };
+                })))),
+            fresh('jumpChapters', pref(tr('Press twice for chapters'), tr('What two quick presses of Left or Right do in a video with chapters'), pic('clear_search_history'), 'jumpChapters',
+                onOff(tr('they go to the chapter before or after'), tr('every press jumps the same seconds, however quickly you press')))),
+            fresh('okButton', pref(tr('OK button'), tr('What OK does in a playing video'), pic('clear_search_history'), 'okButton', [
+                { value: 'pause', name: tr('Pause'), note: tr('as in YouTube\'s TV app') },
+                { value: 'controls', name: tr('Show the controls'), note: tr('the buttons under the video open, as with Down; OK on a paused video plays it') }
+            ])),
             // (signed in, its starts are slower than a guest's: measured on the TV)
             pref(tr('Streams by SABR'), tr('How MeeTube\'s player gets the videos'), pic('parent_code'), 'sabr',
                 onOff(tr('as YouTube\'s TV app does (signed in, by SABR), as a guest when that fails. Videos start slower this way'),
@@ -1710,7 +1782,11 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 return { value: size, name: size + ' %', note: size === 100 ? tr('as YouTube shows them') : '' };
             })),
             captionColoursSetting(brand),
-            audioLanguage(more)
+            audioLanguage(more),
+            fresh('autoDubs', pref(tr('Automatic dubs'), tr('Dubs YouTube makes by itself in the Audio language'), pic('language'), 'autoDubs',
+                onOff(tr('they play where a channel made no dub of its own'), tr('the video\'s own audio plays instead; a channel\'s own dubs still play')))),
+            fresh('muteCensored', pref(tr('Mute censored words'), tr('Words YouTube\'s automatic subtitles write as [ __ ]'), pic('language'), 'muteCensored',
+                onOff(tr('they play without sound, in videos with automatic subtitles'), tr('the sound plays as it is'))))
         ] },
         { title: tr('Speed'), settings: [
             pref(tr('Videos start sooner'), tr('The video or page whose tile you rest on gets ready'), pic('send_feedback'), 'preload',
@@ -1730,6 +1806,7 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 { value: 'none', name: tr('None'), note: tr('dark until the video plays: its picture comes soonest') }
             ]),
             pref(tr('Tile pictures'), tr('How sharp the tiles\' pictures are'), pic('linked_devices'), 'pictures', [
+                { value: 'hd', name: 'HD', note: tr('YouTube\'s largest pictures (1280x720), for big screens and fast devices; they load slower') },
                 { value: 'sharpest', name: tr('Sharpest'), note: tr('the clearest pictures; they take the most memory (about 30 MB more while a video plays)') },
                 { value: 'sharp', name: tr('Sharp'), note: tr('clearer pictures, a little more memory') },
                 { value: 'standard', name: tr('Standard'), note: tr('YouTube\'s small pictures: softer on this screen, the least memory') }
@@ -1797,6 +1874,17 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 onOff(tr('only Up and Down show the controls; subtitles stay'), tr('the controls show at every pause and jump'))),
             pref(tr('Hide the player\'s buttons'), sentence(tr('after a few seconds without a key')), pic('clear_watch_history'), 'controlsHide',
                 [3, 4, 5, 8, 10, 15, 0].map(function (s) { return { value: s, name: s ? tr('After {1} seconds', s) : tr('Never'), note: '' }; })),
+            fresh('playerSigns', several(tr('Signs on the video'), tr('What stays on the picture while the player\'s controls are hidden'), pic('clear_watch_history'), 'playerSigns', function () {
+                return [
+                    { value: 'progress', name: tr('Progress line'), note: tr('a thin line along the bottom of the screen') },
+                    { value: 'pause', name: tr('Paused'), note: tr('a small pause sign while the video is paused') },
+                    { value: 'speed', name: tr('Speed'), note: tr('the speed, when it is not normal (1.25x)') }
+                ];
+            })),
+            fresh('commentsBeside', pref(tr('Comments'), tr('Where a video\'s comments open'), pic('clear_watch_history'), 'commentsBeside', [
+                { value: false, name: tr('Over the video'), note: tr('the picture keeps its size') },
+                { value: true, name: tr('Beside the video'), note: tr('the picture gets smaller, so nothing of it is covered') }
+            ])),
             pref(tr('Clock in videos'), tr('The time of day in a corner of the picture while a video plays in MeeTube\'s player'), 'clock.png',
                 'videoClock', function () {
                     var shows = prefs().videoClockBar ? tr('only while the player\'s controls show') : tr('always there, also when the controls are hidden');
@@ -1898,6 +1986,8 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 { value: 'back', name: tr('Button and Back'), note: tr('Back in a playing video opens it too') },
                 { value: 'off', name: tr('Off'), note: '' }
             ]),
+            fresh('miniBrowse', pref(tr('Keep playing while you browse'), tr('What a playing video does when you open its channel or the search from it'), pic('clear_watch_history'), 'miniBrowse',
+                onOff(tr('it plays on in the corner; Play brings it back'), tr('it closes, and Back returns to it')))),
             pref(tr('Long titles'), tr('A title too long for its tile, on the tile you rest on'), pic('send_feedback'), 'longTitles', [
                 { value: '', name: tr('Off'), note: tr('it ends in dots') },
                 { value: 'unfold', name: tr('Unfold'), note: tr('all of it shows at once, on more lines') },
@@ -1919,7 +2009,10 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 pref(tr('When a part comes'), tr('What the player does as a marked part begins'), 'sponsorblock.png', 'skipAsk', [
                     { value: true, name: tr('Ask first'), note: tr('a notice shows while it plays, OK skips it') },
                     { value: false, name: tr('Skip at once'), note: tr('a notice says what was skipped') }
-                ])]),
+                ]),
+                // (issue #91)
+                fresh('skipAuto', several(tr('Skip without asking'), tr('The kinds skipped at once while "When a part comes" is on Ask first'), 'sponsorblock.png', 'skipAuto',
+                    function () { return PARTS.map(function (k) { return { value: k.id, name: k.name, note: k.note }; }); }))]),
             // DeArrow's logo (from github.com/ajayyy/DeArrow, based on Twemoji), bundled with the app
             group('DeArrow', [
                 pref('DeArrow', tr('Titles and thumbnails DeArrow\'s users submit, in place of clickbait'), 'dearrow.png', 'dearrow', [
@@ -2155,6 +2248,7 @@ function rowsIn(r: Rows, settings: (Setting | string)[]): void {
 function rowFor(r: Rows, s: Setting): Row {
     var el = r.list.appendChild(h('div', 'by-settings-item by-settings-item--two by-settings-item--one')) as HTMLElement;
     el.appendChild(h('div', 'by-settings-name', s.name || s.label));
+    toggleClass(el, 'by-settings-item--new', hasNew(s));
     return { setting: s, el: el, value: el.appendChild(h('div', 'by-settings-value')) as HTMLElement };
 }
 
@@ -2443,6 +2537,7 @@ export class SettingsView implements View {
         var self = this;
         // (a home screen choice the TV did not take: said in one line, the right side anew with the choice put back)
         onHomeRefused(function (e) { self.brandChosen(e); });
+        this.addCategory({ title: tr('Find a setting'), settings: [this.finder()] });
         meetube(pages, function (pref) { self.moreLanguages(pref); }, function () { self.openChat(); }, function () { self.openKeys(); },
             function () { self.forSidebar = true; editSidebar(); }, clock, function () { self.onAutoHide(); }, function (side, px) { self.onMargin(side, px, !self.shown); }, restart,
             { address: function (take) { self.pictureAddress(take); }, name: function () { self.namePage(); },
@@ -2463,6 +2558,9 @@ export class SettingsView implements View {
             tr('Open it'), function () { return 'Buy me a coffee · UPI'; });
         this.addCategory({ title: tr('About'), settings: ([about(), donateRow] as Setting[]).concat(hasVersionCheck() ? [updateSetting(), versionCheck()] : [],
             canBackUp() ? [backupSetting(question, restart)] : [], [problemsRow]) });
+        // (Settings opens on Playback, Find a setting over it)
+        this.category = 1;
+        this.markNew();
         this.drawFocus();
         // A logo that changes while a grid of logos shows (one chosen or removed, the account's picture come in,
         // another account): its tiles and ticks anew, the focus where it was
@@ -2993,6 +3091,53 @@ export class SettingsView implements View {
         });
     }
 
+    /** Find a setting: a word typed on the text page, then every setting it is in, in a list as any group's: OK on one
+     * shows its choices or opens its page there */
+    private finder(): Setting {
+        var self = this;
+        var typed = '';
+        var times = 0;
+        var find: Setting = fresh('find', { label: tr('Find a setting'), summary: tr('Type a word and every setting about it is listed here'), picture: pic('clear_search_history'),
+            group: [], made: -1, remake: { stamp: function () { return times; }, settings: function () {
+                var found = matching(self.categories.slice(1), typed);
+                return [pageSetting(tr('Type a word…'), '', '', function () {
+                    self.typeText(tr('Find a setting'), function (text) {
+                        typed = text;
+                        times++;
+                        // (the focus on the first one found)
+                        groupRows(find).at = 1;
+                    }, typed);
+                }, tr('Open it'), function () {
+                    return !typed ? tr('such as subtitles, colour or speed') : found.length ? '"' + typed + '"' : tr('Nothing for "{1}"', typed);
+                })].concat(found);
+            } } });
+        return find;
+    }
+
+    /** A new setting looked at: its dot goes, and its category's with the last one's there */
+    private sawNew(id: string): void {
+        if (isNew(id)) {
+            setPref('newSeen', prefs().newSeen.concat([id]));
+            this.markNew();
+        }
+    }
+
+    /** The dots on the categories and their settings as they are now (a group's own rows: as they are made, rowFor) */
+    private markNew(): void {
+        this.categories.forEach(function (c) {
+            var any = false;
+            c.rows.forEach(function (r) {
+                var on = hasNew(r.setting);
+                any = any || on;
+                toggleClass(r.el, 'by-settings-item--new', on);
+                (r.setting.groupList ? r.setting.groupList.rows : []).forEach(function (one) {
+                    toggleClass(one.el, 'by-settings-item--new', hasNew(one.setting));
+                });
+            });
+            toggleClass(c.el, 'by-settings-item--new', any);
+        });
+    }
+
     /** The look as it is saved as a theme under the name typed (none typed: nothing), offered from then on beside the
      * built-in ones (Theme, Who's watching) */
     private saveLook(): void {
@@ -3293,6 +3438,12 @@ export class SettingsView implements View {
         var self = this;
         var at = this.button;
         var s = this.drawn = this.setting();
+        if (this.focused) {
+            this.sawNew(NEW_MENU);
+            if (s.fresh && (this.place !== 'categories' || this.alone())) {
+                this.sawNew(s.fresh);
+            }
+        }
         var picture = pictureOf(s);
         toggleClass(this.panel, 'by-settings-panel--narrow', !this.alone());
         this.body.className = 'by-settings-body' + (picture ? ' by-settings-body--picture' : '') +

@@ -422,6 +422,15 @@ export function innertubeAs(identity: Identity, endpoint: string, body: { [key: 
     }).then(JSON.parse);
 }
 
+/** The TV's time zone by its name ("Europe/Moscow"; '' where the browser does not say) */
+function timeZone(): string {
+    try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch (e) {
+        return '';
+    }
+}
+
 /** An InnerTube request signed in as signedIn gives; renewed: asked again already after a refused token */
 function ask(endpoint: string, body: { [key: string]: unknown }, signedIn: () => Promise<{ token: string; channel: string } | null>,
     renewed?: boolean, via?: Via): Promise<string> {
@@ -447,6 +456,12 @@ function ask(endpoint: string, body: { [key: string]: unknown }, signedIn: () =>
                     context.client[field] = as[field];
                 }
                 headers['X-YouTube-Client-Version'] = as.clientVersion || headers['X-YouTube-Client-Version'];
+            }
+            // (the TV's own time zone: without it YouTube writes times of day, as a stream's start, in California's: #98)
+            context.client.utcOffsetMinutes = -new Date().getTimezoneOffset();
+            var zone = timeZone();
+            if (zone) {
+                context.client.timeZone = zone;
             }
             if (sign && sign.channel) {
                 context.user = context.user || {};

@@ -47,6 +47,8 @@ export interface WatchInfo {
     subscribe: Subscribe | null;
     /** Its chapters, in order (empty: none) */
     chapters: Chapter[];
+    /** They are YouTube's own, where the video's maker made none */
+    autoChapters?: boolean;
     /** A live stream's chat: the token for its first messages ('' none; api/live-chat.ts) */
     chat: string;
     /** The description as YouTube's app shows it, in the language asked ('' none) */
@@ -439,6 +441,9 @@ export function watchInfoOf(reply: any): WatchInfo {
         like: likeOf(likeButton),
         subscribe: subscribeOf(subscribeButton),
         chapters: chaptersOf(reply),
+        // (made in the worker, which has no settings: player/watch-page.ts leaves them out)
+        autoChapters: !!panel('engagement-panel-macro-markers-auto-chapters') &&
+            !panel('engagement-panel-macro-markers-description-chapters') || undefined,
         chat: get(results, 'conversationBar', 'liveChatRenderer', 'continuations', 0, 'reloadContinuationData', 'continuation') || '',
         description: text(get(body, 'descriptionBodyText')) || text(get(body, 'attributedDescriptionBodyText')),
         notes: notesOf(part('expandableMetadataRenderer'), part('howThisWasMadeSectionViewModel'))

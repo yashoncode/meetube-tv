@@ -384,6 +384,27 @@ export interface Prefs {
     jumpOn: string;
     /** How far a Left or Right press jumps in a video, s (one of JUMPS; Settings › Playback › Jump length) */
     jumpSeconds: number;
+    /** How far Left and the rewind key jump back (s; 0: as far as Right, jumpSeconds) */
+    jumpBack: number;
+    /** Left or Right pressed twice quickly goes to the chapter before or after (off: every press jumps its seconds) */
+    jumpChapters: boolean;
+    /** What OK does in a playing video: 'pause', or 'controls' (the watch page's buttons, as Down; issue #98) */
+    okButton: string;
+    /** What shows small over a playing video while its controls are away: 'progress' (a thin line along the bottom),
+     * 'pause' (the sign of a paused one), 'speed' (the speed, other than normal) */
+    playerSigns: string[];
+    /** A speed chosen in the player is Settings' Playback speed from then on: every next video starts at it */
+    speedKeep: boolean;
+    /** Kinds of parts skipped at once although skipAsk asks first (issue #91) */
+    skipAuto: string[];
+    /** Opening a channel or Search from a video keeps it playing in the corner (issues #87, #89) */
+    miniBrowse: boolean;
+    /** The comments opened beside the video, its picture narrower, not over it (issue #93) */
+    commentsBeside: boolean;
+    /** The quality Shorts start at (0: as quality has it; issue #94) */
+    shortsQuality: number;
+    /** The settings of NEW_SETTINGS looked at so far (their dot gone) */
+    newSeen: string[];
     /** Jumps in a video show their picture at once (Engine.quick: what was loaded past the landing's next seconds is
      * loaded again) */
     quickJumps: boolean;
@@ -523,6 +544,18 @@ export interface Prefs {
     filterShorter: number;
     /** Videos longer than this many seconds are hidden everywhere (0: none) */
     filterLonger: number;
+    /** Videos with fewer views than this are hidden where YouTube picks them: Home, search, related videos (0: none) */
+    filterViews: number;
+    /** Videos older than this many days are hidden there (0: none; English only, api/filters.ts agesRead) */
+    filterOlder: number;
+    /** The dubs YouTube makes by itself may play for Audio language (api/streams.ts startTrack) */
+    autoDubs: boolean;
+    /** The chapters YouTube makes by itself show (api/watch.ts) */
+    autoChapters: boolean;
+    /** The words YouTube's automatic subtitles censor are played without sound (player/own-player.ts) */
+    muteCensored: boolean;
+    /** A video watched to its end leaves Watch later by itself */
+    laterClear: boolean;
     /** The kinds of tiles hidden on Home, in Subscriptions, search results, channel pages, Watch later and the watch
      * page's related videos: 'live', 'upcoming', 'watched', 'mixes', 'playlists', 'members' (api/filters.ts isKind) */
     hideHome: string[];
@@ -671,7 +704,21 @@ SHORTCUTS.push({ key: BUTTON.RED, where: 'everywhere', action: 'screenOff' },
 /** The levels Settings › Playback › Volume offers (%: the player's curve cubes them, own-player.ts setVolume: 90 is
  * ~3 dB down, 70 ~9, 50 ~18) */
 export var VOLUMES = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10];
-export var JUMPS = [5, 10, 15, 20, 30, 60];
+/** The sidebar's dot on Settings, gone once Settings is opened: another name with each release that has new settings */
+export var NEW_MENU = 'menu 2.3';
+/** The settings the latest versions brought (views/settings.ts fresh): each has a dot, and its category, until the
+ * viewer has looked at it. A release with new ones puts its own here in their place */
+export var NEW_SETTINGS = [NEW_MENU, 'find', 'shortsQuality', 'playerSigns', 'jumpBack', 'jumpChapters', 'okButton', 'speedKeep', 'skipAuto', 'miniBrowse', 'commentsBeside',
+    'filterViews', 'filterOlder', 'autoDubs', 'autoChapters', 'muteCensored', 'laterClear'];
+/** Whether the new setting id is still to be looked at */
+export function isNew(id: string): boolean {
+    return NEW_SETTINGS.indexOf(id) >= 0 && prefs().newSeen.indexOf(id) < 0;
+}
+export var JUMPS = [3, 5, 7, 10, 15, 20, 30, 60];
+/** The seconds a press back or on jumps (Settings › Playback › Jump length, Jump back) */
+export function jumpOf(back: boolean): number {
+    return back ? -(prefs().jumpBack || prefs().jumpSeconds) : prefs().jumpSeconds;
+}
 /** How far ahead Settings › Playback › Buffer size lets every engine of the app's player load (s; 0: as far as the engine
  * does by itself, the signed-in one 20 s, the others 30). The megabytes a track may hold ahead decide before the seconds do */
 export function readAhead(): number {
@@ -720,11 +767,11 @@ export var AI_NAME = 'anonymous-meetube-user';
 var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, fps30: false, downloadQuality: 1080, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, volumeBoost: 150, nightMode: 0, bufferSize: tizen() ? 2 : 1, frameRate: 'tv', backTwice: false, watchButtons: PLAYER_BUTTONS, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: 'off', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', country: '', captionStyle: 'words', captionSize: 100, captionText: '', captionBack: '', captionLine: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
     listLayout: 'stage', listPreview: 'sound', listAutoplay: true, listNumbers: 'charts', listDetails: true, listButtons: ['play', 'shuffle', 'repeat', 'save', 'shortcut'],
     listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'right', videoClockBar: true, videoClockEnds: false, barTime: 'length', osdText: 100, homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
-    homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], cleanPicture: false, compactSidebar: false, controlsHide: 5, slides: true, longTitles: '', tileViews: 'icon', chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', plainGlass: false, cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
+    homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], cleanPicture: false, compactSidebar: false, controlsHide: 5, slides: true, longTitles: '', tileViews: 'icon', chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, jumpBack: 0, jumpChapters: true, okButton: 'pause', playerSigns: ['pause'], speedKeep: false, skipAuto: [], miniBrowse: false, commentsBeside: false, shortsQuality: 0, newSeen: [], quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', plainGlass: false, cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
     progressBar: '', progressLoaded: '', signColour: '', signColour2: '', signColour3: '', playerPanels: '', whoLook: 'dark', subsLayout: '', tileSizes: '', subsRelevant: true, videoFit: '', logo: 'default', lookLogo: '', lookSign: '', homeIcon: 'default', homeName: '', homeColor: '', dearrow: '', aiList: '', aiMaybe: '', aiLabel: '', aiInSubs: false, aiChannels: [], aiNever: [], aiName: '', aiReport: false,
     dearrowOptions: ['thumbnails', 'frames', 'tidy'], keyboardRecent: [], colourRecent: [], shortcuts: SHORTCUTS,
     screenOff: 'iris', castWakes: false, screenWake: 'any', dimAfter: 1, dimLevel: 70, saverAfter: 0, versionCheck: 'notify',
-    filterShorter: 0, filterLonger: 0, hideHome: [], hideSubs: [], hideSearch: [], hideChannel: [], hideLater: [], hideRelated: [], homeRows: [], hiddenRows: [],
+    filterShorter: 0, filterLonger: 0, filterViews: 0, filterOlder: 0, autoDubs: true, autoChapters: true, muteCensored: false, laterClear: false, hideHome: [], hideSubs: [], hideSearch: [], hideChannel: [], hideLater: [], hideRelated: [], homeRows: [], hiddenRows: [],
     hiddenChannels: [], hiddenChannelsInSubs: false, keywords: [], keywordsIn: ['titles', 'channels', 'rows'], shorts: 'shown', shortsOn: [], shortsLast: 'shown',
     voiceOn: false, voiceAuto: false, voiceLively: true, voiceTo: 'ru', voiceVolume: 100, voiceDuck: 20, voiceSubtitles: false, voiceChime: false, voiceButton: false };
 
@@ -881,6 +928,27 @@ export function prefs(): Prefs {
     }
     if (JUMPS.indexOf(stored.jumpSeconds as number) < 0) {
         delete stored.jumpSeconds;
+    }
+    if (JUMPS.indexOf(stored.jumpBack as number) < 0) {
+        delete stored.jumpBack;
+    }
+    ['filterViews', 'filterOlder'].forEach(function (name) {
+        if (!((stored[name] as number) >= 0)) {
+            delete stored[name];
+        }
+    });
+    ['jumpChapters', 'speedKeep', 'miniBrowse', 'commentsBeside', 'autoDubs', 'autoChapters', 'muteCensored', 'laterClear'].forEach(function (name) {
+        if (typeof stored[name] !== 'boolean') {
+            delete stored[name];
+        }
+    });
+    ['playerSigns', 'skipAuto', 'newSeen'].forEach(function (name) {
+        if (!(stored[name] instanceof Array)) {
+            delete stored[name];
+        }
+    });
+    if (stored.okButton !== 'controls') {
+        delete stored.okButton;
     }
     if (VOLUMES.indexOf(stored.volume as number) < 0) {
         delete stored.volume;

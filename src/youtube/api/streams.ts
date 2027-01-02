@@ -1375,7 +1375,7 @@ var FULLER_MS = 1500;
  * play (Auto: 4K): the other method's list may have more that is played (shortOf before a start; a guest's video once
  * its picture moves: the player's fullerLater) */
 export function shortList(s: Streams): boolean {
-    return s.short && top(s) < (prefs().quality || AUTO_LINES);
+    return s.short && top(s) < linesFor(s);
 }
 
 /** Whether the other method's list is worth asking for before a start: s is short (shortList). A guest's short list
@@ -2499,7 +2499,7 @@ export function startTrack(audios: AudioTrack[]): AudioTrack {
         if (base(language) === code) {
             // (its kind read only for a track in the language: YouTube's tags, acont)
             var kind = t.original ? '' : xtag(t.format.xtags, 'acont');
-            if (kind !== 'descriptive') {
+            if (kind !== 'descriptive' && (kind !== 'dubbed-auto' || prefs().autoDubs)) {
                 var r = (language === full ? 0 : 2) + (kind === 'dubbed-auto' ? 1 : 0);
                 if (!r) {
                     return t;
@@ -3208,8 +3208,11 @@ export function musicArtists(s: { channel: string; description: string }): strin
 
 /** The highest lines a start may pick and Auto may reach for s: the quality setting's (Auto: AUTO_LINES), an art
  * track's no higher than MUSIC_LINES whatever the setting (its picture is under the music screen) */
-export function linesFor(s: { channel: string; description: string }): number {
-    var lines = prefs().quality || AUTO_LINES;
+export function linesFor(s: { channel: string; description: string; videos: Format[] }): number {
+    // (an upright video, a Short: Settings › Playback › Shorts quality, where that is set, issue #94)
+    var short = prefs().shortsQuality;
+    var upright = !!short && s.videos.some(function (f) { return f.height > f.width; });
+    var lines = upright ? short : prefs().quality || AUTO_LINES;
     return musicTrack(s) ? Math.min(lines, MUSIC_LINES) : lines;
 }
 /** Whether the device should get this format: up to MAX_LINES, by the short side so portrait videos count by width.

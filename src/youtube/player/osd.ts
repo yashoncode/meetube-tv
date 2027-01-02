@@ -19,7 +19,10 @@ import { tr } from '../core/i18n.js';
 import { prefs } from '../api/prefs.js';
 import { clock, localClock } from '../core/time.js';
 
-var SHOW_MS = 5000;
+/** How long it stays (ms): as the player's buttons do (Settings › Screens › Hide the player's buttons; Never: 5 s) */
+function showMs(): number {
+    return (prefs().controlsHide || 5) * 1000;
+}
 
 /** The time beside the bar for a video (not live) at `at` of `whole` (s; 0: its length not known yet), as Settings ›
  * Screens › Time in the bar (under its Player heading) says (how, api/prefs.ts barTime): 'length' "1:23 / 10:45";
@@ -131,7 +134,7 @@ export class PlayerOsd {
         // (one for the bar's life: a key that keeps the bar up makes no new function)
         this.later = function () {
             if (self.stay()) {
-                self.timer = setTimeout(self.later, SHOW_MS) as unknown as number;
+                self.timer = setTimeout(self.later, showMs()) as unknown as number;
             } else {
                 self.hide();
             }
@@ -173,7 +176,7 @@ export class PlayerOsd {
             }
         }
         clearTimeout(this.timer);
-        this.timer = setTimeout(this.later, SHOW_MS) as unknown as number;
+        this.timer = setTimeout(this.later, showMs()) as unknown as number;
     }
 
     /** The picture behind it where it shows: 'light' (a darker fade behind its text, so white text stays readable),
@@ -196,7 +199,7 @@ export class PlayerOsd {
         return this.shown ? this.topAt : 0;
     }
 
-    /** Shown: stays SHOW_MS more (the pointer moved, as YouTube's controls stay while it does) */
+    /** Shown: stays as long again (the pointer moved, as YouTube's controls stay while it does) */
     keep(): void {
         if (this.shown) {
             this.show();

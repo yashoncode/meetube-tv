@@ -17,9 +17,10 @@
 // tiles.
 
 import { aiAction, aiVersion, AiWhy, aiWhy, countHidden } from './aislist.js';
-import { tr } from '../core/i18n.js';
+import { language, tr } from '../core/i18n.js';
 import { Shelf, Video } from './feed.js';
 import { dearrowTitle } from './dearrow.js';
+import { viewsIn } from './dislikes.js';
 import { Prefs, prefs, setPref } from './prefs.js';
 
 /** The screens filtered, each with its own list of kinds hidden (subsChannel: one channel's list in Subscriptions,
@@ -63,6 +64,12 @@ export function toggleShorts(): boolean {
  * viewer's own list); a tile's menu offers Hide videos from on these */
 export function manyChannels(screen: FilterScreen | '' | undefined): boolean {
     return !!screen && screen !== 'later' && !ONE_CHANNEL[screen];
+}
+
+/** Whether the views and age filters apply on screen: where YouTube picks the videos, not in the viewer's own lists or
+ * a channel they opened (a subscription's new video has few views) */
+function picked(screen: FilterScreen | ''): boolean {
+    return screen === 'home' || screen === 'search' || screen === 'related';
 }
 
 /** Whether channels hidden apply on screen (Subscriptions by its own setting) */
@@ -111,6 +118,9 @@ function stampedOn(screen: FilterScreen | ''): (keyof Prefs)[] {
             return names;
         }
         names.push('filterShorter', 'filterLonger');
+        if (picked(screen)) {
+            names.push('filterViews', 'filterOlder');
+        }
         if (screen === 'home') {
             names.push('homeRows', 'hiddenRows');
         }
@@ -162,6 +172,29 @@ export function seconds(length: string): number {
     return s;
 }
 
+/** Whether a tile's age can be read (YouTube gives the words alone: English's are known) */
+export function agesRead(): boolean {
+    return /^en/.test(language());
+}
+
+var AGE = /(\d+)\s*(sec|min|h|d|w|mo|y)[a-z]*\.?\s+ago/i;
+var AGE_DAYS: { [unit: string]: number } = { d: 1, w: 7, mo: 30, y: 365 };
+
+/** A video's age in days as its tile's line tells it ("Streamed 2 weeks ago", "9 yr ago"; -1: none told) */
+export function daysOld(info: string): number {
+    var m = AGE.exec(info);
+    return m ? +m[1] * (AGE_DAYS[m[2].toLowerCase()] || 0) : -1;
+}
+
+/** Ends the channel's name on a line that tells the views and the age after it (Home's tiles: "Name  \u00a0  20K  \u00a0  9h ago") */
+var NAME_END = /\s+\u2022\s+|\s{2,}/;
+
+/** What a video's tile tells of its views and age: on the line after the channel's name, or under it */
+function toldOf(v: Video): string {
+    var end = NAME_END.exec(v.channel || '');
+    return (end ? v.channel.slice(end.index + end[0].length) + '  ' : '') + v.info;
+}
+
 /** Whether video is of kind (the ids of Settings › Filters' tick lists) */
 export function isKind(v: Video, kind: string): boolean {
     switch (kind) {
@@ -172,6 +205,7 @@ export function isKind(v: Video, kind: string): boolean {
         // (a playlist's page opens by its VL… id)
         case 'playlists': return v.labelIcon === 'playlist' || !!v.page && /^VL/.test(v.page.browseId);
         case 'members': return !!v.members;
+        case 'streamed': return !!v.streamed && !v.live;
     }
     return false;
 }
@@ -182,6 +216,9 @@ interface Rule {
     kinds: string[];
     shorter: number;
     longer: number;
+    /** Fewer views than this, older than this many days (0: none) */
+    views: number;
+    older: number;
     channels: string[];
     /** The keywords matched in titles, in channel names ([] none) */
     titleWords: string[];
@@ -221,8 +258,10 @@ function ruleOf(screen: FilterScreen | '' | undefined): Rule | null {
     var titleWords = wordsOf(p, screen, 'titles');
     var channelWords = manyChannels(screen) ? wordsOf(p, screen, 'channels') : NO_WORDS;
     var ai = (p.aiList === 'hide' || p.aiMaybe === 'hide' || p.aiLabel === 'hide') && manyChannels(screen) && (screen !== 'subs' || p.aiInSubs);
-    return kinds.length || p.filterShorter || p.filterLonger || channels.length || titleWords.length || channelWords.length || ai ? { kinds: kinds,
-        shorter: p.filterShorter, longer: p.filterLonger, channels: channels, titleWords: titleWords, channelWords: channelWords, ai: ai } : null;
+    var views = picked(screen) ? p.filterViews : 0;
+    var older = picked(screen) && agesRead() ? p.filterOlder : 0;
+    return kinds.length || p.filterShorter || p.filterLonger || views || older || channels.length || titleWords.length || channelWords.length || ai ? { kinds: kinds,
+        shorter: p.filterShorter, longer: p.filterLonger, views: views, older: older, channels: channels, titleWords: titleWords, channelWords: channelWords, ai: ai } : null;
 }
 
 /** Whether text (lower-cased) has one of words in it */
@@ -245,8 +284,8 @@ export function channelOf(v: Video): string {
     if (v.page || !v.channel) {
         return '';
     }
-    var cut = v.channel.indexOf(' • ');
-    return cut > 0 ? v.channel.slice(0, cut) : v.channel;
+    var end = NAME_END.exec(v.channel);
+    return end && end.index ? v.channel.slice(0, end.index) : v.channel;
 }
 
 /** Why video's tile is marked made with AI by Settings › Add-ons › AiSList ('' not): where a setting marks it, or hides
@@ -289,6 +328,13 @@ function hides(rule: Rule, v: Video): boolean {
     if (rule.titleWords.length && !v.round && v.title) {
         var shown = dearrowTitle(v.id, v.title);
         if (hasWord(rule.titleWords, v.title.toLowerCase()) || shown !== v.title && hasWord(rule.titleWords, shown.toLowerCase())) {
+            return true;
+        }
+    }
+    if ((rule.views || rule.older) && !v.page && !v.live && !v.upcoming) {
+        var told = toldOf(v);
+        var seen = rule.views ? viewsIn(told) : -1;
+        if (seen >= 0 && seen < rule.views || rule.older && daysOld(told) >= rule.older) {
             return true;
         }
     }

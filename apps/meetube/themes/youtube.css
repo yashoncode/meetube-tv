@@ -534,7 +534,7 @@ html, body { background: #0f0f0f; }
                      text-transform: uppercase; }
 .by-settings-group, .by-settings-item, .by-settings-button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .by-settings-item { height: 52px; padding: 0 12px; border-radius: 11px; line-height: 52px; font-size: 20px; color: #f1f1f1; }
-.by-settings-item--at { background: #272727; }
+.by-settings-item--at { background: rgba(255, 255, 255, .14); }
 .by-settings-line { left: 393px; top: 128px; bottom: 0; width: 1px; background: #303030; }
 .by-settings-panel { left: 394px; }
 .by-settings-body { width: 712px; margin: 0 auto; padding: 122px 0 24px; }
@@ -589,6 +589,10 @@ html, body { background: #0f0f0f; }
    took this row's height and cut its second line, issue #25; named twice so that rule cannot) */
 .by-settings-item.by-settings-item--two { height: auto; min-height: 64px; padding: 9px 12px; box-sizing: border-box; line-height: normal; }
 .by-settings-name { font-size: 20px; line-height: 26px; }
+/* A setting the latest version brought, its category and the sidebar's Settings: a dot until looked at (api/prefs.ts NEW_SETTINGS) */
+.by-settings-item--new:not(.by-settings-item--two):before, .by-settings-item--new .by-settings-name:before, .by-rail-item--new:after {
+    content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 4px; background: #ff0033; vertical-align: middle; }
+.by-rail-item--new:after { position: absolute; left: 38px; top: 11px; margin: 0; }
 .by-settings-value { font-size: 15px; line-height: 20px; color: #aaa; }
 /* (its name alone, set nowhere: in the middle of its row, which keeps the height of the rows around it: its empty
    second line still takes its place, the name half that line lower) */
@@ -1244,6 +1248,18 @@ html, body { background: #0f0f0f; }
 .by-toast--sb-hook { border-left-color: #395699; }
 .by-toast--sb-filler { border-left-color: #7300ff; }
 .by-toast--sb-music_offtopic { border-left-color: #ff9900; }
+/* (a skip's notice small: it comes over the video again and again, issue #90) */
+.by-toast[class*="by-toast--sb-"] { top: 32px; right: 32px; padding: 8px 14px 8px 12px; border-left-width: 4px; border-radius: 8px; }
+.by-toast[class*="by-toast--sb-"] .by-toast-icon { width: 18px; height: 18px; margin-right: 10px; }
+.by-toast[class*="by-toast--sb-"] .by-toast-text { font-size: 15px; line-height: 20px; }
+
+/* The signs over a video while its controls are away (player/signs.ts) */
+.by-signs-line { height: 4px; background: rgba(255, 255, 255, .25); }
+.by-signs-fill { background: #f00; }
+.by-signs { left: 32px; top: 32px; }
+.by-sign { height: 36px; margin-right: 8px; padding: 0 12px; border-radius: 18px; background: rgba(0, 0, 0, .6); font-size: 17px; line-height: 36px;
+           font-weight: 500; color: #fff; }
+.by-sign-pause { width: 20px; padding: 8px; height: 20px; }
 
 /* YouTube's message in place of Home's rows ("Make YouTube your own"): a big title, grey text, round grey buttons (the
    focused one white) with a grey "or" between them */
@@ -1639,7 +1655,7 @@ html, body { background: #0f0f0f; }
 .by-subs-title { left: 114px; top: 40px; font-size: 32px; line-height: 42px; font-weight: 700; color: #f1f1f1; }
 .by-subs-column { left: 98px; top: 128px; width: 294px; height: 592px; }
 .by-subs-item { left: 0; width: 280px; height: 52px; border-radius: 12px; color: #f1f1f1; }
-.by-subs-item--at { background: #272727; }
+.by-subs-item--at { background: rgba(255, 255, 255, .14); }
 .by-subs-item--focused { background: #f1f1f1; color: #0f0f0f; }
 .by-subs-item-picture { left: 12px; top: 8px; width: 36px; height: 36px; border-radius: 18px; background: #272727; }
 .by-subs-item-icon { left: 18px; top: 14px; width: 24px; height: 24px; }

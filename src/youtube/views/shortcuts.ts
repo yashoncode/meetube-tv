@@ -175,6 +175,11 @@ function catalog(sections: Section[]): Entry[] {
         player('saveLater', tr('Save to Watch later'), tr('Adds the video to Watch later.')),
         player('saveTo', tr('Save to playlist'), tr('Your playlists, to save the video to or take it off.')),
         player('comments', tr('Comments'), tr('Opens the comments over the video.')),
+        // (issue #88)
+        player('description', tr('Description'), tr('Opens the description, with its chapters, over the video.')),
+        player('channel', tr('The video\'s channel'), tr('Opens the channel the video is from.')),
+        player('zoom', tr('Zoom'), tr('The next way the picture fills the screen.')),
+        player('mini', tr('Mini player'), tr('The video plays on in the corner while you browse.')),
         player('playlist', tr('Show the playlist'), tr('The playlist the video plays from, as Settings › Playlist in the player shows it.')),
         player('repeat', tr('Repeat on/off'), tr('Plays the video again and again.')),
         player('stats', tr('Stats for nerds'), tr('The playback details over the video.')),

@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { modulesOf, numbered, split, startList } from './tools/split.mjs';
 import * as acorn from 'acorn';
 import ts from 'typescript';
@@ -19,6 +20,13 @@ for (const [entry, file] of Object.entries(bundles)) {
     const out = folder + '/' + file;
     run('node_modules/rollup/dist/bin/rollup', ['build/tsc/src/youtube/' + entry + '.js', '--format', 'iife', '--file', out, '--silent']);
     fs.writeFileSync(out, compact(fs.readFileSync(out, 'utf8').split('__MEETUBE_VERSION__').join(version)));
+}
+// (the parse worker has no page: a script that touches one as it starts breaks it, and every reply is parsed on the main thread)
+const worker = { setTimeout };
+worker.self = worker;
+vm.runInNewContext(fs.readFileSync(folder + '/parse.js', 'utf8'), worker, { filename: 'parse.js' });
+if (!worker.onmessage) {
+    throw new Error('parse.js: the worker did not start');
 }
 // The app's script again as three beside app.js (tools/split.mjs; index.html takes them on a webOS TV with a
 // Chrome engine): the first with what src/youtube/start-list.txt says a start of the app runs,

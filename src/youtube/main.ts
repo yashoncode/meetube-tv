@@ -129,7 +129,9 @@ var BROWSE: { [id: string]: { label: string; browseId: string } } = {
     podcasts: { label: tr('Podcasts'), browseId: 'FEtopics_podcasts' },
     music: { label: tr('Music'), browseId: 'FEtopics_music' },
     movies: { label: tr('Movies'), browseId: 'FEtopics_movies' },
-    sports: { label: tr('Sports'), browseId: 'FEtopics_sports' }
+    sports: { label: tr('Sports'), browseId: 'FEtopics_sports' },
+    news: { label: tr('News'), browseId: 'FEtopics_news' },
+    live: { label: tr('Live'), browseId: 'FEtopics_live' }
 };
 /** The account's own lists the sidebar shows after Library, each its YouTube page (Library's cards opened them before) */
 var YOURS: { [id: string]: { label: string; browseId: string } } = {
@@ -143,7 +145,7 @@ for (var browsed in BROWSE) {
     BROWSE[browsed].label = named[BROWSE[browsed].browseId] || BROWSE[browsed].label;
 }
 // As the TV app's rail: sections, a divider, topics, Settings at the bottom. Shorts opens the Shorts screen (no section).
-// Search, Gaming, Music and Sports start hidden: Home's bar has them (the search bar, the topic pills: pillFree); shown in
+// Search, Gaming, Music, Sports, News and Live start hidden: Home's bar has them (the search bar, the topic pills: pillFree); shown in
 // Settings › Screens › Edit sidebar
 var RAIL: RailItem[] = [
     { id: 'search', label: tr('Search'), icon: 'search', later: true },
@@ -161,6 +163,8 @@ var RAIL: RailItem[] = [
     { id: 'music', label: BROWSE.music.label, icon: 'music', later: true },
     { id: 'movies', label: BROWSE.movies.label, icon: 'movies' },
     { id: 'sports', label: BROWSE.sports.label, icon: 'sports', later: true },
+    { id: 'news', label: BROWSE.news.label, icon: 'list', later: true },
+    { id: 'live', label: BROWSE.live.label, icon: 'playcircle', later: true },
     { id: 'settings', label: tr('Settings'), icon: 'settings', bottom: true }
 ].filter(function (r) { return r.id !== 'downloads' || hasDownloads(); });
 // A section shown by resting on its entry waits a moment before asking YouTube (the focus may move on); Right or OK: at once
@@ -304,8 +308,8 @@ var ROWS_MS = 1200;
 var releaseTimer = 0;
 /** Pictures released while a player covers the app (restored when it closes) */
 var released: HTMLImageElement[] = [];
-/** Subscriptions refresh sooner than other screens (an hour), for new uploads */
-var SUBSCRIPTIONS_REFRESH_MS = 20 * 60 * 1000;
+/** Subscriptions' rows this old are refreshed, for new uploads (as the other screens': views/videos.ts) */
+var SUBSCRIPTIONS_REFRESH_MS = 5 * 60 * 1000;
 /** The account each feed was fetched for (refetched when it changes) */
 var feedAccounts: { [id: string]: string } = {};
 var NO_ACCOUNT = tr('No one is signed in. Choose who\'s watching, or add an account: the logo\'s Switch account.');
@@ -657,10 +661,10 @@ function pillChoices(): PillItem[] {
     // (Home's own pill reads All, as YouTube's: the feed of everything)
     return [{ id: 'home', label: tr('All'), icon: 'home' }, { id: 'music', label: BROWSE.music.label, icon: 'music' },
         { id: 'gaming', label: BROWSE.gaming.label, icon: 'gaming' }, { id: 'sports', label: BROWSE.sports.label, icon: 'sports' },
-        { id: 'news', label: tr('News'), icon: 'list' }, { id: 'live', label: tr('Live'), icon: 'playcircle' },
+        { id: 'news', label: BROWSE.news.label, icon: 'list' }, { id: 'live', label: BROWSE.live.label, icon: 'playcircle' },
         { id: 'podcasts', label: BROWSE.podcasts.label, icon: 'podcasts' }, { id: 'movies', label: BROWSE.movies.label, icon: 'movies' }];
 }
-var SIDEBAR_TOPICS = ['music', 'gaming', 'sports', 'podcasts', 'movies'];
+var SIDEBAR_TOPICS = ['music', 'gaming', 'sports', 'news', 'live', 'podcasts', 'movies'];
 
 /** A pill that may show: a topic the sidebar shows is there, not among the pills (never the same one twice) */
 function pillFree(pill: { id: string }): boolean {
@@ -673,20 +677,13 @@ function pillList(): PillItem[] {
     return arranged(pillChoices(), prefs().pillOrder).filter(function (p) { return hidden.indexOf(p.id) < 0 && pillFree(p); });
 }
 
-/** The topic pills beside Home's and the topic screens' search bar, current's lit: a pill opens its section, News and Live
- * their topic page over the screen (items: as arranged at each look, pillList) */
+/** The topic pills beside Home's and the topic screens' search bar, current's lit: a pill opens its section (items: as
+ * arranged at each look, pillList) */
 function topPills(current: string): BarPills {
-    var topics: { [id: string]: string } = { news: 'FEtopics_news', live: 'FEtopics_live' };
     return {
         get items() { return pillList(); },
         current: current,
-        go: function (id) {
-            if (topics[id]) {
-                openPage({ browseId: topics[id] });
-            } else {
-                switchSection(id);
-            }
-        }
+        go: switchSection
     };
 }
 
@@ -1696,6 +1693,8 @@ function guestSubscriptions(): Promise<Rows | null> {
  * shelf the row goes (the rest waits in Subscriptions and on the channel itself) */
 var LOCAL_HOME_CHANNELS = 6;
 var LOCAL_HOME_VIDEOS = 8;
+/** Home waits for them no longer than this: a channel slower to come is kept for the next time Home is renewed */
+var LOCAL_HOME_WAIT_MS = 1500;
 
 /** A guest's Home: YouTube's rows with the channels followed on the TV ahead of them, their newest videos from the
  * pages kept for Subscriptions (api/local-lists.ts, api/channel.ts keptChannel). Signed in, or none followed: home()
@@ -1707,10 +1706,11 @@ function homeWithLocalChannels(): Promise<Rows> {
             return rows;
         }
         return Promise.all(list.slice(0, LOCAL_HOME_CHANNELS).map(function (c) {
-            return keptChannel({ browseId: c.id }).then(function (got) {
-                return got.rows.shelves[0] ? got.rows.shelves[0].videos : [];
-            }, function () {
-                return [];
+            return new Promise<Video[]>(function (resolve) {
+                setTimeout(function () { resolve([]); }, LOCAL_HOME_WAIT_MS);
+                keptChannel({ browseId: c.id }).then(function (got) {
+                    resolve(got.rows.shelves[0] ? got.rows.shelves[0].videos : []);
+                }, function () { resolve([]); });
             });
         })).then(function (shelves) {
             var videos: Video[] = [];
@@ -3376,9 +3376,12 @@ var leaving = false;
 var shortcutPage: { view: Screen; key: string } | null = null;
 function leaveFor(open: () => void, page: string): void {
     var from = '';
+    // (Settings › Previews › Keep playing while you browse, issues #87 and #89: it plays on in the corner; not under a
+    // voice search, which would hear it)
+    var corner = prefs().miniBrowse && open !== voiceSearch;
     if (own.busy) {
         leaving = true;
-        own.leave();
+        own.leave(corner);
         leaving = false;
         from = own.leftId;
     }
@@ -3394,6 +3397,9 @@ function leaveFor(open: () => void, page: string): void {
         }
     }
     updateMenu();
+    if (corner && from && own.kept(from)) {
+        showMini(from);
+    }
 }
 
 /** A request for a page failed: said in a toast */

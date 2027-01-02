@@ -24,8 +24,8 @@ folder and CLAUDE.md). Never change it from here.
   the shell's `kind()`; About > Update offers the other build, and Standard's logo menu has Get Legacy mode.
 - `legacy/` is the 1.x app (1.1.7 and the fixes after it) as libraries: its own Gradle build (7.5, JDK 17) publishes
   them into `legacy/build/repo`, where `android/` picks them up. Its notice is `legacy/LICENSE`: keep it.
-  Upstream fixes come in as patches of the changed files. Last synced on 2026-12-29 (nothing newer than): SmartTube `553d5f05` (33.07),
-  MediaServiceCore `d06ce503`, SharedModules `ad89dd1a`.
+  Upstream fixes come in as patches of the changed files. Last synced on 2027-01-02 (nothing newer than): SmartTube `42195a32c` (33.08),
+  MediaServiceCore `66599105`, SharedModules `70845d6`.
 - It runs in its own process (`:legacy`) and keeps the 1.x app's own accounts and settings. Only one mode is alive:
   `Mode.java` switches (the file `legacy_mode` in the app's files folder says which one starts), `App.java` starts the
   right code for the process, MainActivity forwards launches, links and shares. Its exported activities are off

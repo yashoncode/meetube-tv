@@ -27,7 +27,7 @@ import { logo, logoRound } from '../ui/logo.js';
 import { note } from './play-log.js';
 import { cannotPlayText, PROBLEM, skipEdge, toast } from '../ui/toast.js';
 import { prefs } from '../api/prefs.js';
-import { Segment, segmentAt, segments, skippedText } from '../api/sponsorblock.js';
+import { asksFor, Segment, segmentAt, segments, skippedText } from '../api/sponsorblock.js';
 import { PAGE, TvPage, tvPage, usable } from '../api/youtube.js';
 import { MediaState, pageHooks, Playability } from './tv-page.js';
 
@@ -392,8 +392,8 @@ export class TvApp {
         if (type === 'timeupdate') {
             this.at = m.t;
             // (Ask first: YouTube's own player has no question of the app's; its parts play)
-            var at = prefs().skipAsk ? -1 : segmentAt(this.segments, m.t, this.skipped);
-            if (at >= 0) {
+            var at = segmentAt(this.segments, m.t, this.skipped);
+            if (at >= 0 && !asksFor(this.segments[at])) {
                 this.skipped[at] = true;
                 this.call('seek', this.segments[at].end);
                 toast(skippedText(this.segments[at]), undefined, skipEdge(this.segments[at].category));

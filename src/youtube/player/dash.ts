@@ -24,7 +24,7 @@ import { oldEngine } from '../core/platform.js';
 import { AHEAD_MB, aheadPace, endStream, keptFrom, Pieces, fullRested, bufferedEnd, decodeLoad, Engine, HandedPiece, Handover, hopStalled, jumpTarget, KEYFRAME_IN, LET_GO_S, medianSpeed, SWAP_S, SWITCH_MIN_S, LIFT_END_S, LIFT_MS, LIFT_S, MB, QUICK_MIN_S, QUICK_SPEED, QUICK_WAIT_MS, resetParser, roomAhead, seekTold, Skip, skipLanding, SPEED_BYTES, TICK_MS, TIMEOUT_MS, wholeIn, WINDOW_S, windowFrom, sameFormat, listen, Listeners, unlistenAll, retriesRested, failedWait, joinedSkips, SKIP_IN_S } from './engine.js';
 import { bufferedOf, contentIn, dropsPast, durationOf, pace, rateOf, timeOf } from './pace.js';
 import { onLost, onNetwork } from './networks.js';
-import { jumpWaits, keepPipeline, openPipeline, Pipeline, quieting, setLength, setLengthSoon, sourceClosed, spoilingFail } from './pipeline.js';
+import { jumpWaits, keepPipeline, openPipeline, Pipeline, quieting, setLength, setLengthSoon, ratioOf, sourceClosed, spoilingFail } from './pipeline.js';
 import { note, ranges } from './play-log.js';
 import { aheadMb, behindMb, bufferedMb, memoryTried, oldLetsGo, refused, roomGone, triedAppend } from './room.js';
 
@@ -941,7 +941,7 @@ export class DashEngine implements Engine {
         // Reuse the previous video's pipeline if it takes these formats, else open a fresh one (a start that seeks
         // does so itself: no seek by the pipeline before it, open)
         this.startDue = startAt > 0 ? startAt : -1;
-        var opened = openPipeline(this.video, formats.map(function (f) { return f.mime; }), startAt > 0).then(function (pipe) {
+        var opened = openPipeline(this.video, formats.map(function (f) { return f.mime; }), startAt > 0, ratioOf(formats[0])).then(function (pipe) {
             self.pipe = pipe;
             // Stopped meanwhile: keep it for the next video
             if (self.stopped) {

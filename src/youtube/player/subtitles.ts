@@ -14,6 +14,35 @@ export interface Cue {
     text: string;
 }
 
+/** A word YouTube's automatic subtitles censor, where it is said (s) */
+export interface CensoredWord {
+    start: number;
+    end: number;
+}
+
+/** The speech recognition's times are a little off: the sound goes this long before a word and comes back after it (s),
+ * and a word before a pause, whose end is not told, lasts no longer than the third */
+var HUSH_BEFORE_S = 0.15;
+var HUSH_AFTER_S = 0.1;
+var WORD_MAX_S = 1;
+
+/** The censored words ("[ __ ]") of automatic subtitles in YouTube's json3 form, which times each word, by start */
+export function censoredWords(json: string): CensoredWord[] {
+    var found: CensoredWord[] = [];
+    (JSON.parse(json).events || []).forEach(function (line: any) {
+        var words: any[] = line.segs || [];
+        words.forEach(function (word, i) {
+            if (/\[\s*__\s*\]/.test(word.utf8 || '')) {
+                var start = (line.tStartMs + (word.tOffsetMs || 0)) / 1000;
+                var next = words[i + 1];
+                var end = (line.tStartMs + (next ? next.tOffsetMs || 0 : line.dDurationMs || 0)) / 1000;
+                found.push({ start: Math.max(0, start - HUSH_BEFORE_S), end: Math.min(Math.max(end, start), start + WORD_MAX_S) + HUSH_AFTER_S });
+            }
+        });
+    });
+    return found.sort(function (a, b) { return a.start - b.start; });
+}
+
 var ENTITIES: { [name: string]: string } = {
     amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
     nbsp: ' ', lrm: '‎', rlm: '‏'

@@ -128,6 +128,8 @@
 .by-app--compact.by-app--rail .by-rail .by-clock { opacity: 0; }
 /* (the button says the screen's name) */
 .by-app--compact:not(.by-app--hide-top) .by-settings--split > .by-settings-title, .by-app--compact:not(.by-app--hide-top) .by-subs-title, .by-app--compact:not(.by-app--hide-top) .by-section > .by-heading { visibility: hidden; }
+/* (a page over Settings has a name of its own: in the middle, clear of the button) */
+.by-app--compact .by-langs-title, .by-app--compact .by-settings-log > .by-settings-title, .by-app--compact .by-shortcuts > .by-settings-title { left: 0; width: 1280px; text-align: center; }
 .by-clock { position: absolute; white-space: nowrap; }
 /* The clock's styles' parts (ui/clock.ts; Settings › Screens › Clock), in the screens' clock, the one over a video and
    the Text size page's model alike: placed in em of the clock's own font size, so Text size › Clock scales them (their
@@ -612,6 +614,10 @@
    its video filling it (wider videos cropped), the rest of the player hidden and transparent, a ring over the
    video's corners beside the player (themes: by-peek-ring) */
 .by-player--peek { background: transparent; overflow: hidden; }
+.by-signs-line { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.by-signs-fill { width: 100%; height: 100%; -webkit-transform-origin: 0 0; -webkit-transform: scaleX(0); }
+.by-signs { position: absolute; }
+.by-sign { display: inline-block; vertical-align: top; }
 .by-player--peek > * { display: none; }
 .by-player--peek > video, .by-player--peek > .by-player-poster { display: block; }
 /* The Shorts screen (player/shorts.ts): the look's background under the video, the video in the upright box

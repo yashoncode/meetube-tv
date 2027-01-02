@@ -70,6 +70,8 @@ export interface Video {
     live?: boolean;
     /** Not out yet (a premiere or a scheduled live stream) */
     upcoming?: boolean;
+    /** A live stream that has ended (told in English only) */
+    streamed?: boolean;
     /** The icon before the label on its picture: live, playlist ("16 videos"), mix */
     labelIcon?: string;
     /** Badges before its views ("4K", "New", "Subtitles") */
@@ -610,6 +612,8 @@ export function thumbnail(id: string, px?: number): string {
 
 /** A video's thumbnail at each size Settings offer: its file, the width of its 16:9 part */
 var THUMBNAILS: { [size: string]: { file: string; width: number } } = {
+    // (asked for by name only: more than a tile of today's TVs shows, issue #95)
+    hd: { file: 'maxresdefault', width: 1280 },
     sharpest: { file: 'sddefault', width: 640 }, sharp: { file: 'hqdefault', width: 480 }, standard: { file: 'mqdefault', width: 320 }
 };
 
@@ -649,9 +653,9 @@ export function placeIn(list: PlaylistInfo, id: string): string {
     return at < 0 || list.unnumbered ? '' : list.count ? at + 1 + ' / ' + list.count : String(at + 1);
 }
 
-/** The picture to use when thumbnail(id) is missing (some videos lack the 640 px one; '' none) */
+/** The picture to use when thumbnail(id) is missing (some videos lack the 640 and 1280 px ones; '' none) */
 export function thumbnailFallback(id: string): string {
-    return prefs().pictures === 'sharpest' ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : '';
+    return prefs().pictures === 'sharpest' || prefs().pictures === 'hd' ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : '';
 }
 
 /** The rows of a reply: its shelves in order, with their tiles */
@@ -1074,11 +1078,18 @@ function pressChannel(press: any): string {
     return cut > 0 ? line.slice(0, cut) : line;
 }
 
+/** A past stream's tile: only its age's label for screen readers says so ("Streamed 2 weeks ago"; on screen it is
+ * "2 weeks ago") */
+var STREAMED = /abel":"Streamed \d/;
+
 /** A tile's video (null: not a video, or a tile the parser fails on: left out, the screen shows the rest). Apart from
  * walk: try/catch keeps old V8 from optimising the function it is in */
 function tileVideo(key: string, x: any): Video | null {
     try {
         var v = key === 'tileRenderer' ? fromTile(x) : fromLockup(x);
+        if (v && STREAMED.test(JSON.stringify(x.metadata || ''))) {
+            v.streamed = true;
+        }
         // A video YouTube no longer shows (made private, deleted): its tile has no title and one line only, "No views"
         // (read as its channel), no line of views and age, and a picture that is not there (seen 2026-11-14 in a
         // playlist and a phone's queue): left out, as YouTube's phone app does, in every row, page and list alike. A
