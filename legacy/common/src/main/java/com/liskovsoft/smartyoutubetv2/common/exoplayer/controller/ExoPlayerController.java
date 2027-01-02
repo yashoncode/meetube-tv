@@ -32,6 +32,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.Player
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.LiveStateProvider;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.RangeMuter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.VolumeBooster;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -62,6 +64,10 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     private VolumeBooster mVolumeBooster;
     private boolean mIsEnded;
     private Runnable mOnVideoLoaded;
+    /** MEETUBE: the volume set stays known while it has the sound off */
+    private final RangeMuter mRangeMuter = new RangeMuter(this::onMuteChanged);
+    private float mVolume = 1f;
+    private boolean mIsMuted;
     /**
      * Of the SABR source prepared, null for another source: its streams can be fetched again (see refreshSabr)
      */
@@ -191,6 +197,7 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     }
 
     private void openMediaSource(MediaSource mediaSource) {
+        mRangeMuter.setRanges(null); // the previous video's
         resetPlayerState(); // fixes occasional video artifacts and problems with quality switching
         setQualityInfo("");
 
@@ -306,6 +313,7 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     public void setPlayer(SimpleExoPlayer player) {
         mPlayer = player;
         player.addListener(this);
+        mRangeMuter.setPlayer(player);
     }
 
     //@Override
@@ -469,6 +477,8 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     public void onPositionDiscontinuity(int reason) {
         Log.e(TAG, "onPositionDiscontinuity");
 
+        mRangeMuter.onSeek();
+
         // Fix video loop on 480p with legacy codes enabled
         if (reason == Player.DISCONTINUITY_REASON_PERIOD_TRANSITION) {
             mPlayer.stop();
@@ -519,7 +529,8 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
 
     public void setVolume(float volume) {
         if (mPlayer != null && volume >= 0) {
-            mPlayer.setVolume(Math.min(volume, 1f));
+            mVolume = Math.min(volume, 1f);
+            mPlayer.setVolume(mIsMuted ? 0 : mVolume);
 
             //applyVolumeBoost(volume);
         }
@@ -527,9 +538,25 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     
     public float getVolume() {
         if (mPlayer != null) {
-            return mPlayer.getVolume();
+            return mIsMuted ? mVolume : mPlayer.getVolume();
         } else {
             return 1;
+        }
+    }
+
+    public void setMuteRanges(@Nullable List<Range> ranges) {
+        mRangeMuter.setRanges(ranges);
+    }
+
+    private void onMuteChanged(boolean muted) {
+        if (muted && !mIsMuted && mPlayer != null) {
+            mVolume = mPlayer.getVolume();
+        }
+
+        mIsMuted = muted;
+
+        if (mPlayer != null) {
+            mPlayer.setVolume(muted ? 0 : mVolume);
         }
     }
 
@@ -602,6 +629,7 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
 
     private void releasePlayer() {
         mSabrManifest = null;
+        mRangeMuter.setPlayer(null);
 
         if (mPlayer == null) {
             return;

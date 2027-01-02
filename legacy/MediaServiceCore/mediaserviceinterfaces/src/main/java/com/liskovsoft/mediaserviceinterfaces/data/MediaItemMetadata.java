@@ -38,6 +38,10 @@ public interface MediaItemMetadata {
     List<MediaGroup> getSuggestions();
     PlaylistInfo getPlaylistInfo();
     List<ChapterItem> getChapters();
+    /** MEETUBE: YouTube made the chapters by itself, not the video's creator */
+    default boolean isAutoChapters() {
+        return false;
+    }
     List<NotificationState> getNotificationStates();
     long getDurationMs();
     String getBadgeText();

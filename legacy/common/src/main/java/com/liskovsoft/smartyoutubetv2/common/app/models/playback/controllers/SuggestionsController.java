@@ -30,6 +30,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.PersonalShor
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerExtrasData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
@@ -48,6 +49,8 @@ public class SuggestionsController extends BasePlayerController {
     private int mFocusCount;
     private int mNextRetryCount;
     private List<ChapterItem> mChapters;
+    /** MEETUBE: the video has chapters, YouTube's own, and they're turned off: mChapters has none */
+    private boolean mIsChaptersHidden;
     private final Runnable mChapterHandler = this::startChapterNotificationServiceIfNeededInt;
     private static final int MAX_PLAYLIST_CONTINUATIONS = 20;
     private static final int CHAPTER_NOTIFICATION_Id = 565;
@@ -147,7 +150,7 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     public void onNextChapter() {
-        if (getPlayer() == null) {
+        if (getPlayer() == null || mIsChaptersHidden) { // it would jump to the end of the video
             return;
         }
 
@@ -580,8 +583,10 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     private void appendChaptersIfNeeded(MediaItemMetadata mediaItemMetadata) {
-        mChapters = mediaItemMetadata.getChapters();
-        
+        List<ChapterItem> chapters = mediaItemMetadata.getChapters();
+        mIsChaptersHidden = chapters != null && mediaItemMetadata.isAutoChapters() && !PlayerExtrasData.instance(getContext()).isAutoChaptersEnabled();
+        mChapters = mIsChaptersHidden ? null : chapters;
+
         addChapterMarkersIfNeeded();
         appendChapterSuggestionsIfNeeded();
         startChapterNotificationServiceIfNeeded();
@@ -995,6 +1000,7 @@ public class SuggestionsController extends BasePlayerController {
     private void disposeActions() {
         RxHelper.disposeActions(mActions);
         mChapters = null;
+        mIsChaptersHidden = false;
         mNextSectionVideo = null;
         if (mBrowseProcessor != null) {
             mBrowseProcessor.dispose();

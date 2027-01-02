@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarServi
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerExtrasData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
@@ -385,6 +386,19 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from(getContext().getString(R.string.player_chapter_notification2),
                 option -> mPlayerTweaksData.setChapterNotificationEnabled(option.isSelected()),
                 mPlayerTweaksData.isChapterNotificationEnabled()));
+
+        // MEETUBE: both taken by the next video
+        PlayerExtrasData extrasData = PlayerExtrasData.instance(getContext());
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.player_auto_chapters),
+                getContext().getString(R.string.player_auto_chapters_desc),
+                option -> extrasData.setAutoChaptersEnabled(option.isSelected()),
+                extrasData.isAutoChaptersEnabled()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.player_auto_dubs),
+                getContext().getString(R.string.player_auto_dubs_desc),
+                option -> extrasData.setAutoDubsEnabled(option.isSelected()),
+                extrasData.isAutoDubsEnabled()));
 
         options.add(UiOptionItem.from(getContext().getString(R.string.search_background_playback),
                 option -> mSearchData.setTempBackgroundModeEnabled(option.isSelected()),

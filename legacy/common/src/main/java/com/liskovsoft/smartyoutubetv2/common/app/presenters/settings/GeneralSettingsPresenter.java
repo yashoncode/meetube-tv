@@ -39,6 +39,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -139,14 +140,33 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 data.getMinMinutes(), data::setMinMinutes);
         appendLengthLimit(settingsPresenter, R.string.hide_videos_longer, new int[] {0, 10, 20, 60, 120},
                 data.getMaxMinutes(), data::setMaxMinutes);
+
+        // The cards are read in English only
+        if ("en".equals(Locale.getDefault().getLanguage())) {
+            appendLimit(settingsPresenter, R.string.hide_videos_fewer_views, new int[] {0, 1_000, 10_000, 100_000, 1_000_000},
+                    new String[] {null, "1K", "10K", "100K", "1M"}, data.getMinViews(), data::setMinViews);
+            appendLimit(settingsPresenter, R.string.hide_videos_older, new int[] {0, 30, 180, 365, 1095, 1825},
+                    new String[] {null, "1 month", "6 months", "1 year", "3 years", "5 years"}, data.getMaxDays(), data::setMaxDays);
+        }
     }
 
     private void appendLengthLimit(AppDialogPresenter settingsPresenter, int titleResId, int[] choices, int current, IntSetter setter) {
+        String[] names = new String[choices.length];
+
+        for (int i = 0; i < choices.length; i++) {
+            names[i] = choices[i] + " min";
+        }
+
+        appendLimit(settingsPresenter, titleResId, choices, names, current, setter);
+    }
+
+    private void appendLimit(AppDialogPresenter settingsPresenter, int titleResId, int[] choices, String[] names, int current, IntSetter setter) {
         List<OptionItem> options = new ArrayList<>();
 
-        for (int minutes : choices) {
-            options.add(UiOptionItem.from(minutes == 0 ? getContext().getString(R.string.option_disabled) : minutes + " min",
-                    option -> setter.set(minutes), current == minutes));
+        for (int i = 0; i < choices.length; i++) {
+            int value = choices[i];
+            options.add(UiOptionItem.from(value == 0 ? getContext().getString(R.string.option_disabled) : names[i],
+                    option -> setter.set(value), current == value));
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(titleResId), options);

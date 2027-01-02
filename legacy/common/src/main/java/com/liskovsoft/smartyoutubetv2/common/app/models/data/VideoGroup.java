@@ -16,6 +16,7 @@ import java.util.Collections;
 import java.util.ConcurrentModificationException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class VideoGroup {
     /**
@@ -43,6 +44,10 @@ public class VideoGroup {
     private int mAction = ACTION_APPEND;
     private int mType = -1;
     public boolean isQueue;
+    /**
+     * Removed by the user. A page requested before the removal can still contain them.
+     */
+    private final Set<String> mRemovedIds = new HashSet<>();
 
     public static VideoGroup from(BrowseSection section) {
         return from((MediaGroup) null, section);
@@ -411,6 +416,17 @@ public class VideoGroup {
         return mVideos.get(idx);
     }
 
+    /**
+     * Remove and ignore the video in the next pages
+     */
+    public void removeForever(Video video) {
+        if (video != null && video.videoId != null) {
+            mRemovedIds.add(video.videoId);
+        }
+
+        remove(video);
+    }
+
     public void remove(Video video) {
         if (mVideos == null) {
             return;
@@ -489,6 +505,10 @@ public class VideoGroup {
             return false;
         }
 
+        if (mRemovedIds.contains(video.videoId)) {
+            return false;
+        }
+
         if (mVideos == null) {
             mVideos = new ArrayList<>();
         }
@@ -543,7 +563,17 @@ public class VideoGroup {
                 return false;
         }
 
-        return ContentFilterData.instance(GlobalPreferences.context()).isHidden(video.getTitle(), video.isLive ? 0 : video.getDurationMs());
+        ContentFilterData data = ContentFilterData.instance(GlobalPreferences.context());
+
+        return data.isHidden(video.getTitle(), video.isLive ? 0 : video.getDurationMs())
+                || (isPickedByYouTube() && data.isInfoHidden(video.getSecondTitle()));
+    }
+
+    /**
+     * Not what the viewer follows: a new video there has few views, and an old one was waited for
+     */
+    private boolean isPickedByYouTube() {
+        return getType() != MediaGroup.TYPE_SUBSCRIPTIONS && getType() != MediaGroup.TYPE_NOTIFICATIONS && getType() != MediaGroup.TYPE_UNDEFINED;
     }
 
     private boolean isWatchedSuggestion(Video video) {

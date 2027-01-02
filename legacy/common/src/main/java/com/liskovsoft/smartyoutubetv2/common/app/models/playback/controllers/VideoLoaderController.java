@@ -285,6 +285,8 @@ public class VideoLoaderController extends BasePlayerController {
 
         getVideo().sync(formatInfo);
 
+        getController(CensoredWordsController.class).onFormatInfo(getVideo(), formatInfo); // MEETUBE
+
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         applyAspectRatio(formatInfo);
 

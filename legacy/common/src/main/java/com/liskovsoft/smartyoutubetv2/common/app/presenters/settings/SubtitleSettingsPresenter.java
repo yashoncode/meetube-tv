@@ -33,6 +33,7 @@ public class SubtitleSettingsPresenter extends BasePresenter<Void> {
 
     public void appendCategories(AppDialogPresenter settingsPresenter) {
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(getContext()));
+        settingsPresenter.appendSingleSwitch(AppDialogUtil.createMuteCensoredOption(getContext()));
         // Can't work properly. There is no robust language detection.
         //appendSubtitleLanguageCategory(settingsPresenter);
         //appendMoreSubtitlesSwitch(settingsPresenter);

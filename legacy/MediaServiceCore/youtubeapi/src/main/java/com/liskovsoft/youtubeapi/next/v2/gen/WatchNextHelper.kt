@@ -52,6 +52,11 @@ internal fun WatchNextResult.getChapters() = getPlayerOverlays()?.decoratedPlaye
     ?: engagementPanels?.firstNotNullOfOrNull { it?.engagementPanelSectionListRenderer?.content?.macroMarkersListRenderer?.contents }
     ?: frameworkUpdates?.entityBatchUpdate?.mutations
         ?.firstNotNullOfOrNull { it?.payload?.macroMarkersListEntity?.markersList?.takeIf { it.markerType == MARKER_TYPE_CHAPTERS }?.markers }
+// MEETUBE: the chapters are YouTube's own, not those of the description
+internal fun WatchNextResult.isAutoChapters(): Boolean = hasPanel("engagement-panel-macro-markers-auto-chapters")
+    && !hasPanel("engagement-panel-macro-markers-description-chapters")
+private fun WatchNextResult.hasPanel(identifier: String): Boolean =
+    engagementPanels?.any { it?.engagementPanelSectionListRenderer?.panelIdentifier == identifier } == true
 // MEETUBE: the AI label names the same notice as paid promotion does; only it opens "How this was made"
 internal fun WatchNextResult.getAiLabel() = getPlayerOverlays()?.playerDisclosure?.paidContentOverlayRenderer
     ?.takeIf { it.navigationEndpoint?.showEngagementPanelEndpoint?.engagementPanelExtras?.sectionListEngagementPanelExtras

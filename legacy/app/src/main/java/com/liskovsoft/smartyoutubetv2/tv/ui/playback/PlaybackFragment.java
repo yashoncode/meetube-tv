@@ -63,6 +63,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegme
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.DebugInfoManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.ExoPlayerInitializer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager;
@@ -909,10 +910,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         // Always, unlike the likes and dislikes (Show likes/dislikes count). Before the subscribers: the modern player cuts
         // the end of a line too long to fit. Kept in one piece where the count has a space (e.g. "1,1 тыс.").
-        if (getContext() != null && video.commentCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.commentCount.replace(" ", Helpers.NON_BREAKING_SPACE),
-                    Helpers.NON_BREAKING_SPACE, Helpers.SPEECH_BALLOON);
-        }
+        //if (getContext() != null && video.commentCount != null) {
+        //    result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.commentCount.replace(" ", Helpers.NON_BREAKING_SPACE),
+        //            Helpers.NON_BREAKING_SPACE, Helpers.SPEECH_BALLOON);
+        //}
 
         if (getContext() != null && video.subscriberCount != null) {
             result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.subscriberCount.replace(" ", Helpers.NON_BREAKING_SPACE));
@@ -1224,6 +1225,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void setVolume(float volume) {
         mExoPlayerController.setVolume(volume);
+    }
+
+    @Override
+    public void setMuteRanges(List<Range> ranges) {
+        mExoPlayerController.setMuteRanges(ranges);
     }
 
     @Override
@@ -1725,6 +1731,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         setSeekBarSegments(null);
         setSeekBarHeatmap(null);
         setSeekPreviewTitle(null);
+        // The next video may be seekable before its storyboard metadata arrives.
+        if (mPlayerGlue != null && mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
+            ((StoryboardSeekDataProvider) mPlayerGlue.getSeekProvider()).init(null, 0);
+        }
     }
 
     @Override

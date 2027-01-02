@@ -76,6 +76,9 @@ final class SabrLivePrefetcher {
      * Of the format asked for ahead, by the sequence number of the segment each response is for
      */
     private final Map<Long, Fetch> fetches = new TreeMap<>();
+    /**
+     * Of the chunk that loads, when a response fetched ahead serves it: one chunk loads at a time
+     */
     @Nullable private PrefetchedDataSource loading;
     private int itag = -1;
     /**
@@ -94,6 +97,8 @@ final class SabrLivePrefetcher {
      * @param upstream asked when there's none, or when it failed
      */
     synchronized DataSource dataSourceFor(int itag, long sequenceNumber, DataSource upstream) {
+        loading = null;
+
         if (itag != this.itag) {
             return upstream;
         }
@@ -114,41 +119,49 @@ final class SabrLivePrefetcher {
             it.remove();
         }
 
-        loading = fetch != null ? new PrefetchedDataSource(fetch, upstream) : null;
-        return loading != null ? loading : upstream;
+        if (fetch == null) {
+            return upstream;
+        }
+
+        loading = new PrefetchedDataSource(fetch, upstream);
+
+        return loading;
     }
 
     /**
-     * Only one chunk loads at a time. A failed load can reopen its source at an offset, so keep the response
-     * until the load succeeds. The player keeps the completed chunk and its source in the queue.
+     * The chunk stays in the player's queue, with its data source, till it's played: the response it was read from isn't kept that
+     * long. Not let go before: a load that failed is retried from where it stopped.
      */
     synchronized void onChunkLoadCompleted() {
         if (loading != null) {
-            loading.fetch = null;
+            loading.release();
             loading = null;
         }
     }
 
-    interface RequestFactory {
-        DataSpec create();
+    /**
+     * Whether the segment would be asked for (see prefetch). To know before its request is made: that's work, and takes a number of the
+     * stream's requests (see SabrManifest#getRequestUrl), while most of the segments ahead were asked for with the chunk before.
+     */
+    synchronized boolean isWanted(int itag, long sequenceNumber) {
+        return itag != this.itag || !fetches.containsKey(sequenceNumber) && SystemClock.elapsedRealtime() >= pausedUntilMs;
     }
 
     /**
      * Asks for the segment ahead, unless it was already
      *
-     * @param request builds the request only for a new fetch (see SabrManifest#createLiveRequestAfter)
+     * @param dataSpec the request for it (see SabrManifest#createLiveRequestAfter)
      */
-    synchronized void prefetch(int itag, long sequenceNumber, RequestFactory request, int maxBytes) {
+    synchronized void prefetch(int itag, long sequenceNumber, DataSpec dataSpec, int maxBytes) {
         if (itag != this.itag) {
             clear();
             this.itag = itag;
         }
 
-        if (fetches.containsKey(sequenceNumber) || SystemClock.elapsedRealtime() < pausedUntilMs) {
+        if (!isWanted(itag, sequenceNumber)) {
             return;
         }
 
-        DataSpec dataSpec = request.create();
         DataSource dataSource = dataSourceFactory.createDataSource();
 
         if (transferListener != null) {
@@ -282,11 +295,68 @@ final class SabrLivePrefetcher {
         interface Check {
             /**
              * @return whether it's done: not run again
+             * @throws IOException to end the response where it got to
              */
-            boolean run();
+            boolean run() throws IOException;
+
+            /**
+             * Whether it ended the response itself, by its load's interrupt (see Loader#abortRead): the load wasn't canceled
+             */
+            default boolean isEnded() {
+                return false;
+            }
+
+            /**
+             * The request is about to be made
+             */
+            default void onOpening(DataSpec dataSpec) {
+            }
+
+            /**
+             * It failed before it was answered
+             *
+             * @return what's read instead, null for none: the load fails
+             */
+            @Nullable
+            default DataSource onOpenFailed() {
+                return null;
+            }
+
+            /**
+             * It was answered: its media is to come
+             */
+            default void onOpened() {
+            }
+
+            /**
+             * Its next bytes are about to be waited for
+             *
+             * @throws IOException to end the response where it got to
+             */
+            default void onReading() throws IOException {
+            }
+
+            /**
+             * @param count of its bytes, read now
+             */
+            default void onRead(int count) {
+            }
+
+            /**
+             * @return why the load fails
+             */
+            default IOException onReadFailed(IOException error) {
+                return error;
+            }
+
+            /**
+             * Its answer isn't read any more
+             */
+            default void onClosing() {
+            }
         }
 
-        private final DataSource upstream;
+        private DataSource upstream;
         private final Check check;
         private boolean isDone;
 
@@ -302,16 +372,49 @@ final class SabrLivePrefetcher {
 
         @Override
         public long open(DataSpec dataSpec) throws IOException {
-            return upstream.open(dataSpec);
+            check.onOpening(dataSpec);
+            long length;
+
+            try {
+                length = upstream.open(dataSpec);
+            } catch (IOException e) {
+                DataSource other = check.onOpenFailed();
+
+                if (other == null) {
+                    throw e;
+                }
+
+                try {
+                    upstream.close();
+                } catch (IOException ignored) {
+                    // it failed already
+                }
+
+                upstream = other;
+                length = upstream.open(dataSpec);
+            }
+
+            check.onOpened();
+
+            return length;
         }
 
         @Override
         public int read(byte[] buffer, int offset, int readLength) throws IOException {
-            if (!isDone && !Thread.currentThread().isInterrupted()) {
+            if (!isDone && (!Thread.currentThread().isInterrupted() || check.isEnded())) {
                 isDone = check.run();
             }
 
-            return upstream.read(buffer, offset, readLength);
+            check.onReading();
+
+            try {
+                int count = upstream.read(buffer, offset, readLength);
+                check.onRead(Math.max(count, 0));
+
+                return count;
+            } catch (IOException e) {
+                throw check.onReadFailed(e);
+            }
         }
 
         @Nullable
@@ -327,6 +430,7 @@ final class SabrLivePrefetcher {
 
         @Override
         public void close() throws IOException {
+            check.onClosing();
             upstream.close();
         }
     }
@@ -336,7 +440,10 @@ final class SabrLivePrefetcher {
      */
     @VisibleForTesting
     static final class PrefetchedDataSource implements DataSource {
-        @Nullable private Fetch fetch;
+        /**
+         * Null once it's read whole (see release)
+         */
+        @Nullable private volatile Fetch fetch;
         private final DataSource upstream;
         @Nullable private byte[] data;
         private int position;
@@ -348,6 +455,13 @@ final class SabrLivePrefetcher {
             this.upstream = upstream;
         }
 
+        /**
+         * Its response won't be read again
+         */
+        void release() {
+            fetch = null;
+        }
+
         @Override
         public void addTransferListener(TransferListener transferListener) {
             upstream.addTransferListener(transferListener);
@@ -355,6 +469,7 @@ final class SabrLivePrefetcher {
 
         @Override
         public long open(DataSpec dataSpec) throws IOException {
+            Fetch fetch = this.fetch;
             data = fetch != null ? fetch.await(WAIT_MS) : null;
             uri = dataSpec.uri;
 
@@ -362,6 +477,7 @@ final class SabrLivePrefetcher {
                 if (fetch != null) {
                     Log.w(TAG, "Segment " + fetch.sequenceNumber + " asked for ahead didn't come: asking again");
                 }
+
                 isUpstream = true;
                 return upstream.open(dataSpec);
             }

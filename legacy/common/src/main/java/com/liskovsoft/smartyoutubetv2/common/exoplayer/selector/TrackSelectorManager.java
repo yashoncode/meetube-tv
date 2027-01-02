@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.VideoTrack
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector.TrackSelectorCallback;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerExtrasData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -595,7 +596,19 @@ public class TrackSelectorManager implements TrackSelectorCallback {
      * Trying to filter languages preferred by the user
      */
     private MediaTrack[][] filterByLanguage(MediaTrack[][] trackGroupList, MediaTrack originTrack) {
-        if (!(originTrack instanceof AudioTrack) || trackGroupList.length <= 2) { // non-translated list has max 2 groups
+        if (!(originTrack instanceof AudioTrack)) {
+            return trackGroupList;
+        }
+
+        boolean isTranslated = trackGroupList.length > 2; // non-translated list has max 2 groups
+
+        // MEETUBE: an auto-dub picked for this video plays all the same
+        if (!PlayerExtrasData.instance(mContext).isAutoDubsEnabled()
+                && (originTrack.isSaved || originTrack.format == null || !isAutoDub(originTrack))) {
+            trackGroupList = withoutAutoDubs(trackGroupList);
+        }
+
+        if (!isTranslated) {
             return trackGroupList;
         }
 
@@ -722,6 +735,33 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         return trackGroupList;
+    }
+
+    private static boolean isAutoDub(MediaTrack track) {
+        return track.format != null && Helpers.contains(track.format.language, "dubbed-auto"); // e.g. "de (dubbed-auto)"
+    }
+
+    /**
+     * @return the same list when it has nothing else: better a dub than silence
+     */
+    private static MediaTrack[][] withoutAutoDubs(MediaTrack[][] trackGroupList) {
+        List<MediaTrack[]> result = new ArrayList<>();
+
+        for (MediaTrack[] trackGroup : trackGroupList) {
+            List<MediaTrack> group = new ArrayList<>();
+
+            for (MediaTrack track : trackGroup != null ? trackGroup : new MediaTrack[0]) {
+                if (track != null && track.format != null && !isAutoDub(track)) {
+                    group.add(track);
+                }
+            }
+
+            if (!group.isEmpty()) {
+                result.add(group.toArray(new MediaTrack[0]));
+            }
+        }
+
+        return result.isEmpty() ? trackGroupList : result.toArray(new MediaTrack[0][]);
     }
 
     // Track array manipulation.

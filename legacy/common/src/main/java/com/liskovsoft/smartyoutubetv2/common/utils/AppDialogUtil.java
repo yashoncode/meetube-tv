@@ -41,10 +41,12 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistState;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerExtrasData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.playlist.impl.YouTubePlaylistInfo;
@@ -565,6 +567,15 @@ public class AppDialogUtil {
         return UiOptionItem.from(context.getString(R.string.subtitle_remember),
                 optionItem -> playerData.setSubtitlesPerChannelEnabled(optionItem.isSelected()),
                 playerData.isSubtitlesPerChannelEnabled()
+        );
+    }
+
+    public static OptionItem createMuteCensoredOption(Context context) {
+        PlayerExtrasData data = PlayerExtrasData.instance(context);
+        return UiOptionItem.from(context.getString(R.string.mute_censored_words),
+                context.getString(R.string.mute_censored_words_desc),
+                optionItem -> data.setMuteCensoredEnabled(optionItem.isSelected()),
+                data.isMuteCensoredEnabled()
         );
     }
 
@@ -1143,7 +1154,7 @@ public class AppDialogUtil {
                         GeneralData.instance(context).setLastPlaylistId(playlistInfo.getPlaylistId());
                         GeneralData.instance(context).setLastPlaylistTitle(playlistInfo.getTitle());
                     },
-                    playlistInfo.isSelected() || Helpers.equals(playlistInfo.getPlaylistId(), video.playlistId)));
+                    PlaylistState.contains(video, playlistInfo.getPlaylistId(), playlistInfo.isSelected())));
         }
 
         dialogPresenter.appendCheckedCategory(context.getString(R.string.dialog_add_to_playlist), options);
@@ -1157,6 +1168,8 @@ public class AppDialogUtil {
         Observable<Void> editObserve;
         MediaItemService itemManager = YouTubeMediaItemService.instance();
 
+        PlaylistState.onEdit(video, playlistId, add);
+
         if (add) {
             MediaItem mediaItem = video.mediaItem != null ? video.mediaItem : SimpleMediaItem.from(video);
             editObserve = itemManager.addToPlaylistObserve(playlistId, mediaItem);
@@ -1169,7 +1182,10 @@ public class AppDialogUtil {
         }
 
         // Handle error: Maximum playlist size exceeded (> 5000 items)
-        RxHelper.execute(editObserve, error -> MessageHelpers.showLongMessage(context, error.getMessage()));
+        RxHelper.execute(editObserve, error -> {
+            PlaylistState.onEditFailed(video, playlistId);
+            MessageHelpers.showLongMessage(context, error.getMessage());
+        });
     }
 
     public static void showPlaylistOrderDialog(Context context, Video video, Runnable onClose) {
