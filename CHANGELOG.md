@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.2.7**](#227) | 2027-01-02 | Kids mode, a video that plays on while you browse, a search for settings |
 | [**2.2.5**](#225) | 2026-12-29 | A screensaver with your videos, PIN lock, night mode, search filters |
 | [**2.2.0**](#220) | 2026-12-28 | A compact sidebar, 30 or 60 fps kept, times in descriptions, a faster Legacy |
 | [**2.1.6**](#216) | 2026-12-24 | Downloads to watch with no internet, Trending back in Legacy, smoother live streams |
@@ -29,6 +30,50 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
+
+## 2.2.7
+
+> **Kids mode, and a player set up your way**<br>
+> 📅 2027-01-02 · closes #86, #87, #88, #89, #90, #91, #92, #93, #94, #95, #96, #98, #99, #102
+
+![What is new in 2.2.7: Kids mode, a video that plays on while you browse, a search for settings, signs on the picture, a Material theme](https://raw.githubusercontent.com/yashoncode/meetube-tv/main/.github/assets/meetube/tv227_release.webp)
+
+### New
+
+- **Kids mode** shows only videos from YouTube Kids, with no search, Shorts, comments or channels (#102). Leaving it takes a PIN you choose. Turn it on in Settings, Account & phone. Keep the PIN in mind: without it, the only way out is clearing the app's data.
+- **Keep watching while you browse**: the video plays on in the corner while you search or open its channel (#87, #89). Play brings it back, Stop closes it. Turn it on in Settings, Screens, Keep playing while you browse.
+- **Find a setting**: type a word and every setting about it is listed. It is the first entry in Settings, and a red dot marks settings that are new.
+- **Signs on the video**: a thin progress line, a pause sign and the speed, all while the player's controls are hidden. Pick the ones you want in Settings, Screens.
+- **A Material theme**, in purple with rounder shapes. It is in Settings, Theme.
+- **Jump as far as you like**: from 3 to 60 seconds, with its own length for jumping back. Press twice for chapters can be turned off, so quick presses keep jumping.
+- **Keep the speed** you chose for the next videos too, in Settings, Playback.
+- **OK button**: choose what OK does in a playing video (#98).
+- **Comments beside the video**, with the video made smaller to fit, in Settings, Screens (#93).
+- **More buttons for your remote**: the description, mini player, zoom, the video's channel and a jump to the highlight SponsorBlock users marked (#88). Set them in Settings, Remote.
+- **More filters**: hide videos with few views, old videos and past live streams. Watched videos can leave Watch later by themselves. The age filter needs YouTube in English.
+- **Mute censored words**, and switches for YouTube's automatic chapters and dubs.
+- **Shorts quality** has its own setting (#94), tiles can have HD pictures at every size (#95), and News and Live can go in the sidebar (#96).
+- **Your channels** lead Home when nobody is signed in, thanks to rgnldo (#100).
+
+### Changed
+
+- The skip button of SponsorBlock is much smaller (#90), and some kinds can be skipped without asking while the others still ask (#91).
+- On Auto quality, a video that keeps stopping to load goes down a step for 10 minutes (#98).
+- The row you are on in Settings has a softer colour.
+
+### Fixed
+
+- Home and other screens get new videos when you come back to them (#99).
+- Times of live streams follow the TV's time zone (#98).
+- LG TVs: a video no longer stays cropped after one of another shape, such as a Short (#86, #92). I have no LG TV to try it on, so tell me how it runs on yours.
+- Play and Stop work again for a video in the corner.
+- Titles of pages in Settings no longer sit under the Settings button.
+
+### Legacy
+
+- Hide videos with few views or old ones. Both need YouTube in English.
+- Mute censored words, and switches for YouTube's automatic chapters and dubs.
+- The newest playback fixes.
 
 ## 2.2.5
 

@@ -1,6 +1,6 @@
 {
     "id": "io.yash.meetube.tv",
-    "version": "2.2.5",
+    "version": "2.2.7",
     "vendor": "meetube",
     "type": "web",
     "main": "index.html",
