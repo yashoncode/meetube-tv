@@ -4023,7 +4023,8 @@ setActive({ onKey: pressKey });
  * the tile's preview comes as at rest */
 function staysPut(code: number): boolean {
     var s = shortcutAt(code, own.busy ? PLAYER : SCREENS);
-    if (s || !UNUSED[code] || own.busy || tv.busy || asking()) {
+    // (a video in the corner: Play and Stop are its own, pressKey)
+    if (s || !UNUSED[code] || own.busy || own.miniId || tv.busy || asking()) {
         return !!s && (s.action === 'screenOff' || s.action === 'subscribe');
     }
     if (code === KEY.STOP || code === KEY.PAUSE || code === KEY.PLAY_PAUSE && own.previewing) {
