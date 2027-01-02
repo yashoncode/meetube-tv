@@ -13,6 +13,7 @@ import { mark } from '../core/perf.js';
 import { oldEngine, tizen } from '../core/platform.js';
 import { problem, problemOf } from '../core/problems.js';
 import { load, save } from '../core/store.js';
+import { kidsOn } from './pins.js';
 import { prefs } from './prefs.js';
 
 /** A small youtube.com page that may be framed (/tv may not) */
@@ -572,6 +573,10 @@ export function onAccountChange(told: () => void): void {
 
 /** The sign-in, renewed first if expired (null: a guest, or the renewal failed) */
 export function freshSignIn(): Promise<{ token: string; channel: string } | null> {
+    // (Kids mode: everything as a guest)
+    if (kidsOn) {
+        return Promise.resolve(null);
+    }
     return youtubePage().then(function (w) {
         var last = stored(w, IDENTITY_KEY) as Identity | null;
         var key = last && last.ownerObfuscatedGaiaId ? identityKey(last) : '';
@@ -782,7 +787,7 @@ export var NO_TOKEN = '&noToken';
 export function lastAccount(): Promise<string> {
     return youtubePage().then(function (w) {
         var last = stored(w, IDENTITY_KEY) as { [field: string]: unknown } | null;
-        if (!last || !last.ownerObfuscatedGaiaId) {
+        if (kidsOn || !last || !last.ownerObfuscatedGaiaId) {
             return '';
         }
         return Object.keys(last).filter(function (field) { return typeof last![field] !== 'object'; }).sort().map(function (field) {

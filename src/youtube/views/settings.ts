@@ -2505,7 +2505,7 @@ export class SettingsView implements View {
      * (gets keys first while shown); restart: starts the app again (a new language); host: what Shortcuts needs;
      * clock: draws the screens' clock in a style tried (null: as it is set) */
     constructor(private link: () => Promise<string>, pages: StartPage[], private question: Question, restart: () => void, private host: ShortcutHost,
-        editSidebar: () => void, clock: (style: string | null) => void, pin: { open: () => void; set: () => boolean }) {
+        editSidebar: () => void, clock: (style: string | null) => void, pin: { open: () => void; set: () => boolean; kids: () => void }) {
         this.el = h('div', 'by-settings by-settings--split');
         setShown(this.el, false);
         this.el.appendChild(h('div', 'by-settings-title', tr('Settings')));
@@ -2549,7 +2549,9 @@ export class SettingsView implements View {
         });
         // (History first: the account's own come and go after it)
         this.accountOwn = ([historySetting(), pageSetting(tr('PIN lock'), tr('This profile opens only with its PIN, so others at home stay out of it. Each profile can have its own.'),
-            pic('parent_code'), pin.open, tr('Set or remove the PIN'), function () { return pin.set() ? tr('On') : tr('Off'); }), tr('Link TV & phone')] as (Setting | string)[]).concat(foundOnNetwork() ? LINK : LINK.filter(function (way) { return !way.wifi; }));
+            pic('parent_code'), pin.open, tr('Set or remove the PIN'), function () { return pin.set() ? tr('On') : tr('Off'); }),
+            fresh('kidsMode', pageSetting(tr('Kids mode'), tr('Only videos from YouTube Kids, with no search, comments or account. Leaving it takes the PIN you choose.'),
+                pic('parent_code'), pin.kids, tr('Turn on Kids mode'), function () { return ''; })), tr('Link TV & phone')] as (Setting | string)[]).concat(foundOnNetwork() ? LINK : LINK.filter(function (way) { return !way.wifi; }));
         this.account = this.addCategory({ title: tr('Account & phone'), settings: this.accountOwn });
         // About; under it Update and Check for new versions, in a build that has the service's address, and Latest
         // problems

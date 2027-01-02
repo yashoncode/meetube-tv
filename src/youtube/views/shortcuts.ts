@@ -171,6 +171,7 @@ function catalog(sections: Section[]): Entry[] {
         player('chapterNext', tr('Next chapter'), tr('The next chapter, in one press.')),
         player('restart', tr('Restart the video'), tr('From the beginning.')),
         player('unskip', tr('Undo the last SponsorBlock skip'), tr('Back to where SponsorBlock skipped from, for when it skipped something you wanted.')),
+        player('highlight', tr('Skip to the highlight'), tr('Jumps to the video\'s best part, where SponsorBlock\'s viewers have marked one.')),
         player('like', tr('Like'), tr('Likes the video (again: no longer).')),
         player('saveLater', tr('Save to Watch later'), tr('Adds the video to Watch later.')),
         player('saveTo', tr('Save to playlist'), tr('Your playlists, to save the video to or take it off.')),

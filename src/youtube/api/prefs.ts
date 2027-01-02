@@ -708,7 +708,7 @@ export var VOLUMES = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10];
 export var NEW_MENU = 'menu 2.3';
 /** The settings the latest versions brought (views/settings.ts fresh): each has a dot, and its category, until the
  * viewer has looked at it. A release with new ones puts its own here in their place */
-export var NEW_SETTINGS = [NEW_MENU, 'find', 'shortsQuality', 'playerSigns', 'jumpBack', 'jumpChapters', 'okButton', 'speedKeep', 'skipAuto', 'miniBrowse', 'commentsBeside',
+export var NEW_SETTINGS = [NEW_MENU, 'find', 'kidsMode', 'shortsQuality', 'playerSigns', 'jumpBack', 'jumpChapters', 'okButton', 'speedKeep', 'skipAuto', 'miniBrowse', 'commentsBeside',
     'filterViews', 'filterOlder', 'autoDubs', 'autoChapters', 'muteCensored', 'laterClear'];
 /** Whether the new setting id is still to be looked at */
 export function isNew(id: string): boolean {

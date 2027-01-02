@@ -16,6 +16,10 @@ export var PIN_DIGITS = 4;
 
 var pins: { [profile: string]: string } = load<{ [profile: string]: string }>(KEY) || {};
 var opened = openedBefore();
+/** Kids mode's PIN is kept as a profile's, under this name: set, Kids mode is on (api/kids.ts). Turning it on or off restarts
+ * the app, so within a run it stays as it was at the start */
+export var KIDS = 'kids';
+export var kidsOn = hasPin(KIDS);
 var hiddenAt = 0;
 
 function openedBefore(): string[] {

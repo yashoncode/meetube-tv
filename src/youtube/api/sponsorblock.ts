@@ -77,6 +77,22 @@ function ask(id: string, kinds: string[]): Promise<Segment[]> {
     });
 }
 
+/** Where the best part of video id starts, as viewers marked it (-1: nobody has), asked for as the shortcut is pressed
+ * (issue #88); fails without a reply */
+export function highlightOf(id: string): Promise<number> {
+    return lights.get(id, function () {
+        return Promise.resolve(id).then(sha256Hex).then(function (hex) {
+            return getJson<Reply[]>((oldEngine() ? OWN_API : API) + hex.slice(0, 4) + '?categories=%5B%22poi_highlight%22%5D&actionTypes=%5B%22poi%22%5D', TIMEOUT_MS);
+        }).then(function (videos) {
+            var video = (videos || []).filter(function (v) { return !!v && v.videoID === id; })[0];
+            var first = video && (video.segments || [])[0];
+            var at = first && first.segment && first.segment[0];
+            return typeof at === 'number' && at >= 0 ? at : -1;
+        });
+    });
+}
+var lights = new Keeper<number>(10 * 60 * 1000, 6, false, false);
+
 /** The skip segments of video id in the service's reply, in order */
 function segmentsOf(videos: Reply[] | null, id: string): Segment[] {
     var video = (videos || []).filter(function (v) { return !!v && v.videoID === id; })[0];

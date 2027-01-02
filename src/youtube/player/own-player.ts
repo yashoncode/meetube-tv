@@ -49,9 +49,9 @@ import { keyName, PLAYER, shortcutAt, wakeKey } from '../api/shortcuts.js';
 import { forgetScript, holdScript, keepsScript } from '../api/player-script.js';
 import { restartPage } from '../api/youtube.js';
 import { Replays, replays } from '../api/replays.js';
-import { asksFor, Segment, segmentAt, segmentName, segments, skippedText } from '../api/sponsorblock.js';
+import { asksFor, highlightOf, Segment, segmentAt, segmentName, segments, skippedText } from '../api/sponsorblock.js';
 import { WatchReport } from '../api/stats.js';
-import { saidBy, saidOfVideo, botRefused, refusal, onlyYouTubePlays, protectedOnly, startedAhead, askAnew, Drm, Asking, audioOf, AudioTrack, copyIn, boostFor, signedInFirst, soundFailed, SOUNDS, someoneSignedIn, soundSignedIn, soundName, soundOf, stereoSound, stableFor, linesFor, linesOf, reachOf, readAs, Caption, captionIn, captionList, codecName, hdrOf, learnMethod, forgetGuestStreams, forgetOtherStreams, forgetStreams, Format, guestCut, guestCutAt, guestCutPassed, guestCutSeen, GUEST_LIVE_PLAYED_S, guestLivePlayed, guestLiveSeen, liveByAccount, kindOf, noneCanPlay, NoStreams, patient, pickFormat, playableStreams, preferred, hdrFailed, av1Told, onAv1Try, keeps, reread, reasonInLanguage, Sabr, sabrStreams, shortList, shortOf, streamsNow, startTrack, Storyboard, storyboardFrame, streamsBy, Streams, streamsFailure, stuckFor, switchedToSabr, unanswered, Upcoming, RATE_SURE, triedOut, shortsCodec, shellSound } from '../api/streams.js';
+import { saidBy, saidOfVideo, botRefused, refusal, onlyYouTubePlays, protectedOnly, startedAhead, askAnew, Drm, Asking, audioOf, AudioTrack, copyIn, boostFor, signedInFirst, holdAuto, soundFailed, SOUNDS, someoneSignedIn, soundSignedIn, soundName, soundOf, stereoSound, stableFor, linesFor, linesOf, reachOf, readAs, Caption, captionIn, captionList, codecName, hdrOf, learnMethod, forgetGuestStreams, forgetOtherStreams, forgetStreams, Format, guestCut, guestCutAt, guestCutPassed, guestCutSeen, GUEST_LIVE_PLAYED_S, guestLivePlayed, guestLiveSeen, liveByAccount, kindOf, noneCanPlay, NoStreams, patient, pickFormat, playableStreams, preferred, hdrFailed, av1Told, onAv1Try, keeps, reread, reasonInLanguage, Sabr, sabrStreams, shortList, shortOf, streamsNow, startTrack, Storyboard, storyboardFrame, streamsBy, Streams, streamsFailure, stuckFor, switchedToSabr, unanswered, Upcoming, RATE_SURE, triedOut, shortsCodec, shellSound } from '../api/streams.js';
 import { answerAnew, setLineDown } from '../api/youtube.js';
 import { watchLaterAdd, watchLaterRemove } from '../api/menu.js';
 import { channelPicture, run, watchIn, watchInfo, WatchInfo } from '../api/watch.js';
@@ -177,6 +177,9 @@ var NO_STREAMS_CHECK_MS = 5000;
 /** The picture having moved this long, a failure's tries anew are counted from none again (ladder.ts retryWait), as
  * is the time YouTube has been failing it */
 var STEADY_MS = 60000;
+/** Auto lowered by lowerDry stays at most there this long (ms), and is never lowered so under these lines */
+var DRY_HOLD_MS = 600000;
+var DRY_LEAST_LINES = 720;
 /** A decoder failure ('media') with more than this many megabytes in the video's buffer is tried again by the same way
  * and format where it was, under half of them (room.ts): a small TV's buffer or decoder memory, not the format (a
  * format the decoder cannot take fails at its start, with a first piece or a segment in; this much is what the
@@ -2404,6 +2407,9 @@ export class OwnPlayer {
             case 'restart':
                 this.restart();
                 break;
+            case 'highlight':
+                this.toHighlight();
+                break;
             case 'unskip':
                 this.unskip();
                 break;
@@ -2693,6 +2699,29 @@ export class OwnPlayer {
         }
         this.aim(this.skippedFrom, 0);
         this.skippedFrom = -1;
+    }
+
+    /** To the part viewers marked as the video's best (sponsorblock.ts highlightOf), if it still plays as the reply comes */
+    private toHighlight(): void {
+        var self = this;
+        var want = this.want;
+        if (!want || !this.jumpWindow()) {
+            toast(tr('Not possible on this video'), 'info');
+            return;
+        }
+        highlightOf(want.id).then(function (at) {
+            if (self.want !== want) {
+                return;
+            }
+            var w = self.jumpWindow();
+            if (at < 0 || !w) {
+                toast(tr('Nobody has marked a highlight in this video'), 'info');
+            } else {
+                self.aim(Math.max(w.from, Math.min(w.to - 1, at)), 0);
+            }
+        }, function () {
+            toast(tr('SponsorBlock did not answer'), 'info');
+        });
     }
 
     /** The video's details are needed (a like, its comments): not possible on it, or asked for now */
@@ -4881,6 +4910,9 @@ export class OwnPlayer {
         if (tries.youtubeAt && now - tries.youtubeAt >= ANEW_MS) {
             runAnew(why);
         }
+        if (step === 'retry' || step === 'renew' || step === 'switch' && !inPlace) {
+            this.lowerDry(why, line);
+        }
         // The method that played, asked anew (SABR: with the token of a reload its server asked for)
         var played = want && s ? by(want.id, byAccount(s), s.sabr && s.sabr.reloadToken || '', !!s.ios) : undefined;
         if (step === 'renewInPlace') {
@@ -4919,6 +4951,28 @@ export class OwnPlayer {
         // only once it does not help)
         if (cause(why, line) !== 'cannot play' && (step === 'retry' || step === 'switch' || step === 'renew' && (line.down || line.justLost))) {
             this.tell(why);
+        }
+    }
+
+    /** Quality on Auto: media that did not come (why) on a line that answers, twice in short time (auto-quality.ts ranDry):
+     * the start anew that follows takes the next lower size in the playing codec, and Auto stays there a while. Without
+     * it each start took the same quality again and ran dry again, a few seconds played between */
+    private lowerDry(why: string, line: Line): void {
+        var f = this.format;
+        var s = this.streams;
+        if (prefs().quality || !f || !s || why !== 'network' && why !== 'stalled' || line.down || line.justLost || !this.auto.ranDry(Date.now())) {
+            return;
+        }
+        var kind = kindOf(f.mime);
+        var lines = reachOf(f);
+        var to = s.videos.filter(function (v) {
+            var reach = reachOf(v);
+            return kindOf(v.mime) === kind && reach < lines && reach >= DRY_LEAST_LINES && paceFits(v);
+        })[0];
+        if (to) {
+            note('auto quality', why + ' again: ' + f.height + 'p' + f.fps + ' -> ' + to.height + 'p' + to.fps + ', from the start anew');
+            holdAuto(reachOf(to), DRY_HOLD_MS);
+            this.format = to;
         }
     }
 

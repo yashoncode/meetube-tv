@@ -26,6 +26,8 @@ var HIGH_S = 15;
  * passing trouble stayed down for good */
 var BLIND_MS = 60000;
 var BLIND_MOST_MS = 600000;
+/** Two starts that ran dry (ranDry) this near each other (ms) are the quality's doing, not one hiccup */
+var DRY_MS = 120000;
 
 export class AutoQuality {
     private stalls: number[] = [];
@@ -37,6 +39,17 @@ export class AutoQuality {
     private blindWait = BLIND_MS;
     private blindDue = false;
     private blindAt = 0;
+    /** When playback last failed for media that did not come (0: never) */
+    private dryAt = 0;
+
+    /** Playback failed at now for media that did not come, on a line that answers, and is started anew. True: the second
+     * within DRY_MS, so the next start is to be a quality lower. Kept through reset(), which every start makes: the stalls
+     * before one never added up, and a line too slow for 4K was given 4K again at each try (a Fire TV viewer's log, 2.2.5) */
+    ranDry(now: number): boolean {
+        var again = this.dryAt > 0 && now - this.dryAt < DRY_MS;
+        this.dryAt = now;
+        return again;
+    }
 
     /** A stall at now (the buffer ran dry while playing) */
     stalled(now: number): void {

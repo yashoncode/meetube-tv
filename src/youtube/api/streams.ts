@@ -3206,13 +3206,22 @@ export function musicArtists(s: { channel: string; description: string }): strin
     return s.channel.replace(/ - Topic$/, '');
 }
 
-/** The highest lines a start may pick and Auto may reach for s: the quality setting's (Auto: AUTO_LINES), an art
- * track's no higher than MUSIC_LINES whatever the setting (its picture is under the music screen) */
+/** Auto held to lines for ms from now: the qualities above kept failing on this line (own-player.ts lowerDry). For the
+ * videos after it too, which would each begin with the same failures. A quality chosen in Settings is never held */
+var heldLines = AUTO_LINES;
+var heldUntil = 0;
+export function holdAuto(lines: number, ms: number): void {
+    heldLines = lines;
+    heldUntil = Date.now() + ms;
+}
+
+/** The highest lines a start may pick and Auto may reach for s: the quality setting's (Auto: AUTO_LINES, or what it is
+ * held to: holdAuto), an art track's no higher than MUSIC_LINES whatever the setting (its picture is under the music screen) */
 export function linesFor(s: { channel: string; description: string; videos: Format[] }): number {
     // (an upright video, a Short: Settings › Playback › Shorts quality, where that is set, issue #94)
     var short = prefs().shortsQuality;
     var upright = !!short && s.videos.some(function (f) { return f.height > f.width; });
-    var lines = upright ? short : prefs().quality || AUTO_LINES;
+    var lines = upright ? short : prefs().quality || (Date.now() < heldUntil ? heldLines : AUTO_LINES);
     return musicTrack(s) ? Math.min(lines, MUSIC_LINES) : lines;
 }
 /** Whether the device should get this format: up to MAX_LINES, by the short side so portrait videos count by width.

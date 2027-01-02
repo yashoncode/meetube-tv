@@ -11,8 +11,10 @@ import { noteLabel } from './aislist.js';
 import { knownAvatar, noteAvatar } from './avatars.js';
 import { all, commandsOf, first, get, handleOf, nextOf, Page, pageOf, picture, rowsOf, text, Video } from './feed.js';
 import { forgetKept, Keeper } from './kept-pages.js';
+import { kidsNext, kidsWatch } from './kids.js';
 import { offThread, offThreadJson } from './off-thread.js';
 import { forgetPages } from './page-store.js';
+import { kidsOn } from './pins.js';
 import { innertube, innertubeText, objectAt } from './youtube.js';
 
 export interface WatchInfo {
@@ -234,7 +236,9 @@ function keyOf(id: string): string {
  * its 150-200 KB took 30-140 ms) */
 export function watchInfo(id: string): Promise<WatchInfo> {
     // Kept as the worker's JSON: each caller parses its own copy once
-    return infos.getJson(keyOf(id), function () { return offThreadJson(nextText(id), 'watch', watchInfoOf); }).then(function (info) {
+    return infos.getJson(keyOf(id), function () {
+        return kidsOn ? nextText(id).then(function (reply) { return kidsWatch(id, reply); }).then(JSON.stringify) : offThreadJson(nextText(id), 'watch', watchInfoOf);
+    }).then(function (info) {
         noteAvatar(info.channel, info.avatar);
         // (a guest's Subscribe: kept on the TV, api/local-lists.ts)
         info.subscribe = guestSubscribe(info.channelPage ? info.channelPage.browseId : '', info.channel, info.avatar) || info.subscribe;
@@ -268,7 +272,7 @@ export function likesOf(id: string): Promise<string> {
 /** A video's /next reply as its text */
 function nextText(id: string): Promise<string> {
     var list = listOf(id);
-    return nextTexts.get(keyOf(id), function () { return innertubeText('next', list ? { videoId: id, playlistId: list } : { videoId: id }); });
+    return nextTexts.get(keyOf(id), function () { return kidsOn ? kidsNext(id) : innertubeText('next', list ? { videoId: id, playlistId: list } : { videoId: id }); });
 }
 
 /** A part of the comments (via: the endpoint their token is for: a video's 'next', a Short's 'browse') */

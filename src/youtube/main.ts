@@ -54,7 +54,8 @@ import { appKind, checkAgain, checkVersion, hasVersionCheck, legacyFits, meetune
 import { bindable, passShortcutKeys, PLAYER, releaseKeys, runsOver, SCREENS, shortcutAt } from './api/shortcuts.js';
 import { forgetSaves, restOn, run, Subscribe, watchInfo } from './api/watch.js';
 import { forgetRows, keepRows, keptFor, keptRows } from './api/kept-rows.js';
-import { dropPins, hasPin, onlyOpen, openPin, pinLocks, pinRight, pinsAway, setPin } from './api/pins.js';
+import { kidsHome } from './api/kids.js';
+import { dropPins, hasPin, KIDS, kidsOn, onlyOpen, openPin, pinLocks, pinRight, pinsAway, setPin } from './api/pins.js';
 import { account, guestChosen, identities, Identity, identityKey, isBrand, lastAccount, NO_TOKEN, onAccountChange, useGuest, useIdentity } from './api/youtube.js';
 import { forgetHistorySettings } from './api/account-settings.js';
 import { aiDue, aiWhy, keepCount, reportAi, setAiChannel, watchList } from './api/aislist.js';
@@ -166,7 +167,11 @@ var RAIL: RailItem[] = [
     { id: 'news', label: BROWSE.news.label, icon: 'list', later: true },
     { id: 'live', label: BROWSE.live.label, icon: 'playcircle', later: true },
     { id: 'settings', label: tr('Settings'), icon: 'settings', bottom: true }
-].filter(function (r) { return r.id !== 'downloads' || hasDownloads(); });
+].filter(function (r) { return kidsOn ? r.id === 'home' : r.id !== 'downloads' || hasDownloads(); });
+// (Kids mode: Home alone, and the way out of it)
+if (kidsOn) {
+    RAIL.push({ id: 'kidsOut', label: tr('Leave Kids mode'), icon: 'person', bottom: true, opens: leaveKids });
+}
 // A section shown by resting on its entry waits a moment before asking YouTube (the focus may move on); Right or OK: at once
 var menu = new Rail(RAIL, switchSection, leaveMenu, logoEntries, standsReady);
 // (one's own entry deleted in Edit sidebar)
@@ -189,7 +194,7 @@ if (oldPins.length) {
     setPref('railPins', prefs().railPins.concat(oldPins));
 }
 menu.setPins(pinItems());
-menu.arrange(prefs().railOrder, prefs().railHidden, barGone());
+arrangeMenu();
 root.appendChild(stage);
 root.appendChild(menu.el);
 // A click on the rail's items moves the keys there (what it is on takes the focus inside: core/pointer.ts); the open
@@ -393,6 +398,15 @@ function pageOptions(filter?: FilterScreen): FeedOptions {
         onDrawn: followSoon, refreshMs: OLD_MS, filter: filter };
 }
 
+/** The sidebar's entries as the viewer ordered them (Kids mode: as they are) */
+function arrangeMenu(): void {
+    if (kidsOn) {
+        menu.arrange([], [], false);
+    } else {
+        menu.arrange(prefs().railOrder, prefs().railHidden, barGone());
+    }
+}
+
 /** The screen the app starts on (Settings › Screens › Start page, read at each use: it may change meanwhile; one
  * hidden from the sidebar: its first entry); Back in the rail goes here, then exits */
 function startPage(): string {
@@ -455,7 +469,7 @@ function autoHide(): void {
     }
     hidesTaken();
     // (the search bar never shown, or again: Search in the sidebar, or not)
-    menu.arrange(prefs().railOrder, prefs().railHidden, barGone());
+    arrangeMenu();
     fitBehind();
     layOutAnew();
 }
@@ -715,7 +729,8 @@ function section(id: string): Screen {
         sections[id] = id === 'search' ? new SearchView(openTile, leaveSearch, searchAhead) :
             id === 'settings' ? new SettingsView(function () { return cast.linkCode(); }, SCREENS_RAIL, question, restartApp,
                 { prompt: shortcutPrompt, panel: tileMenu, channels: subscribedChannels, playlists: libraryPlaylists }, function () { editSidebar(true); }, tryClock,
-                { open: function () { pinMenu(); }, set: function () { return !!me && hasPin(me.key); } }) :
+                { open: function () { pinMenu(); }, set: function () { return !!me && hasPin(me.key); }, kids: enterKids }) :
+            id === 'home' && kidsOn ? feedSection(id, kidsHome, tr('Home'), tr('Nothing on Home yet.'), { tiles: 'home', filter: 'home' }) :
             id === 'home' ? feedSection(id, homeWithLocalChannels, tr('Home'), tr('Nothing on Home yet.'), {
                 // As YouTube: a search bar (OK goes to Search), and its tiles as Settings › Theme › Tile size gives Home
                 onSearch: openSearch,
@@ -1168,6 +1183,10 @@ function trialsBack(): void {
 /** Shows section id with its open pages; selecting the current section again (Back in the rail) closes its pages;
  * rest: shown in passing while the rail moves through it */
 function switchSection(id: string, rest?: boolean, quiet?: boolean): void {
+    // (Kids mode has no other)
+    if (kidsOn) {
+        id = 'home';
+    }
     trialsBack();
     // Leaving these pages: Back no longer returns to the video they came from; stop the tile preview
     fromPlayer = null;
@@ -1229,6 +1248,9 @@ function openSearch(voice: boolean): void {
 
 /** Opens Search and listens (Android's speech recognition over the app); what is said is searched */
 function voiceSearch(): void {
+    if (kidsOn) {
+        return;
+    }
     switchSection('search', false, true);
     leaveMenu();
     if (!(sections.search as SearchView).voice()) {
@@ -1405,6 +1427,9 @@ function takeOut(view: Screen): void {
 /** Opens a page over the current screen (Back closes it): a channel page (UC…, not a sub page; known: name and avatar
  * to show at once) or any other. The one built ahead (buildAhead) shows at once. */
 function openPage(p: Page, known?: KnownChannel): void {
+    if (kidsOn) {
+        return;
+    }
     if (isChannel(p)) {
         lookedAt(p);
         lastChannel = p;
@@ -1517,6 +1542,9 @@ function dropBuilt(): void {
     }
 }
 
+/** History cleared: its list is asked for once more after this */
+var CLEARED_AGAIN_MS = 5000;
+
 /** A page button (e.g. History's): a filter's choices in the panel (a choice reloads the page filtered), an on/off
  * toggle applied at once (reverted if YouTube rejects it), YouTube's question first (yes: done, page reloaded), a
  * playlist's Play all, Shuffle or Repeat, its Repeat switch, or its Shortcut */
@@ -1536,7 +1564,15 @@ function pressPageButton(b: PageButton, view: FeedView): void {
         var command = toggle.commands[toggle.on ? 1 : 0];
         apply(toggle, 'on', !toggle.on, command, function () { view.drawButtons(); }, tr('YouTube did not take the change. Try again.'), toastOf(command) || undefined);
     } else if (ask) {
-        askToClear(question, ask, function () { view.reload(); });
+        askToClear(question, ask, function () {
+            view.reload();
+            // (YouTube may still answer with the old list for some seconds: asked once more, issue #98)
+            setTimeout(function () {
+                if (screen() === view) {
+                    view.refresh();
+                }
+            }, CLEARED_AGAIN_MS);
+        });
     } else if (b.shortcut) {
         // (its preview stops: the panel and the prompt show under the player's layer)
         preview.stop();
@@ -1749,7 +1785,8 @@ function homeAsk(key: string): Promise<void> {
 /** A feed's stored rows (null: none), and whether they belong to the account YouTube's app used last */
 function keptFeed(name: string): () => KeptFeed | null {
     return function () {
-        var kept = keptRows(name);
+        // (Kids mode: not the account's rows, not even till its own come)
+        var kept = kidsOn ? null : keptRows(name);
         return kept && {
             rows: kept.rows,
             same: function () {
@@ -1974,6 +2011,11 @@ function knowAccount(): void {
 
 /** Tells the logo the current account and its picture's address (ui/logo.ts: Settings' "Your YouTube avatar") */
 function logoAccount(): void {
+    if (kidsOn) {
+        menu.setWho(tr('Kids mode'));
+        setLogoAccount(null);
+        return;
+    }
     menu.setWho(me ? me.name || '' : tr('Guest'));
     setLogoAccount(me ? { key: me.key, url: me.picture ? sized(me.picture, ACCOUNT_PICTURE_PX) : '' } : null);
 }
@@ -2014,7 +2056,7 @@ function ownSettings(account: string): boolean {
     applyTheme(prefs().theme);
     menu.setPins(pinItems());
     applySlides();
-    menu.arrange(prefs().railOrder, prefs().railHidden, barGone());
+    arrangeMenu();
     // (the screens' clock in their style, or off as theirs: not at the next minute)
     tickClock();
     // (the screens laid out anew where Auto-hide differs: none left where the look did it already)
@@ -2050,6 +2092,9 @@ function restartApp(): void {
 /** The logo's list: the account ("Your channel", Sign out), Switch account, Edit sidebar, Legacy mode, Restart app (Settings is at
  * the rail's bottom, as in YouTube; hidden from it, Settings here too) */
 function logoEntries(): RailEntry[] {
+    if (kidsOn) {
+        return [{ label: tr('Leave Kids mode'), action: leaveKids }];
+    }
     var p = me;
     var list: RailEntry[] = [];
     if (p) {
@@ -2206,6 +2251,9 @@ function switchDone(): void {
 
 /** Opens "Who's watching?" (or brings it back on top): OK on an account uses it, Add account signs one in */
 function openAccounts(): void {
+    if (kidsOn) {
+        return;
+    }
     leaveMenu();
     if (accountsView && pages.indexOf(accountsView) >= 0) {
         while (screen() !== accountsView) {
@@ -2304,12 +2352,17 @@ function useAccount(identity: Identity, orElse?: () => void): void {
 
 /** Whether the profile in use waits for its PIN: nothing of it can be used till then, nor a video from outside played */
 function locked(): boolean {
-    return pinLocks(ownerNow());
+    // (Kids mode shows nothing of it; out of it, the PIN is asked)
+    return !kidsOn && pinLocks(ownerNow());
 }
 
 /** The video asked for from outside (a phone's cast, a card, a link) while the profile was locked: played once it opens */
 var heldVideo: (() => void) | null = null;
 function heldBack(play: () => void): boolean {
+    if (kidsOn) {
+        toast(tr('Not in Kids mode'), 'info');
+        return true;
+    }
     if (!locked()) {
         return false;
     }
@@ -2419,20 +2472,51 @@ function pinMenu(): void {
         } });
         return;
     }
-    var choose = function (line: string): void {
-        pinPad.open({ title: tr('Choose a PIN'), subtitle: line, picture: picture, back: back, entered: function (pin) {
-            pinPad.open({ title: tr('Enter it again'), subtitle: p!.name, picture: picture, back: back, entered: function (again) {
-                if (again === pin) {
-                    keep(pin);
-                } else {
-                    choose(tr('The two PINs differ. Start again.'));
-                }
-                return '';
-            } });
+    choosePin(p.name, picture, tr('Forgot it later? Sign in to this Google account again and the PIN is gone.'), keep);
+}
+
+/** A new PIN asked for, twice, then given to keep (the pad left open: keep closes it) */
+function choosePin(name: string, picture: string, line: string, keep: (pin: string) => void): void {
+    var back = function () { return undefined; };
+    pinPad.open({ title: tr('Choose a PIN'), subtitle: line, picture: picture, back: back, entered: function (pin) {
+        pinPad.open({ title: tr('Enter it again'), subtitle: name, picture: picture, back: back, entered: function (again) {
+            if (again === pin) {
+                keep(pin);
+            } else {
+                choosePin(name, picture, tr('The two PINs differ. Start again.'), keep);
+            }
             return '';
         } });
-    };
-    choose(tr('Forgot it later? Sign in to this Google account again and the PIN is gone.'));
+        return '';
+    } });
+}
+
+/** Kids mode turned on or off (its PIN set or taken off: api/pins.ts kidsOn): the app starts anew in or out of it */
+function setKids(pin: string): void {
+    pinPad.close();
+    if (setPin(KIDS, pin)) {
+        restartApp();
+    } else {
+        toast(tr('The TV has no room to save this.'), undefined, PROBLEM);
+    }
+}
+
+/** Settings › Account & phone › Kids mode: its PIN chosen, and the app starts anew in it */
+function enterKids(): void {
+    choosePin(tr('Kids mode'), '', tr('Leaving Kids mode takes this PIN. Keep it in mind.'), setKids);
+}
+
+/** The sidebar's and the logo's Leave Kids mode, by its PIN */
+function leaveKids(): void {
+    leaveMenu();
+    updateMenu();
+    pinPad.open({ title: tr('Enter the PIN'), subtitle: tr('Leave Kids mode'), picture: '', back: function () { return undefined; }, entered: function (pin) {
+        if (!pinRight(KIDS, pin)) {
+            return tr('Wrong PIN. Try again.');
+        }
+        setKids('');
+        return '';
+    } });
 }
 
 /** For a guest, "Who's watching?" opens once until an account is used */
@@ -3106,7 +3190,7 @@ function aiItem(video: Video, on: Screen): { name: string; listed: boolean; act:
 
 /** The sidebar's own entries (Add to sidebar, from a tile's menu), each opening its playlist's or channel's page */
 function pinItems(): RailItem[] {
-    return prefs().railPins.map(function (pin) {
+    return (kidsOn ? [] : prefs().railPins).map(function (pin) {
         return { id: 'pin:' + pin.browseId, label: pin.title, icon: pin.browseId.indexOf('VL') === 0 ? 'playlist' : 'person',
             opens: function () { openPage({ browseId: pin.browseId }); } };
     });
@@ -3136,6 +3220,13 @@ function route(code: number): boolean {
     }
     if (locked()) {
         return lockedKey(code);
+    }
+    // (Kids mode: no tile's menu and no voice search)
+    if (kidsOn && code === KEY.VOICE) {
+        return true;
+    }
+    if (kidsOn && code === KEY.HOLD) {
+        code = KEY.OK;
     }
     // (OK held on a question's button presses it: the pointer's long press too)
     if (question.onKey(code === KEY.HOLD ? KEY.OK : code)) {
@@ -3283,7 +3374,7 @@ function runShortcut(code: number): boolean {
     if (!s || taken) {
         return false;
     }
-    if (!inPlayer || !own.act(s.action)) {
+    if ((!inPlayer || !own.act(s.action)) && !kidsOn) {
         goTo(s);
     }
     return true;
@@ -3707,7 +3798,10 @@ document.addEventListener('visibilitychange', function () {
         preview.stop();
         saveKept();
         // (Android TV: the home screen's rows older than some hours asked anew, one request each: api/home-rows.ts)
-        rowsDue(homeAsk);
+        // (not in Kids mode: they are the account's)
+        if (!kidsOn) {
+            rowsDue(homeAsk);
+        }
         // Out of sight: swap in waiting fresh rows
         var view = screen();
         if (view.putFresh) {
@@ -4128,7 +4222,7 @@ initSaver({
     blocked: function () { return document.hidden || pinPad.shown || locked(); },
     shows: function () { preview.stop(); },
     videos: function () {
-        return home().then(function (rows) {
+        return (kidsOn ? kidsHome() : home()).then(function (rows) {
             var seen: { [id: string]: boolean } = {};
             var videos: Video[] = [];
             filterShelves('home', rows.shelves).forEach(function (s) {
@@ -4175,6 +4269,9 @@ own.onPeekStopped = idleSoon;
 // drawn, or at once with the app sent away, where no frame comes; elsewhere the player is asked for none)
 if (hasHomeCards()) {
     own.onLeftAt = function (left) {
+        if (kidsOn) {
+            return;
+        }
         if (document.hidden) {
             cardsLeft(left);
         } else {
@@ -4187,7 +4284,9 @@ own.onClosed = function () {
     // Kept for the shortcut that continues it (also after a restart; one that ended: none), stored once the screen is
     // back
     var last = own.lastLeft;
-    setTimeout(function () { save(ownKey(LAST_KEY), last); }, 0);
+    if (!kidsOn) {
+        setTimeout(function () { save(ownKey(LAST_KEY), last); }, 0);
+    }
     // Back on a playlist's page: its focus on the video closed (the list may have played on), which plays on in the frame
     // at once from where it was (the closed video kept loaded)
     var list = listScreen();
@@ -4271,7 +4370,7 @@ own.onComments = function (id) { cast.commentsHandoff(id); };
 // A video only YouTube's player may play (paid, members-only, protected), the player closed: asked, never by itself.
 // YouTube's player may show ads, so it is the viewer's choice each time
 own.onOfferYouTube = function (id, t, reason) {
-    if (!tv.runs) {
+    if (!tv.runs || kidsOn) {
         toast((reason ? reason + ' ' : '') + tr('MeeTube\'s player cannot play this video, and YouTube\'s player does not run on this TV.'), undefined, PROBLEM);
         return;
     }
@@ -4436,7 +4535,9 @@ whenScreenRests(function () {
             }
         }, function () { return undefined; });
         // Start the cast receiver once the first screen shows
-        cast.start();
+        if (!kidsOn) {
+            cast.start();
+        }
         // The Android app's sound effects as Settings has them, and a YouTube link it was started with (Share or VIEW)
         applyEffects();
         applyBuffer();
@@ -4484,14 +4585,14 @@ whenScreenRests(function () {
         // A stream the viewer asked to be reminded of (its waiting screen's Notify me), told as it begins while the app
         // is on screen, or as it comes back on it within minutes (YouTube tells the account's phone too)
         tellReminders(function (r) {
-            if (document.hidden) {
+            if (document.hidden || kidsOn) {
                 return false;
             }
             toast(r.title ? tr('{1} is starting now', r.title) : tr('Starting soon'), 'bell');
             return true;
         });
     }, function () {
-        prepareSections(['subscriptions', 'library']);
+        prepareSections(kidsOn ? [] : ['subscriptions', 'library']);
     }]);
 }, false, function () {
     // (a viewer whose videos start by the account's streams, with Settings › Videos start sooner: YouTube's player
