@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1920" height="1200" viewBox="0 0 1920 1200">
+  <defs>
+    <!-- fundo do ícone: vidro carvão -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#26262E"/>
+      <stop offset="0.55" stop-color="#1A1A20"/>
+      <stop offset="1" stop-color="#101014"/>
+    </linearGradient>
+    <!-- brilho coral interior -->
+    <radialGradient id="glowRad" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF453A" stop-opacity="0.50"/>
+      <stop offset="0.6" stop-color="#FF453A" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FF453A" stop-opacity="0"/>
+    </radialGradient>
+    <!-- aresta de vidro -->
+    <linearGradient id="edgeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+    <!-- reflexo superior -->
+    <linearGradient id="sheenGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <!-- triângulo de play: coral em duas paragens -->
+    <linearGradient id="triGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8A7A"/>
+      <stop offset="0.5" stop-color="#FF5A4E"/>
+      <stop offset="1" stop-color="#E63A30"/>
+    </linearGradient>
+    <!-- halo do triângulo -->
+    <filter id="triGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="0" stdDeviation="20" flood-color="#FF453A" flood-opacity="0.55"/>
+    </filter>
+    <filter id="softShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="14" stdDeviation="22" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+
+    <!-- O ÍCONE, desenhado em 512x512 -->
+    <g id="icon">
+      <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#bgGrad)"/>
+      <ellipse cx="278" cy="256" rx="205" ry="195" fill="url(#glowRad)"/>
+      <!-- reflexo de vidro no terço superior -->
+      <path d="M 30 170 Q 256 74 482 170 L 482 132 Q 482 30 380 30 L 132 30 Q 30 30 30 132 Z"
+            fill="url(#sheenGrad)" opacity="0.5"/>
+      <!-- aresta -->
+      <rect x="18" y="18" width="476" height="476" rx="114" fill="none"
+            stroke="url(#edgeGrad)" stroke-width="3.5"/>
+      <!-- pontos: o "ee" de MeeTube -->
+      <circle cx="158" cy="256" r="16.5" fill="#FF5A4E" opacity="0.95"/>
+      <circle cx="112" cy="256" r="11.5" fill="#FF5A4E" opacity="0.5"/>
+      <!-- triângulo de play em camadas de vidro -->
+      <g filter="url(#triGlow)">
+        <path d="M 226 176 L 392 256 L 226 336 Z" fill="url(#triGrad)"
+              stroke="url(#triGrad)" stroke-width="20" stroke-linejoin="round"/>
+      </g>
+      <!-- faceta de brilho sobre a face superior do triângulo -->
+      <path d="M 226 176 L 392 256 L 226 256 Z" fill="#FFFFFF" opacity="0.12"/>
+      <path d="M 226 176 L 392 256" stroke="#FFD9D2" stroke-width="3" opacity="0.35" fill="none"/>
+    </g>
+
+    <!-- wordmark: M + ee (coral) + Tube -->
+    <g id="wordmark">
+      <text font-family="Montserrat, sans-serif" font-weight="700" letter-spacing="-2">
+        <tspan fill="#F5F5F7">M</tspan><tspan fill="#FF5A4E">ee</tspan><tspan fill="#F5F5F7">Tube</tspan>
+      </text>
+    </g>
+  </defs>
+
+  <!-- prancheta -->
+  <rect width="1920" height="1200" fill="#0E0E11"/>
+  <text x="96" y="104" font-family="Montserrat, sans-serif" font-weight="600" font-size="46"
+        fill="#EDEDF0">MeeTube · logo proposal v0.1</text>
+  <text x="96" y="150" font-family="Montserrat, sans-serif" font-weight="400" font-size="25"
+        fill="#8A8A93">Charcoal glass #16161A · coral glow #FF453A · layered play · the two dots of "ee" · Montserrat</text>
+
+  <!-- coluna 1: ícone grande + lockup empilhado -->
+  <use xlink:href="#icon" transform="translate(296,224) scale(0.72)" filter="url(#softShadow)"/>
+  <g transform="translate(480,706)">
+    <use xlink:href="#wordmark" font-size="86" text-anchor="middle" x="0" y="0"/>
+  </g>
+  <text x="480" y="768" font-family="Montserrat, sans-serif" font-size="23" fill="#8A8A93"
+        text-anchor="middle">stacked (icon + wordmark)</text>
+
+  <!-- coluna 2: lockup horizontal -->
+  <use xlink:href="#icon" transform="translate(872,268) scale(0.30)" filter="url(#softShadow)"/>
+  <g transform="translate(1052,362)">
+    <use xlink:href="#wordmark" font-size="66" text-anchor="start" x="0" y="0"/>
+  </g>
+  <text x="1120" y="440" font-family="Montserrat, sans-serif" font-size="23" fill="#8A8A93"
+        text-anchor="middle">horizontal (banner / README)</text>
+
+  <!-- coluna 2, segunda linha: o ícone a tamanhos de launcher -->
+  <use xlink:href="#icon" transform="translate(880,540) scale(0.1875)"/>
+  <use xlink:href="#icon" transform="translate(1010,564) scale(0.09375)"/>
+  <use xlink:href="#icon" transform="translate(1084,576) scale(0.047)"/>
+  <text x="1000" y="680" font-family="Montserrat, sans-serif" font-size="23" fill="#8A8A93"
+        text-anchor="middle">icon at 96, 48 and 24 px (launcher, lists, favicons)</text>
+
+  <!-- faixa inferior: paleta -->
+  <g transform="translate(96,880)">
+    <text x="0" y="-24" font-family="Montserrat, sans-serif" font-weight="600" font-size="28"
+          fill="#EDEDF0">Palette and materials</text>
+    <g font-family="Montserrat, sans-serif" font-size="21" fill="#8A8A93">
+      <rect x="0" y="0" width="72" height="72" rx="18" fill="#16161A" stroke="#3A3A44" stroke-width="2"/>
+      <text x="0" y="106">#16161A</text>
+      <text x="0" y="134">charcoal (glass)</text>
+
+      <rect x="248" y="0" width="72" height="72" rx="18" fill="#FF453A"/>
+      <text x="248" y="106">#FF453A</text>
+      <text x="248" y="134">coral (glow)</text>
+
+      <rect x="496" y="0" width="72" height="72" rx="18" fill="#FF8A7A"/>
+      <text x="496" y="106">#FF8A7A</text>
+      <text x="496" y="134">light coral (edge)</text>
+
+      <rect x="744" y="0" width="72" height="72" rx="18" fill="#F5F5F7"/>
+      <text x="744" y="106">#F5F5F7</text>
+      <text x="744" y="134">near-white (text)</text>
+
+      <rect x="1040" y="0" width="72" height="72" rx="18" fill="url(#bgGrad)" stroke="#3A3A44" stroke-width="2"/>
+      <text x="1040" y="106">#26262E → #101014</text>
+      <text x="1040" y="134">glass (gradient)</text>
+    </g>
+    <text x="0" y="216" font-family="Montserrat, sans-serif" font-size="23" fill="#6E6E78">
+      The dark variant is the primary one; for light backgrounds, swap the icon to #F5F5F7 glass with the coral play.
+    </text>
+  </g>
+
+  <!-- coluna 3: notas de design -->
+  <g transform="translate(1360,880)" font-family="Montserrat, sans-serif">
+    <text x="0" y="-24" font-weight="600" font-size="28" fill="#EDEDF0">Notes</text>
+    <text x="0" y="16" font-size="22" fill="#8A8A93">· The coral halo inside the glass gives the</text>
+    <text x="0" y="46" font-size="22" fill="#8A8A93">  "neon under frosted acrylic" depth.</text>
+    <text x="0" y="88" font-size="22" fill="#8A8A93">· The two dots left of the play echo</text>
+    <text x="0" y="118" font-size="22" fill="#8A8A93">  the "ee" in the name and suggest</text>
+    <text x="0" y="148" font-size="22" fill="#8A8A93">  movement (rewind and forward).</text>
+    <text x="0" y="190" font-size="22" fill="#8A8A93">· It holds up at 24 px: the play</text>
+    <text x="0" y="220" font-size="22" fill="#8A8A93">  silhouette and the dots stay legible.</text>
+  </g>
+</svg>
